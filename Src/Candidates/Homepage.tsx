@@ -205,7 +205,7 @@ export default function CandidateHome() {
                                                     <img
                                                         src={job.logo_url}
                                                         alt={job.company_name}
-                                                        className="h-10 w-10 rounded-md object-contain bg-white p-1 shrink-0"
+                                                        className="h-16 w-16 rounded-md object-contain p-1 shrink-0"
                                                     />
                                                 ) : (
                                                     <div className="h-10 w-10 rounded-md bg-white/15 shrink-0" />
