@@ -12,6 +12,7 @@ import MemberHome from "./Members/Homepage";
 import CandidateHome from "./Candidates/Homepage";
 import AdminDashboard from "./Admin/Dashboard";
 import CandidateProfile from "./Profile/Candidate";
+import MemberProfile from "./Profile/Member";
 
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
 
         <Route element={<RequireRole role="member" />}>
           <Route path="/Members/Homepage" element={<MemberHome />} />
+          <Route path="/Profile/Member" element={<MemberProfile />} />
         </Route>
         <Route element={<RequireRole role="admin" />}>
           <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
