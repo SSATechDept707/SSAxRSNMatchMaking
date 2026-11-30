@@ -201,14 +201,14 @@ export default function CandidateHome() {
                                         {/* TOP ROW: COMPANY NAME + PAY RANGE */}
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                {job.logo_url ? (
+                                            {job.logo_url ? (
                                                     <img
                                                         src={job.logo_url}
                                                         alt={job.company_name}
-                                                        className="h-10 w-10 rounded-full object-cover shrink-0"
+                                                        className="h-10 w-10 rounded-md object-contain bg-white p-1 shrink-0"
                                                     />
                                                 ) : (
-                                                    <div className="h-10 w-10 rounded-full bg-white/15 shrink-0" />
+                                                    <div className="h-10 w-10 rounded-md bg-white/15 shrink-0" />
                                                 )}
 
                                                 <p className="text-sm font-semibold text-white">
