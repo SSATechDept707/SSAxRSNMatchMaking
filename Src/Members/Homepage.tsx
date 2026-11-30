@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import ViewApplicantsModal from "./ViewApplicantsModal";
 
@@ -61,7 +62,9 @@ export default function Homepage() {
                 />
 
                 <div className="absolute right-[clamp(1.5rem,5vw,4.5rem)] top-3 flex flex-col items-center text-gray-700 z-10">
-                    <span className="text-xs font-semibold">Hello, user</span>
+                <Link to="/Profile/Member" className="text-xs font-semibold hover:underline">
+        hello there!
+                    </Link>
                     <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
                         Log out
                     </button>

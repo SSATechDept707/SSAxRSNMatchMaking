@@ -256,9 +256,7 @@ export default function Member() {
           className="h-[48px] w-auto object-contain"
         />
         <div className="flex flex-col text-black items-center gap-1">
-        <Link to="/Profile/Members" className="text-xs font-semibold hover:underline">
-        hello, {greetName ?? "there"}!
-                    </Link>
+          <span className="text-xs font-semibold">hello, {greetName ?? "there"}!</span>
           <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
             Log out
           </button>
