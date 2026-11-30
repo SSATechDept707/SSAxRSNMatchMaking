@@ -20,7 +20,7 @@ const labelClass = "text-sm text-[#4B5563]";
 const inputClass = "w-full rounded-xl border border-gray-300 px-3 py-2 text-black";
 const readOnlyClass = `${inputClass} bg-gray-100 text-gray-500 cursor-not-allowed`;
 
-// asks our API for a short-lived upload link, PUTs the file to it, returns the public URL
+// asks API for a short-lived upload link, PUTs the file to it, returns the public URL
 async function uploadHeadshot(file: File): Promise<string> {
     const res = await fetch("/api/uploadUrl", {
         method: "POST",

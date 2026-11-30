@@ -14,7 +14,8 @@ export default async function handler(req, res) {
           case "registerCompany":
             return res.status(201).json(await registerCompany(sql, body));
           case "registerAccount":
-            return res.status(201).json(await registerAccount(sql, body));
+            const me = await getMember(sql, req);
+            return res.status(201).json(await registerAccount(sql, me, body));
           case "login": {
             const member = await memberLogin(sql, body);
             setSession(res, { role: "member", companyId: member.company_id, accountId: member.id });
@@ -38,13 +39,13 @@ export default async function handler(req, res) {
 
       case "PATCH": {
         const me = await getMember(sql, req);
-        // rep approves a pending account: { accountId, approved: true }
-        if (req.body?.accountId !== undefined) {
-          return res.status(200).json(await approveNewCompanyAccount(sql, me, parseId(req.body.accountId)));
+        if (req.body?.transferTo !== undefined) {
+          return res.status(200).json(
+            await transferRep(sql, me, parseId(req.body.transferTo), req.body.repName, req.body.password)
+          );
         }
         return res.status(200).json(await updateMember(sql, me, req.body ?? {}));
       }
-
       case "DELETE": {
         const me = await getMember(sql, req);
         // ?company=true deletes the whole company (rep only, needs { password } in the body)
@@ -87,13 +88,12 @@ function checkPassword(p) {
 }
 
 // Loads the logged-in account from the DB on every request, so a deleted or
-// unapproved account stops working immediately even if its cookie is still valid.
 async function getMember(sql, req) {
   const { accountId } = requireSession(req, "member");
   const [acct] = await sql`
-    SELECT id, company_id, email, is_rep, approved
+    SELECT id, company_id, email, is_rep
     FROM company_accounts WHERE id = ${accountId}`;
-  if (!acct || !acct.approved) throw httpError(401, "Not logged in");
+  if (!acct) throw httpError(401, "Not logged in");
   return acct;
 }
 
@@ -122,29 +122,26 @@ async function registerCompany(sql, b) {
          ${logoUrl ?? null}, ${repName.trim()}, ${email})
       RETURNING id
     )
-    INSERT INTO company_accounts (company_id, email, passwd, is_rep, approved)
-    SELECT id, ${email}, ${hash}, true, true FROM c
+    INSERT INTO company_accounts (company_id, email, passwd, is_rep)
+    SELECT id, ${email}, ${hash}, true FROM c
     RETURNING id, company_id, email`;
   return row;
 }
 
 // step 2: a non-rep colleague registers under an existing company (by UEN).
 // approved = false, so they can't log in until the rep approves them.
-async function registerAccount(sql, { uen, email, password }) {
-  if (!uen || !email || !password) throw httpError(400, "Missing fields");
+async function registerAccount(sql, me, { email, password }) {
+  requireRep(me);
+  if (!email || !password) throw httpError(400, "Missing fields");
   checkPassword(password);
   const normalized = normEmail(email);
   if (!normalized.includes("@")) throw httpError(400, "Invalid email");
 
-  const [company] = await sql`
-    SELECT id FROM member_companies WHERE upper(uen) = ${String(uen).trim().toUpperCase()}`;
-  if (!company) throw httpError(404, "No company registered with that UEN");
-
   const hash = await bcrypt.hash(password, 10);
   const [row] = await sql`
-    INSERT INTO company_accounts (company_id, email, passwd, is_rep, approved)
-    VALUES (${company.id}, ${normalized}, ${hash}, false, false)
-    RETURNING id, company_id, email, approved`;
+    INSERT INTO company_accounts (company_id, email, passwd, is_rep)
+    VALUES (${me.company_id}, ${normalized}, ${hash}, false)
+    RETURNING id, company_id, email, is_rep`;
   return row;
 }
 
@@ -153,27 +150,17 @@ async function memberLogin(sql, { email, password }) {
   if (!email || !password) throw httpError(400, "Email and password are required");
 
   const [acct] = await sql`
-    SELECT id, company_id, email, passwd, is_rep, approved
+    SELECT id, company_id, email, passwd, is_rep
     FROM company_accounts WHERE lower(email) = ${normEmail(email)}`;
 
   const ok = acct && (await bcrypt.compare(password, acct.passwd));
   if (!ok) throw httpError(401, "Invalid credentials");
-  if (!acct.approved) throw httpError(403, "Account pending approval");
 
   const { passwd, ...safe } = acct; // never send the hash back
   return safe;
 }
 
-// rep approves a non-rep account. To reject one, delete it with deleteMemberById.
-async function approveNewCompanyAccount(sql, me, accountId) {
-  requireRep(me);
-  const [row] = await sql`
-    UPDATE company_accounts SET approved = true
-    WHERE id = ${accountId} AND company_id = ${me.company_id}
-    RETURNING id, company_id, email, is_rep, approved`;
-  if (!row) throw httpError(404, "Account not found");
-  return row;
-}
+
 // get list of company members
 async function getListOfCompanies(sql) {
   const rows = await sql`
@@ -187,7 +174,7 @@ async function getListOfCompanies(sql) {
 // get profile: the account plus its company details
 async function getMemberById(sql, id) {
   const [row] = await sql`
-    SELECT a.id, a.email, a.is_rep, a.approved,
+    SELECT a.id, a.email, a.is_rep,
            c.id AS company_id, c.uen, c.company_name, c.location, c.logo_url,
            c.company_rep_name, c.company_rep_email
     FROM company_accounts a
@@ -197,15 +184,39 @@ async function getMemberById(sql, id) {
   return row;
 }
 
-// rep: all accounts in the company, pending ones first
+// rep: all accounts in the company
 async function listCompanyAccounts(sql, me) {
   requireRep(me);
   return await sql`
-    SELECT id, email, is_rep, approved FROM company_accounts
+    SELECT id, email, is_rep FROM company_accounts
     WHERE company_id = ${me.company_id}
-    ORDER BY approved, id`;
+    ORDER BY id`;
 }
+// rep hands the role to another account in the same company (re-enter password to confirm)
+async function transferRep(sql, me, targetId, repName, password) {
+  requireRep(me);
+  const name = String(repName ?? "").trim();
+  if (!name) throw httpError(400, "New representative name is required");
 
+  const [row] = await sql`SELECT passwd FROM company_accounts WHERE id = ${me.id}`;
+  if (!password || !row || !(await bcrypt.compare(String(password), row.passwd))) {
+    throw httpError(401, "Password is incorrect");
+  }
+
+  const [target] = await sql`
+    SELECT id, email FROM company_accounts
+    WHERE id = ${targetId} AND company_id = ${me.company_id} AND is_rep = false`;
+  if (!target) throw httpError(404, "Account not found");
+
+  await sql.transaction([
+    sql`UPDATE company_accounts SET is_rep = false WHERE id = ${me.id}`,
+    sql`UPDATE company_accounts SET is_rep = true WHERE id = ${target.id}`,
+    sql`UPDATE member_companies
+        SET company_rep_name = ${name}, company_rep_email = ${target.email}
+        WHERE id = ${me.company_id}`,
+  ]);
+  return await getMemberById(sql, me.id);
+}
 // update details:
 //   any member: email, newPassword (+ currentPassword)
 //   rep only:   companyName, location, logoUrl, repName
@@ -285,8 +296,7 @@ async function deleteCompanyById(sql, me, password) {
   return { deleted: me.company_id };
 }
 
-// delete one account: the rep can remove anyone in their company (this is also how
-// you reject a pending account); everyone else can only remove themselves
+// delete one account: the rep can remove anyone in their company everyone else can only remove themselves
 async function deleteMemberById(sql, me, id) {
   if (id !== me.id) requireRep(me);
 
