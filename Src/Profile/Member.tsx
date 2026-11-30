@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Building2 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
+import CreateAccountModal from "./createAssociateAcc6";
 
 interface Profile {
   id: number;
@@ -241,6 +242,11 @@ export default function Member() {
     }
   }
 
+
+  async function handleCreateNewAcc(formData: any) {
+
+  }
+
   const isRep = !!profile?.is_rep;
   const greetName = isRep
     ? profile?.company_rep_name.split(" ")[0]
@@ -364,10 +370,12 @@ export default function Member() {
                 </button>
               )}
             </form>
+            <button>
+            </button>
 
             {/* 2. own login: everyone */}
             <form onSubmit={handleSaveLogin} className={cardClass}>
-              <h2 className="text-[#4B5563] text-lg font-bold">Your login</h2>
+              <h2 className="text-[#4B5563] text-lg font-bold">Login Details</h2>
               <div className="flex flex-col gap-2">
                 <label className={labelClass}>Email</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />

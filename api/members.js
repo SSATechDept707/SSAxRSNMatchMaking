@@ -30,9 +30,9 @@ export default async function handler(req, res) {
         if (req.query.companies) {
           return res.status(200).json(await getListOfCompanies(sql));
         }
-      
+
         const me = await getMember(sql, req);
-        
+
         if (req.query.accounts) return res.status(200).json(await listCompanyAccounts(sql, me));
         return res.status(200).json(await getMemberById(sql, me.id));
       }
@@ -91,7 +91,7 @@ function checkPassword(p) {
 async function getMember(sql, req) {
   const { accountId } = requireSession(req, "member");
   const [acct] = await sql`
-    SELECT id, company_id, email, is_rep
+    SELECT id, company_id, email, is_rep, pref_name
     FROM company_accounts WHERE id = ${accountId}`;
   if (!acct) throw httpError(401, "Not logged in");
   return acct;
@@ -104,7 +104,7 @@ function requireRep(acct) {
 
 // step 1: register a company together with its representative account
 async function registerCompany(sql, b) {
-  const { uen, companyName, location, logoUrl, repName, repEmail, password } = b;
+  const { uen, companyName, location, logoUrl, repName, repEmail, password, preferredName } = b;
   if (!uen || !companyName || !location || !repName || !repEmail || !password) {
     throw httpError(400, "Missing fields");
   }
@@ -112,7 +112,7 @@ async function registerCompany(sql, b) {
   const email = normEmail(repEmail);
   if (!email.includes("@")) throw httpError(400, "Invalid email");
   const hash = await bcrypt.hash(password, 10);
-
+  const pref = String(preferredName ?? "").trim() || null;
   const [row] = await sql`
     WITH c AS (
       INSERT INTO member_companies
@@ -122,26 +122,26 @@ async function registerCompany(sql, b) {
          ${logoUrl ?? null}, ${repName.trim()}, ${email})
       RETURNING id
     )
-    INSERT INTO company_accounts (company_id, email, passwd, is_rep)
-    SELECT id, ${email}, ${hash}, true FROM c
+    INSERT INTO company_accounts (company_id, email, passwd, is_rep, pref_name)
+    SELECT id, ${email}, ${hash}, true, ${pref} FROM c
     RETURNING id, company_id, email`;
   return row;
 }
 
 // step 2: a non-rep colleague registers under an existing company (by UEN).
 // approved = false, so they can't log in until the rep approves them.
-async function registerAccount(sql, me, { email, password }) {
+async function registerAccount(sql, me, { email, password, prefferedName }) {
   requireRep(me);
   if (!email || !password) throw httpError(400, "Missing fields");
   checkPassword(password);
   const normalized = normEmail(email);
   if (!normalized.includes("@")) throw httpError(400, "Invalid email");
-
+  const pref = String(preferredName ?? "").trim() || null;
   const hash = await bcrypt.hash(password, 10);
   const [row] = await sql`
-    INSERT INTO company_accounts (company_id, email, passwd, is_rep)
-    VALUES (${me.company_id}, ${normalized}, ${hash}, false)
-    RETURNING id, company_id, email, is_rep`;
+    INSERT INTO company_accounts (company_id, email, passwd, is_rep, pref_name)
+    VALUES (${me.company_id}, ${normalized}, ${hash}, false, ${pref})
+  RETURNING id, company_id, email, is_rep, pref_name`;
   return row;
 }
 
@@ -174,7 +174,7 @@ async function getListOfCompanies(sql) {
 // get profile: the account plus its company details
 async function getMemberById(sql, id) {
   const [row] = await sql`
-    SELECT a.id, a.email, a.is_rep,
+    SELECT a.id, a.email, a.is_rep,  a.pref_name,
            c.id AS company_id, c.uen, c.company_name, c.location, c.logo_url,
            c.company_rep_name, c.company_rep_email
     FROM company_accounts a
@@ -221,7 +221,7 @@ async function transferRep(sql, me, targetId, repName, password) {
 //   any member: email, newPassword (+ currentPassword)
 //   rep only:   companyName, location, logoUrl, repName
 async function updateMember(sql, me, body) {
-  const { email, newPassword, currentPassword, companyName, location, logoUrl, repName } = body;
+  const { email, newPassword, currentPassword, companyName, location, logoUrl, repName, prefName } = body;
 
   const touchesCompany = [companyName, location, logoUrl, repName].some((v) => v !== undefined);
   if (touchesCompany) requireRep(me);
@@ -253,13 +253,14 @@ async function updateMember(sql, me, body) {
     }
     hash = await bcrypt.hash(String(newPassword), 10);
   }
+  const prefSet = prefName !== undefined; // "" clears it
+  const pref = prefSet ? String(prefName ?? "").trim() || null : null;
 
   const queries = [];
-  if (newEmail || hash) {
+  if (newEmail || hash || prefSet) {
     queries.push(sql`
       UPDATE company_accounts SET
-      email  = COALESCE(${newEmail}, email),
-        passwd = COALESCE(${hash}, passwd)
+      pref_name = CASE WHEN ${prefSet}::boolean THEN ${pref}::text ELSE pref_name END
       WHERE id = ${me.id}`);
   }
   // when the rep changes their login email, keep the company's rep email in sync

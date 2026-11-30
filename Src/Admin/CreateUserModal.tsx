@@ -28,7 +28,6 @@ export default function CreateUserModal({ onClose, onSuccess}: UserProps) {
         location: "",
         repName: "",
         repEmail: "",
-        logoUrl: "",
     });
 
     async function createUser(e: React.FormEvent<HTMLFormElement>) {
@@ -67,7 +66,6 @@ export default function CreateUserModal({ onClose, onSuccess}: UserProps) {
                         uen: form.uen,
                         companyName: form.companyName,
                         location: form.location,
-                        logoUrl: form.logoUrl,
                         repName: form.repName,
                         repEmail: form.repEmail,
                         password: form.password,
@@ -305,15 +303,6 @@ return (
                             required
                             className="w-full border rounded-lg p-3 text-sm"
                         />
-
-                        <input
-                            name="logoUrl"
-                            value={form.logoUrl}
-                            onChange={handleChange}
-                            placeholder="Company Logo URL (Optional)"
-                            className="w-full border rounded-lg p-3 text-sm"
-                        />
-
                         <input
                             name="password"
                             type="password"
