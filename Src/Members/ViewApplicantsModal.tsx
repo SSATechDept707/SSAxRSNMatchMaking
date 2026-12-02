@@ -186,6 +186,11 @@ export default function ViewApplicantsModal({
     async function updateSelected(applicationStatus: Status) {
         if (selectedIds.size === 0 || updating) return;
 
+        if (applicationStatus === "shortlisted") {
+            alert("Shortlist one candidate at a time from the Status dropdown.");
+            return;
+        }
+
         let reason: string | undefined;
 
         if (applicationStatus === "rejected") {
