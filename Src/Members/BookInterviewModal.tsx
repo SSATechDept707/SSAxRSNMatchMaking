@@ -148,8 +148,7 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
                             <p className="text-lg font-semibold text-gray-800">Interview scheduled</p>
                         </div>
                         <p className="mt-4 text-sm text-gray-500">
-                            {applicant.full_name} has been shortlisted. Send the invite from the email
-                            draft that just opened.
+                            {applicant.full_name} has been shortlisted. An email invite has been drafted on your behalf.
                         </p>
                         <p className="mt-4 text-xs text-gray-400">
                             Nothing happening?{" "}

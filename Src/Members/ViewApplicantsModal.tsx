@@ -305,7 +305,7 @@ export default function ViewApplicantsModal({
 
                         <div className="bg-purple-50 rounded-xl p-4">
                             <p className="text-xs text-purple-700">
-                                Shortlisted
+                                Schedule Interview
                             </p>
                             <h2 className="text-2xl font-bold text-purple-700">
                                 {counts.shortlisted}
