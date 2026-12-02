@@ -51,7 +51,7 @@ export default function Homepage() {
     }, [loadPostings]);
 
     return (
-        <div className="min-h-screen w-full flex flex-col bg-[#262261] text-white">
+        <div className="min-h-screen w-full flex flex-col">
             {/* Header: logo left, greeting right */}
             <header className="relative flex items-center bg-white justify-between px-[clamp(1.5rem,5vw,4.5rem)] h-[72px]">
 
