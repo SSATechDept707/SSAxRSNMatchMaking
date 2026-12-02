@@ -111,7 +111,11 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
       AND (${postingId}::int IS NULL   OR a.posting_id = ${postingId})
       AND (${status}::text IS NULL     OR a.application_status = ${status})
     ORDER BY a.id DESC`;
-  return rows.map((r) => ({ ...r, email: decrypt(r.email) }));
+    return rows.map((r) => ({
+      ...r,
+      email: decrypt(r.email),
+      age: r.dob ? Math.floor((Date.now() - new Date(r.dob).getTime()) / 31557600000) : null,
+    }));
 }
 
 
@@ -173,7 +177,6 @@ async function getApplications(sql, actor, query) {
   });
 }
 
-// member (own company) or admin: update status, rejection reason, interview flag
 async function updateApplication(sql, actor, id, body) {
   const { applicationStatus, reason, haveInterviewed } = body;
 
@@ -196,11 +199,36 @@ async function updateApplication(sql, actor, id, body) {
     if (typeof haveInterviewed !== "boolean") throw httpError(400, "haveInterviewed must be true or false");
     interviewed = haveInterviewed;
   }
+
+  // optional interview details (only valid when shortlisting)
+  let interview = null;
+  if (body.interview !== undefined) {
+    const iv = body.interview;
+    if (!iv || typeof iv !== "object") throw httpError(400, "Invalid interview");
+    if (status !== "shortlisted") throw httpError(400, "Interview can only be set when shortlisting");
+
+    const when = new Date(iv.scheduledAt);
+    if (isNaN(when.getTime())) throw httpError(400, "Invalid interview date");
+    if (!["in_person", "online"].includes(iv.mode)) throw httpError(400, "Invalid interview mode");
+
+    const venue = String(iv.venue ?? "").trim();
+    const platform = String(iv.platform ?? "").trim();
+    if (iv.mode === "in_person" && !venue) throw httpError(400, "Venue required");
+    if (iv.mode === "online" && !platform) throw httpError(400, "Platform required");
+
+    interview = {
+      scheduledAt: when.toISOString(),
+      mode: iv.mode,
+      venue: iv.mode === "in_person" ? venue : null,
+      platform: iv.mode === "online" ? platform : null,
+    };
+  }
+
   if (status === null && interviewed === null) throw httpError(400, "Nothing to update");
 
   const companyId = actor.role === "member" ? actor.companyId : null;
 
-  const [row] = await sql`
+  const updateQuery = sql`
     UPDATE applications_made SET
       application_status   = COALESCE(${status}::text, application_status),
       reason_for_rejection = CASE
@@ -211,12 +239,28 @@ async function updateApplication(sql, actor, id, body) {
       have_interviewed     = COALESCE(${interviewed}::boolean, have_interviewed)
     WHERE id = ${id} AND (${companyId}::int IS NULL OR company_id = ${companyId})
     RETURNING id`;
+
+  let row;
+  if (interview) {
+    // both writes succeed or neither does
+    const [updateRows] = await sql.transaction([
+      updateQuery,
+      sql`
+        INSERT INTO interviews (application_id, scheduled_at, mode, venue, platform)
+        SELECT a.id, ${interview.scheduledAt}::timestamptz, ${interview.mode}::text,
+               ${interview.venue}::text, ${interview.platform}::text
+        FROM applications_made a
+        WHERE a.id = ${id} AND (${companyId}::int IS NULL OR a.company_id = ${companyId})`,
+    ]);
+    row = updateRows[0];
+  } else {
+    [row] = await updateQuery;
+  }
   if (!row) throw httpError(404, "Application not found");
 
   const [updated] = await fetchApplications(sql, { id: row.id });
   return updated;
 }
-
 // candidate: withdraw their own application (only while it is still pending)
 // member: remove an applicant from their company's postings
 // admin: remove any
@@ -234,3 +278,8 @@ async function removeApplicant(sql, actor, id) {
   if (!row) throw httpError(404, "Application not found" + (pendingOnly ? " or already processed" : ""));
   return { deleted: row.id };
 }
+
+
+///////////////////////////////////////////////////////////////
+//BOOK INTERVIEW
+//////////////////////////////////////////////////////////////

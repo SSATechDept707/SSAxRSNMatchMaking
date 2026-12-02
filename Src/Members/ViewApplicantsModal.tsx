@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import BookInterviewModal from "./BookInterviewModal";
 
 type Status = "pending" | "shortlisted" | "hired" | "rejected";
 
@@ -13,6 +14,9 @@ type Applicant = {
     id: number;
     posting_id: number;
     full_name: string;
+    email: string;
+    job_title: string;
+    company_name: string;
     age: number;
     past_role: string;
     application_status: Status;
@@ -32,7 +36,7 @@ export default function ViewApplicantsModal({
     const [applicants, setApplicants] = useState<Applicant[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-
+    const [scheduling, setScheduling] = useState<Applicant | null>(null)
     const [filter, setFilter] = useState<"all" | Status>("all");
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [updating, setUpdating] = useState(false);
@@ -156,6 +160,12 @@ export default function ViewApplicantsModal({
 
     // CHANGE INDIVIDUAL STATUS
     async function changeStatus(id: number, applicationStatus: Status) {
+        if (applicationStatus === "shortlisted") {
+            const a = applicants.find(x => x.id === id);
+            if (a) setScheduling(a);
+            return;
+        }
+    
         let reason: string | undefined;
 
         if (applicationStatus === "rejected") {
@@ -205,7 +215,11 @@ export default function ViewApplicantsModal({
                     })
                 )
             );
-
+            if (applicationStatus === "shortlisted") {
+                const a = applicants.find(x => x.id === id);
+                if (a) setScheduling(a);
+                return;
+            }
             if (results.every(Boolean)) {
                 setSelectedIds(new Set());
             }
@@ -533,7 +547,15 @@ export default function ViewApplicantsModal({
 
                 </div>
             )}
-
+{scheduling && (
+    <BookInterviewModal
+        applicant={scheduling}
+        onClose={() => setScheduling(null)}
+        onScheduled={(updated) =>
+            setApplicants(list => list.map(a => (a.id === updated.id ? updated : a)))
+        }
+    />
+)}
         </div>
     );
 }
