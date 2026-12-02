@@ -35,8 +35,8 @@ async function getActor(sql, req) {
   const mem = trySession(req, "member");
   if (mem) {
     const [acct] = await sql`
-      SELECT id, company_id, approved FROM company_accounts WHERE id = ${mem.accountId}`;
-    if (acct?.approved) return { role: "member", companyId: acct.company_id };
+      SELECT id, company_id FROM company_accounts WHERE id = ${mem.accountId}`;
+ return { role: "member", companyId: acct.company_id };
   }
 
   if (trySession(req, "admin")) return { role: "admin" };
