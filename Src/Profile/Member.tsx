@@ -251,10 +251,6 @@ export default function Member() {
   }
 
 
-  async function handleCreateNewAcc(formData: any) {
-
-  }
-
   const isRep = !!profile?.is_rep;
   const greetName = isRep
     ? profile?.company_rep_name.split(" ")[0]

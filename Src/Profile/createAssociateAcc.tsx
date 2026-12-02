@@ -6,6 +6,9 @@ type CreateUserProps = {
     onSuccess: () => void;
 };
 
+const inputClass =
+    "w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#262261]";
+
 export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -57,7 +60,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
 
     return (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-[550px] max-h-[90vh] overflow-y-auto">
+            <div className="bg-white text-black rounded-2xl shadow-xl w-full max-w-[550px] max-h-[90vh] overflow-y-auto">
 
                 {/* HEADER */}
                 <div className="flex justify-between items-center p-6 border-b">
@@ -70,7 +73,11 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                         </p>
                     </div>
 
-                    <button type="button" onClick={onClose}>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="text-gray-500 hover:text-gray-700"
+                    >
                         <X size={20} />
                     </button>
                 </div>
@@ -94,7 +101,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                                 value={form.preferredName}
                                 onChange={handleChange}
                                 placeholder="Preferred Name (optional)"
-                                className="w-full border rounded-lg p-3 text-sm"
+                                className={inputClass}
                             />
 
                             <input
@@ -104,7 +111,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                                 onChange={handleChange}
                                 placeholder="Email Address"
                                 required
-                                className="w-full border rounded-lg p-3 text-sm"
+                                className={inputClass}
                             />
 
                             <input
@@ -113,9 +120,9 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                                 minLength={8}
                                 value={form.password}
                                 onChange={handleChange}
-                                placeholder="Temporary Password"
+                                placeholder="Temporary Password (min 8 characters)"
                                 required
-                                className="w-full border rounded-lg p-3 text-sm"
+                                className={inputClass}
                             />
                         </div>
 
@@ -129,7 +136,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-5 py-2.5 rounded-lg border text-gray-600 text-sm"
+                                className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50 text-sm"
                             >
                                 Cancel
                             </button>
@@ -137,7 +144,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserProps)
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="px-5 py-2.5 rounded-lg bg-[#262261] text-white text-sm font-medium disabled:opacity-50"
+                                className="px-5 py-2.5 rounded-xl bg-[#262261] hover:bg-[#393481] text-white text-sm font-medium disabled:opacity-50 transition-colors"
                             >
                                 {loading ? "Creating..." : "Create Account"}
                             </button>
