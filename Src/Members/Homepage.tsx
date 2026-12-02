@@ -106,7 +106,7 @@ export default function Homepage() {
                     <p className="text-white/50 text-xl text-center mt-24">Upload new jobs here!</p>
                 )}
                 {loadState === "ready" && postings.length > 0 && (
-                    <ul className="flex flex-col gap-4 max-w-[1100px]">
+                    <ul className="flex flex-col gap-4 w-full">
                         {postings.map((p) => (
                             <li key={p.id} className="flex flex-col sm:flex-row sm:items-center gap-3">
                                 {/* the card */}
