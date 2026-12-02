@@ -236,7 +236,7 @@ export default function CandidateHome() {
                                         </div>
 
                                         {/* DESCRIPTION */}
-                                        <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line line-clamp-3">
+                                        <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line">
                                             {job.description}
                                         </p>
 
