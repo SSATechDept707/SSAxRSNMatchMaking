@@ -204,16 +204,17 @@ export default function CandidateHome() {
                                             {job.logo_url ? (
                                                     <img
                                                         src={job.logo_url}
-                                                        alt={job.company_name}
+                                                        alt={job.title}
                                                         className="h-16 w-16 rounded-md object-contain p-1 shrink-0"
                                                     />
                                                 ) : (
                                                     <div className="h-10 w-10 rounded-md bg-white/15 shrink-0" />
                                                 )}
 
-                                                <p className="text-sm font-semibold text-white">
-                                                    {job.company_name}
-                                                </p>
+                                               
+                                                <h2 className="text-lg font-semibold text-white">
+                                                {job.title}
+                                            </h2>
                                             </div>
 
                                             <p className="text-sm font-semibold text-white shrink-0">
@@ -223,10 +224,9 @@ export default function CandidateHome() {
 
                                         {/* JOB TITLE + OPENINGS + CLOSING DATE */}
                                         <div>
-                                            <h2 className="text-lg font-semibold text-white">
-                                                {job.title}
-                                            </h2>
-
+                                        <p className="text-sm font-semibold text-white">
+                                                    {job.company_name}
+                                                </p>
                                             <p className="text-xs text-white/70 mt-1">
                                                 {job.avail_opening} opening
                                                 {job.avail_opening === 1 ? "" : "s"}

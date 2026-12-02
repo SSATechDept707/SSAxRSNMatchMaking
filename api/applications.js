@@ -26,8 +26,21 @@ function trySession(req, role) {
   }
 }
 
+function ageFromDob(dob) {
+  if (!dob) return null;
+  const birth = new Date(dob);
+  if (isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const hadBirthday =
+    now.getMonth() > birth.getMonth() ||
+    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
+  if (!hadBirthday) age--;
+  return age;
+}
+
 // Works out who is calling: candidate, member or admin.
-// Members are re-checked in the DB, so a deleted or unapproved account stops working at once.
+// Members are re-checked in the DB, so a deleted account stops working at once.
 async function getActor(sql, req) {
   const cand = trySession(req, "candidate");
   if (cand) return { role: "candidate", candidateId: cand.candidateId };
@@ -36,7 +49,7 @@ async function getActor(sql, req) {
   if (mem) {
     const [acct] = await sql`
       SELECT id, company_id FROM company_accounts WHERE id = ${mem.accountId}`;
- return { role: "member", companyId: acct.company_id };
+    if (acct) return { role: "member", companyId: acct.company_id };
   }
 
   if (trySession(req, "admin")) return { role: "admin" };
@@ -79,7 +92,7 @@ export default async function handler(req, res) {
         return res.status(200).json(await updateApplication(sql, actor, parseId(req.query.id), req.body ?? {}));
 
       case "DELETE":
-        return res.status(200).json(await removeApplicant(sql, actor, parseId(req.query.id), req.query));
+        return res.status(200).json(await removeApplicant(sql, actor, parseId(req.query.id)));
 
       default:
         return res.status(405).json({ error: "Method not allowed" });
@@ -92,19 +105,7 @@ export default async function handler(req, res) {
   }
 }
 
-function ageFromDob(dob) {
-  if (!dob) return null;
-  const birth = new Date(dob);
-  if (isNaN(birth.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  const hadBirthday =
-    now.getMonth() > birth.getMonth() ||
-    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
-  if (!hadBirthday) age--;
-  return age;
-}
-
+// one query for every read: each filter is optional
 async function fetchApplications(sql, { id = null, candidateId = null, companyId = null, postingId = null, status = null }) {
   const rows = await sql`
     SELECT a.id, a.candidate_id, a.posting_id, a.company_id,
@@ -131,19 +132,18 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
 
 async function getEmailByPostingId(sql, id) {
   const [row] = await sql`
-  SELECT
-      CASE m.cv_recipient
-          WHEN 'rep' THEN ARRAY[m.company_rep_email]
-          WHEN 'company' THEN ARRAY[COALESCE(m.company_email, m.company_rep_email)]
-          ELSE ARRAY_REMOVE(ARRAY[m.company_rep_email, m.company_email], NULL)
-      END AS recipients
-  FROM job_postings j
-  JOIN member_companies m ON m.id = j.company_id
-  WHERE j.id = ${id}`;
-if (!row) throw httpError(404, "Posting not found");
-return row.recipients;
+    SELECT
+        CASE m.cv_recipient
+            WHEN 'rep' THEN ARRAY[m.company_rep_email]
+            WHEN 'company' THEN ARRAY[COALESCE(m.company_email, m.company_rep_email)]
+            ELSE ARRAY_REMOVE(ARRAY[m.company_rep_email, m.company_email], NULL)
+        END AS recipients
+    FROM job_postings j
+    JOIN member_companies m ON m.id = j.company_id
+    WHERE j.id = ${id}`;
+  if (!row) throw httpError(404, "Posting not found");
+  return row.recipients;
 }
-
 
 // candidate applies for a job. company_id comes from the posting, never from the client.
 async function createAnApplication(sql, candidateId, postingId) {
@@ -187,6 +187,8 @@ async function getApplications(sql, actor, query) {
   });
 }
 
+// member (own company) or admin: update status, rejection reason, interview flag,
+// and optionally schedule an interview when shortlisting
 async function updateApplication(sql, actor, id, body) {
   const { applicationStatus, reason, haveInterviewed } = body;
 
@@ -271,6 +273,7 @@ async function updateApplication(sql, actor, id, body) {
   const [updated] = await fetchApplications(sql, { id: row.id });
   return updated;
 }
+
 // candidate: withdraw their own application (only while it is still pending)
 // member: remove an applicant from their company's postings
 // admin: remove any
@@ -288,8 +291,3 @@ async function removeApplicant(sql, actor, id) {
   if (!row) throw httpError(404, "Application not found" + (pendingOnly ? " or already processed" : ""));
   return { deleted: row.id };
 }
-
-
-///////////////////////////////////////////////////////////////
-//BOOK INTERVIEW
-//////////////////////////////////////////////////////////////
