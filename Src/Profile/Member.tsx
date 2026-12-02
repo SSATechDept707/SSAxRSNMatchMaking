@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Building2 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import CreateAccountModal from "./createAssociateAcc6";
+import CreateAccountModal from "./createAssociateAcc";
 
 interface Profile {
   id: number;
@@ -60,6 +60,7 @@ export default function Member() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [showCreate, setShowCreate] = useState(false);
 
   const [company, setCompany] = useState({ companyName: "", location: "", repName: "" });
   const [email, setEmail] = useState("");
@@ -113,6 +114,13 @@ export default function Member() {
       cancelled = true;
     };
   }, [setRole]);
+
+
+  async function refreshAccounts() {
+    const res = await fetch("/api/members?accounts=true");
+    if (res.ok) setAccounts(await res.json());
+  }
+
 
   async function patch(payload: Record<string, unknown>) {
     const res = await fetch("/api/members", {
@@ -411,7 +419,21 @@ export default function Member() {
                 {busy === "login" ? "Saving..." : "Save login details"}
               </button>
             </form>
-
+{isRep && (
+  <div className={cardClass}>
+    <h2 className="text-[#4B5563] text-lg font-bold">Company accounts</h2>
+    <p className="text-sm text-gray-500">
+      Create additional logins for colleagues at your company.
+    </p>
+    <button
+      type="button"
+      onClick={() => setShowCreate(true)}
+      className="self-start bg-[#262261] hover:bg-[#393481] text-white px-6 py-2 rounded-xl transition-colors"
+    >
+      + Create account
+    </button>
+  </div>
+)}
             {/* 3. transfer rep: rep only */}
             {isRep && (
               <form onSubmit={handleTransfer} className={cardClass}>
@@ -473,6 +495,15 @@ export default function Member() {
           </>
         )}
       </main>
+      {showCreate && (
+  <CreateAccountModal
+    onClose={() => setShowCreate(false)}
+    onSuccess={() => {
+      setShowCreate(false);
+      refreshAccounts();
+    }}
+  />
+)}
     </div>
   );
 }

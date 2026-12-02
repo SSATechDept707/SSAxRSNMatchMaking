@@ -130,7 +130,7 @@ async function registerCompany(sql, b) {
 
 // step 2: a non-rep colleague registers under an existing company (by UEN).
 // approved = false, so they can't log in until the rep approves them.
-async function registerAccount(sql, me, { email, password, prefferedName }) {
+async function registerAccount(sql, me, { email, password, preferredName }) {
   requireRep(me);
   if (!email || !password) throw httpError(400, "Missing fields");
   checkPassword(password);
