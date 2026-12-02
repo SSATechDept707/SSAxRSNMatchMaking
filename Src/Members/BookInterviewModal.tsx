@@ -52,13 +52,13 @@ function buildInviteMailto(
     )}&body=${encodeURIComponent(body)}`;
 }
 
-
 export default function BookInterviewModal({ applicant, onClose, onScheduled }: Props) {
     const [form, setForm] = useState({
         scheduledAt: "",
         mode: "in_person" as Mode,
         venue: "",
         platform: "Microsoft Teams",
+        customPlatform: "",
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -77,8 +77,18 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
             setError("Pick a date and time in the future");
             return;
         }
-        if (form.mode === "in_person" && !form.venue.trim()) {
+
+        const venue = form.venue.trim();
+        // "Other" uses the typed value instead of the dropdown
+        const platform =
+            form.platform === "other" ? form.customPlatform.trim() : form.platform;
+
+        if (form.mode === "in_person" && !venue) {
             setError("Enter the venue");
+            return;
+        }
+        if (form.mode === "online" && !platform) {
+            setError("Enter the interview platform");
             return;
         }
 
@@ -92,8 +102,8 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
                     interview: {
                         scheduledAt: date.toISOString(),
                         mode: form.mode,
-                        venue: form.mode === "in_person" ? form.venue.trim() : null,
-                        platform: form.mode === "online" ? form.platform.trim() : null,
+                        venue: form.mode === "in_person" ? venue : null,
+                        platform: form.mode === "online" ? platform : null,
                     },
                 }),
             });
@@ -106,8 +116,8 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
             const link = buildInviteMailto(applicant, {
                 scheduledAt: date,
                 mode: form.mode,
-                venue: form.venue.trim(),
-                platform: form.platform.trim(),
+                venue,
+                platform,
             });
             setMailto(link);
             window.location.href = link;
@@ -117,15 +127,7 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
             setSaving(false);
         }
     }
-    const selectEl = document.getElementById('district');
-    const customInput = document.getElementById('custom-mode');
 
-    selectEl.addEventListener('change', () => {
-        const isOther = selectEl.value === 'other';
-        customInput.style.display = isOther ? 'inline-block' : 'none';
-        customInput.required = isOther;
-        if (!isOther) customInput.value = '';
-    });
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="relative bg-white text-black rounded-2xl shadow-lg p-8 w-full max-w-md">
@@ -189,10 +191,11 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
                                         key={m}
                                         type="button"
                                         onClick={() => set("mode", m)}
-                                        className={`flex-1 rounded-xl px-4 py-2 text-sm border transition ${form.mode === m
+                                        className={`flex-1 rounded-xl px-4 py-2 text-sm border transition ${
+                                            form.mode === m
                                                 ? "bg-purple-600 text-white border-purple-600"
                                                 : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"
-                                            }`}
+                                        }`}
                                     >
                                         {m === "in_person" ? "In person" : "Online"}
                                     </button>
@@ -212,27 +215,28 @@ export default function BookInterviewModal({ applicant, onClose, onScheduled }: 
                                 />
                             </div>
                         ) : (
-                            <div className="space-y-1">
+                            <div className="space-y-2">
                                 <label className="text-sm text-gray-600">Platform</label>
                                 <select
                                     value={form.platform}
                                     onChange={(e) => set("platform", e.target.value)}
                                     className={inputClass}
                                 >
-                                    <option>Microsoft Teams</option>
-                                    <option>Zoom</option>
-                                    <option>Google Meet</option>
+                                    <option value="Microsoft Teams">Microsoft Teams</option>
+                                    <option value="Zoom">Zoom</option>
+                                    <option value="Google Meet">Google Meet</option>
                                     <option value="other">Other (please specify)</option>
                                 </select>
 
-                                <input
-                                    type="text"
-                                    id="custom-mode"
-                                    name="custom_mode"
-                                    placeholder="Enter mode of interview"
-                                    style="display: none;"
-                                />
-
+                                {form.platform === "other" && (
+                                    <input
+                                        type="text"
+                                        value={form.customPlatform}
+                                        onChange={(e) => set("customPlatform", e.target.value)}
+                                        placeholder="Enter mode of interview"
+                                        className={inputClass}
+                                    />
+                                )}
                             </div>
                         )}
 
