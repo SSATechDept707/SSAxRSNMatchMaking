@@ -92,8 +92,19 @@ export default async function handler(req, res) {
   }
 }
 
+function ageFromDob(dob) {
+  if (!dob) return null;
+  const birth = new Date(dob);
+  if (isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const hadBirthday =
+    now.getMonth() > birth.getMonth() ||
+    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
+  if (!hadBirthday) age--;
+  return age;
+}
 
-// one query for every read: each filter is optional
 async function fetchApplications(sql, { id = null, candidateId = null, companyId = null, postingId = null, status = null }) {
   const rows = await sql`
     SELECT a.id, a.candidate_id, a.posting_id, a.company_id,
@@ -111,13 +122,12 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
       AND (${postingId}::int IS NULL   OR a.posting_id = ${postingId})
       AND (${status}::text IS NULL     OR a.application_status = ${status})
     ORDER BY a.id DESC`;
-    return rows.map((r) => ({
-      ...r,
-      email: decrypt(r.email),
-      age: r.dob ? Math.floor((Date.now() - new Date(r.dob).getTime()) / 31557600000) : null,
-    }));
-}
 
+  return rows.map((r) => {
+    const { dob, ...rest } = r; // don't send the date of birth to the client
+    return { ...rest, email: decrypt(r.email), age: ageFromDob(dob) };
+  });
+}
 
 async function getEmailByPostingId(sql, id) {
   const [row] = await sql`
