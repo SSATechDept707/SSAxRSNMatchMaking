@@ -133,7 +133,7 @@ export default function CandidateHome() {
 
             <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
                 <h1 className="text-[clamp(22px,2.4vw,32px)] font-medium">Find Your Next Maritime Role</h1>
-                <h1 className="text-[clamp(22px,2.4vw,32px)] font-medium">Explore new opportunities. Connect with employers, Move your career forward</h1>
+                <p className="text-[clamp(22px,2.4vw,32px)] font-medium">Explore new opportunities. Connect with employers, Move your career forward</p>
 
                 {/* search + filter */}
                 <div className="flex items-center gap-4 mt-4 max-w-[760px]">
