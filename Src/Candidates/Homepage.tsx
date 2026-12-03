@@ -115,7 +115,7 @@ export default function CandidateHome() {
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header: logo left, profile button + greeting right */}
-            <header className="h-[60px] shrink-0 bg-indigo-200 flex items-center justify-between px-6 z-10">
+            <header className="h-[60px] shrink-0 bg-indigo-50 flex items-center justify-between px-6 z-10">
                 <img
                     src="/images/SSA-logo.png"
                     alt="Singapore Shipping Association"
@@ -133,7 +133,7 @@ export default function CandidateHome() {
 
             <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
                 <h1 className="text-[clamp(22px,2.4vw,32px)] font-medium">Find Your Next Maritime Role</h1>
-                <p className="text-[clamp(22px,2.4vw,32px)] font-medium">Explore new opportunities. Connect with employers, Move your career forward</p>
+                <p>Explore new opportunities. Connect with employers, Move your career forward</p>
 
                 {/* search + filter */}
                 <div className="flex items-center gap-4 mt-4 max-w-[760px]">
