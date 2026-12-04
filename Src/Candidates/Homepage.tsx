@@ -224,6 +224,7 @@ export default function CandidateHome() {
                         <option value="risk">HSSEQ & Risk Management</option>
                         <option value="support">Technical & Engineering Support</option>
                         <option value="training">Training and Development</option>
+                        <option value="corporate">Corporate Support Function</option>
                     </select>
 
 

@@ -80,10 +80,11 @@ export default async function handler(req, res) {
         }
         setSession(res, { role: "candidate", candidateId: candidate.id });
         return res.status(200).json({ candidate });
+      } else {     
+        const candidate = await createCandidate(req.body);
+        setSession(res, { role: "candidate", candidateId: candidate.id });
+    return  res.status(200).json({ candidate });
       }
-
-      // Candidate registration
-      return res.status(201).json(await createCandidate(req.body));
     }
 
     if (req.method === "GET") {
