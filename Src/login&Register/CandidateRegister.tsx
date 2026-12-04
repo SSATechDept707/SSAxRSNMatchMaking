@@ -27,7 +27,7 @@ export default function CandidateRegister() {
                 setError(data.error || "Registration failed");
                 return;
             }
-            navigate("/Candidates/Homepage");
+            navigate("/Candidates/Homepage", { replace: true });
         } catch {
             setError("Network error, please try again");
         } finally {
