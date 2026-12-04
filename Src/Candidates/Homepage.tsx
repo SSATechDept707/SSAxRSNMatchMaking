@@ -364,7 +364,7 @@ export default function CandidateHome() {
 
 
                                         <p className="text-xs text-gray-500 mt-1">
-                                            Closes {(job.closing_date)}
+                                            Closes {formatDate(job.closing_date)}
                                         </p>
 
 
@@ -417,7 +417,7 @@ export default function CandidateHome() {
                                         </span>
 
                                         <span className="text-xs text-gray-400">
-                                            Posted {(selectedJob.created_at)}
+                                            Posted {formatDate(selectedJob.created_at)}
                                         </span>
 
                                     </div>
@@ -532,7 +532,7 @@ export default function CandidateHome() {
                                             <path d="M12 7v5l3 2" />
                                         </svg>
 
-                                        Closes {(selectedJob.closing_date)}
+                                        Closes {formatDate(selectedJob.closing_date)}
 
                                     </div>
 
