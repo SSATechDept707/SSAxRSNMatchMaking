@@ -134,12 +134,11 @@ export default async function handler(req, res) {
   }
 }
 
-async function createCandidate({ name, email, password, age, pastJobRole, prefName }) {
+async function createCandidate({ name, email, password, dob, pastJobRole, prefName }) {
   if (!name?.trim() || !email?.trim() || !password || !prefName?.trim()) {
     throw httpError(400, "Name, email and password are required");
   }
   const normalizedEmail = email.trim().toLowerCase();
-  const parsedAge = parseAge(age);
   const parsedRole = parsePastJobRole(pastJobRole);
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -149,7 +148,7 @@ async function createCandidate({ name, email, password, age, pastJobRole, prefNa
   const rows = await sql`
       INSERT INTO candidates (full_name, email, passwd, email_lookup, dob, past_role, preferred_name)
       VALUES (${name.trim()}, ${encryptedEmail}, ${passwordHash}, ${emailLookup},
-              ${parsedAge}, ${parsedRole}, ${prefName})
+              ${dob}, ${parsedRole}, ${prefName})
       RETURNING id, full_name`;
   return rows[0];
 }
