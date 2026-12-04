@@ -36,6 +36,8 @@ export default function CandidateRegister() {
             setError("Network error, please try again");
         } finally {
             setLoading(false);
+            
+            window.location.reload();
         }
     }
 
