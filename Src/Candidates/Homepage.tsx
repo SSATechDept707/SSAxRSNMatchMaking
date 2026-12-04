@@ -112,6 +112,7 @@ export default function CandidateHome() {
             )
     );
 
+    const selectedJob = shown.filter((job) => job.id === SelectedJobId) ?? shown[0] ?? null
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
@@ -207,7 +208,7 @@ export default function CandidateHome() {
                     </div>
 
 
-                    {/* CAREER AREA DROPDOWN */}
+                    {/* career role dropdown */}
                     <select
                         className="h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 outline-none focus:border-[#262261]"
                         defaultValue="all"
@@ -266,128 +267,181 @@ export default function CandidateHome() {
                     </div>
                 )}
 
-                {/* job list */}
-                <div className="mt-6">
-                    {loadState === "loading" && <p className="text-white/60">Loading positions...</p>}
-                    {loadState === "error" && (
-                        <p className="text-white/60">Couldn't load positions. Please refresh the page.</p>
-                    )}
-                    {loadState === "ready" && shown.length === 0 && (
-                        <p className="text-white/60">
-                            {jobs.length === 0 ? "No open positions right now." : "No positions match your search."}
-                        </p>
-                    )}
+                {/*    jobs display */}
+                <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-5 mt-6">
 
 
-                    <ul className="flex flex-col gap-6">
-                        {shown.map((job) => {
-                            const skills = [
-                                ...(job.tech_skills ?? []),
-                                ...(job.soft_skills ?? []),
-                            ];
-                            const applied = appliedIds.has(job.id);
-                            return (
-                                <li
-                                    key={job.id}
-                                    className="flex flex-col md:flex-row md:items-center gap-4"
-                                >
-                                    <article className="flex-1 bg-white/20 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-5 flex flex-col gap-4">
-
-                                        {/* TOP ROW: COMPANY NAME + PAY RANGE */}
-                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                {job.logo_url ? (
-                                                    <img
-                                                        src={job.logo_url}
-                                                        alt={job.title}
-                                                        className="h-16 w-16 rounded-md object-contain p-1 shrink-0"
-                                                    />
-                                                ) : (
-                                                    <div className="h-10 w-10 rounded-md bg-white/15 shrink-0" />
-                                                )}
+                    <section className="min-w-0">
 
 
-                                                <h2 className="text-lg font-semibold text-white">
-                                                    {job.title}
-                                                </h2>
-                                            </div>
+                        <div className="flex items-center justify-between mb-3">
 
-                                            <p className="text-sm font-semibold text-white shrink-0">
-                                                {job.pay_range}
-                                            </p>
-                                        </div>
+                            <h2 className="text-sm font-semibold text-white">
+                                Available positions
+                            </h2>
 
-                                        {/* JOB TITLE + OPENINGS + CLOSING DATE */}
-                                        <div>
-                                            <p className="text-sm font-semibold text-white">
-                                                {job.company_name}
-                                            </p>
-                                            <p className="text-xs text-white/70 mt-1">
-                                                {job.avail_opening} opening
-                                                {job.avail_opening === 1 ? "" : "s"}
-                                                <span className="mx-2">•</span>
-                                                Closes {formatDate(job.closing_date)}
-                                            </p>
-                                        </div>
+                            <span className="text-xs text-white">
+                                Newest first
+                            </span>
 
-                                        {/* DESCRIPTION */}
-                                        <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line">
-                                            {job.description}
-                                        </p>
+                        </div>
 
-                                        {/* SKILLS */}
-                                        {skills.length > 0 && (
-                                            <div className="flex flex-wrap gap-2">
-                                                {skills.map((skill, index) => (
-                                                    <span
-                                                        key={`${skill}-${index}`}
-                                                        className="text-xs text-white/90 bg-white/15 border border-white/10 rounded-full px-3 py-1"
-                                                    >
-                                                        {skill}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
 
-                                        {/* DATE POSTED */}
-                                        <div className="flex justify-end mt-1">
-                                            <p className="text-[11px] text-white/50">
-                                                Posted {formatDate(job.created_at)}
-                                            </p>
-                                        </div>
-                                    </article>
+                        {/* Job item */}
+                        <div className="flex flex-col gap-3">
 
-                                    {/* SUBMIT CV BUTTON */}
+                            {loadState === "loading" && (
+                                <p className="text-sm text-indigo-50">
+                                    Loading positions...
+                                </p>
+                            )}
+
+                            {loadState === "error" && (
+                                <p className="text-sm text-red-600">
+                                    Couldn't load positions. Please refresh the page.
+                                </p>
+                            )}
+
+                            {loadState === "ready" && shown.length === 0 && (
+                                <p className="text-sm text-white">
+                                    {jobs.length === 0
+                                        ? "No open positions right now."
+                                        : "No positions match your search."}
+                                </p>
+                            )}
+
+                            {shown.map((job) => {
+
+                                const selected = selectedJob?.id === job.id;
+                                const applied = appliedIds.has(job.id);
+
+                                return (
+
                                     <button
+                                        key={job.id}
                                         type="button"
-                                        disabled={!isVerified || applied}
-                                        onClick={() => handleSubmitCv(job)}
-                                        title={applied ? "You've already applied" : isVerified ? undefined : "Your account must be verified first"}
-                                        className={`md:w-[170px] rounded-2xl py-4 text-lg font-medium transition-colors ${applied
-                                            ? "bg-green-700/60 text-white/80 cursor-default"
-                                            : isVerified
-                                                ? "bg-[#0e7490] hover:bg-[#0891b2] text-white"
-                                                : "bg-[#0f4f5f] text-white/40 cursor-not-allowed"
+                                        onClick={() => setSelectedJobId(job.id)}
+                                        className={`w-full text-left rounded-xl border p-4 transition-all ${selected
+                                                ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
+                                                : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
                                             }`}
                                     >
-                                        {applied ? "Applied" : "Submit CV"}
+
+
+                                        <div className="flex items-start justify-between gap-2">
+
+                                            <p className="text-xs text-gray-500">
+                                                {job.company_name}
+                                            </p>
+
+                                            <span className="text-gray-400 text-sm">
+                                                ♧
+                                            </span>
+
+                                        </div>
+
+
+
+                                        <h3 className="text-sm font-semibold text-gray-800 mt-2">
+                                            {job.title}
+                                        </h3>
+
+
+
+                                        <p className="text-sm font-semibold text-[#262261] mt-2">
+                                            {job.pay_range}
+                                            <span className="text-xs text-gray-500 font-normal">
+                                                {" "} / month
+                                            </span>
+                                        </p>
+
+
+                                        <p className="text-xs text-gray-500 mt-2">
+                                            {job.avail_opening} opening
+                                            {job.avail_opening === 1 ? "" : "s"}
+                                        </p>
+
+
+
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Closes {formatDate(job.closing_date)}
+                                        </p>
+
+
+
+                                        <div className="flex items-center justify-between mt-4">
+
+                                            {applied ? (
+                                                <span className="text-xs text-green-700 font-medium">
+                                                    Applied
+                                                </span>
+                                            ) : (
+                                                <span className="text-xs text-[#262261]">
+                                                    View position
+                                                </span>
+                                            )}
+
+                                            <span className="text-xs text-gray-400">
+                                                →
+                                            </span>
+
+                                        </div>
+
                                     </button>
-                                    {showModal && selectedJobId !== null && (
-                                        <PopUpModal
-                                            jobId={selectedJobId}
-                                            recipients={recipients}
-                                            onClose={() => setShowModal(false)}
-                                            onSubmitted={() =>
-                                                setAppliedIds((prev) => new Set(prev).add(selectedJobId))
-                                            }
-                                        />
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
+
+                                );
+
+                            })}
+
+                        </div>
+
+                    </section>
+
+
+                    {/* right info display */}
+                    <section className="min-w-0">
+
+                        <div className="bg-white border border-gray-200 rounded-xl p-6 min-h-[400px]">
+
+                            {selectedJob ? (
+
+                                <>
+                                    <p className="text-xs text-green-700 mb-3">
+                                        APPLICATIONS OPEN
+                                    </p>
+
+                                    <h2 className="text-xl font-semibold text-gray-900">
+                                        {selectedJob.title}
+                                    </h2>
+
+                                    <p className="text-sm text-gray-500 mt-2">
+                                        {selectedJob.company_name}
+                                    </p>
+
+                                    <p className="text-lg font-semibold text-[#262261] mt-4">
+                                        {selectedJob.pay_range}
+                                    </p>
+
+                                    <p className="text-sm text-gray-500 mt-6">
+                                        Full job overview, responsibilities and requirements
+                                        will be displayed here in Section 4.
+                                    </p>
+                                </>
+
+                            ) : (
+
+                                <p className="text-sm text-gray-500">
+                                    Select a position to view its details.
+                                </p>
+
+                            )}
+
+                        </div>
+
+                    </section>
 
                 </div>
+
             </main>
         </div>
     );
