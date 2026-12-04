@@ -174,7 +174,7 @@ export default function CandidateHome() {
                         Find your next maritime role
                     </h1>
 
-                    <p className="text-sm text-gray-500 mt-2">
+                    <p className="text-sm text-indigo-50 mt-2">
                         Explore opportunities. Connect with employers. Move your career forward.
                     </p>
 
