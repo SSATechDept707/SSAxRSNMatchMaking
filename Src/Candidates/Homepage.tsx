@@ -113,7 +113,7 @@ export default function CandidateHome() {
     );
 
     const selectedJob =
-    shown.find((job) => job.id === selectedJobId) ?? shown[0] ?? null;
+        shown.find((job) => job.id === selectedJobId) ?? shown[0] ?? null;
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
@@ -395,14 +395,32 @@ export default function CandidateHome() {
                             })}
 
                         </div>
+{/* BEFORE YOU APPLY */}
+<div className="mt-8 px-2">
+    <h3 className="text-sm font-semibold text-indigo-50 mb-3">
+        Before you apply
+    </h3>
 
+    <div className="space-y-3">
+        {[
+            "Check the role requirements",
+            "Have your latest CV ready",
+            "Note the application closing date",
+        ].map((item) => (
+            <div key={item} className="flex items-center gap-2">
+                <span className="text-emerald-600 text-sm">✓</span>
+                <span className="text-xs text-indigo-30">
+                    {item}
+                </span>
+            </div>
+        ))}
+    </div>
+</div>
                     </section>
 
 
                     {/* right info display */}
-
                     <section className="min-w-0">
-
                         {selectedJob ? (
 
                             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
@@ -494,10 +512,10 @@ export default function CandidateHome() {
                                                         : undefined
                                             }
                                             className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-colors ${appliedIds.has(selectedJob.id)
-                                                    ? "bg-green-700 text-white cursor-default"
-                                                    : isVerified
-                                                        ? "bg-[#262261] hover:bg-[#39358A] text-white"
-                                                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                                ? "bg-green-700 text-white cursor-default"
+                                                : isVerified
+                                                    ? "bg-[#262261] hover:bg-[#39358A] text-white"
+                                                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
                                                 }`}
                                         >
                                             {appliedIds.has(selectedJob.id)
