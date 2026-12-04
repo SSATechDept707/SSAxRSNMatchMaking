@@ -125,7 +125,8 @@ export default function CandidateHome() {
                         className="h-[42px] w-auto object-contain"
                     />
 
-                    <nav classname="hidden sm:flex item-center gap-6 text-sm">
+                    <nav className="hidden sm:flex items-center gap-6 text-sm">
+
                         <span className="text-[#262261] font-semibold">
                             Find jobs
                         </span>
@@ -179,83 +180,83 @@ export default function CandidateHome() {
 
                 </div>
 
-          {/* serach / filters */}
-<div className="flex flex-col lg:flex-row gap-3 mb-8">
+                {/* serach / filters */}
+                <div className="flex flex-col lg:flex-row gap-3 mb-8">
 
-    <div className="relative flex-1">
+                    <div className="relative flex-1">
 
-        <svg
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.3-4.3" />
-        </svg>
+                        <svg
+                            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M21 21l-4.3-4.3" />
+                        </svg>
 
-        <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by job title, keyword or company..."
-            className="w-full h-11 bg-white border border-gray-200 rounded-lg pl-11 pr-4 text-sm text-gray-700 outline-none focus:border-[#262261] focus:ring-1 focus:ring-[#262261]"
-        />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search by job title, keyword or company..."
+                            className="w-full h-11 bg-white border border-gray-200 rounded-lg pl-11 pr-4 text-sm text-gray-700 outline-none focus:border-[#262261] focus:ring-1 focus:ring-[#262261]"
+                        />
 
-    </div>
-
-
-    {/* CAREER AREA DROPDOWN */}
-    <select
-        className="h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 outline-none focus:border-[#262261]"
-        defaultValue="all"
-    >
-        <option value="all">All career areas</option>
-        <option value="ship">Ship Mangement</option>
-        <option value="operator">Shipping Operators</option>
-        <option value="services">Marine Services</option>
-        <option value="commercial">Commercial Mangement</option>
-        <option value="societies">Classification Societies</option>
-        <option value="insurance">Brokerage & Insurance</option>
-        <option value="risk">HSSEQ & Risk Management</option>
-        <option value="support">Technical & Engineering Support</option>
-        <option value="training">Training and Development</option>
-    </select>
+                    </div>
 
 
-    <button
-        type="button"
-        className="h-11 px-5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2"
-    >
-
-        <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-        >
-            <path d="M4 7h16M7 12h10M10 17h4" />
-        </svg>
-
-        Filters
-
-    </button>
+                    {/* CAREER AREA DROPDOWN */}
+                    <select
+                        className="h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 outline-none focus:border-[#262261]"
+                        defaultValue="all"
+                    >
+                        <option value="all">All career areas</option>
+                        <option value="ship">Ship Mangement</option>
+                        <option value="operator">Shipping Operators</option>
+                        <option value="services">Marine Services</option>
+                        <option value="commercial">Commercial Mangement</option>
+                        <option value="societies">Classification Societies</option>
+                        <option value="insurance">Brokerage & Insurance</option>
+                        <option value="risk">HSSEQ & Risk Management</option>
+                        <option value="support">Technical & Engineering Support</option>
+                        <option value="training">Training and Development</option>
+                    </select>
 
 
-    <button
-        type="button"
-        className="h-11 px-6 bg-[#262261] hover:bg-[#39358A] text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors"
-    >
+                    <button
+                        type="button"
+                        className="h-11 px-5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2"
+                    >
 
-        Search Jobs
+                        <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                        >
+                            <path d="M4 7h16M7 12h10M10 17h4" />
+                        </svg>
 
-        <span>→</span>
+                        Filters
 
-    </button>
+                    </button>
 
-</div>
+
+                    <button
+                        type="button"
+                        className="h-11 px-6 bg-[#262261] hover:bg-[#39358A] text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                    >
+
+                        Search Jobs
+
+                        <span>→</span>
+
+                    </button>
+
+                </div>
 
                 {/* verification notice */}
                 {loadState === "ready" && !isVerified && (
