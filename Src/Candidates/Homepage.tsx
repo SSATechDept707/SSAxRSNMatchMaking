@@ -39,8 +39,8 @@ export default function CandidateHome() {
     const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
     const [appliedIds, setAppliedIds] = useState<Set<number>>(new Set());
 
-    const [showModal, setShowModal] =  useState(false);
-    const [recipients , setRecipients] = useState<string[]>([]);
+    const [showModal, setShowModal] = useState(false);
+    const [recipients, setRecipients] = useState<string[]>([]);
 
     useEffect(() => {
         let cancelled = false;
@@ -87,19 +87,19 @@ export default function CandidateHome() {
 
         try {
             const res = await fetch(`/api/applications?id=${job.id}&action=apply`, {
-                    method: "POST",
-            }); 
-        const data = await res.json();
-         if (!res.ok) throw new Error(data.error ?? "Something went Wrong")
-          
-         setSelectedJobId(job.id);
-         setRecipients(data.recipients ?? []);
-         setShowModal(true);
-        } catch(e) {
+                method: "POST",
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error ?? "Something went Wrong")
+
+            setSelectedJobId(job.id);
+            setRecipients(data.recipients ?? []);
+            setShowModal(true);
+        } catch (e) {
             console.error(e);
-     }  
+        }
     }
-    
+
     const isVerified = profile?.verification_status === VERIFIED;
     const firstName = profile?.preferred_name?.split(" ")[0] ?? "there";
 
@@ -111,23 +111,58 @@ export default function CandidateHome() {
                 s.toLowerCase().includes(q)
             )
     );
-  
+
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
-            {/* header: logo left, profile button + greeting right */}
-            <header className="h-[60px] shrink-0 bg-indigo-50 flex items-center justify-between px-6 z-10">
-                <img
-                    src="/images/SSA-logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[48px] w-auto object-contain"
-                />
-                <div className="flex flex-col text-black items-center gap-1">
+            {/* header section */}
+            <header className="h-[64px]  bg-indigo-50 border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
+
+                {/* left side ish? let + center */}
+                <div className="flex items-center gap-10">
+                    <img
+                        src="/images/SSA-logo.png"
+                        alt="Singapore Shipping Association"
+                        className="h-[48px] w-auto object-contain"
+                    />
+
+                    <nav classname="hidden sm:flex item-center gap-6 text-sm">
+                        <span className="text-[#262261] font-semibold">
+                            Find jobs
+                        </span>
+
+                        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
+                            Saved jobs
+                        </span>
+
+                    </nav>
+                </div>
+
+                {/* right + center right */}
+
+                <div className="flex items-center gap-5">
+                    <button
+                        type="button"
+                        className="text-gray-500 hover:text-[#262261]"
+                        aria-label="Notifications"
+                    >
+                        <svg
+                            className="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                        >
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                            <path d="M10 21h4" />
+                        </svg>
+                    </button>
                     <Link to="/Profile/Candidate" className="text-xs font-semibold hover:underline">
                         hello, {firstName}!
                     </Link>
                     <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
                         Log out
                     </button>
+
                 </div>
             </header>
 
@@ -202,7 +237,7 @@ export default function CandidateHome() {
                                         {/* TOP ROW: COMPANY NAME + PAY RANGE */}
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                             <div className="flex items-center gap-3 min-w-0">
-                                            {job.logo_url ? (
+                                                {job.logo_url ? (
                                                     <img
                                                         src={job.logo_url}
                                                         alt={job.title}
@@ -212,10 +247,10 @@ export default function CandidateHome() {
                                                     <div className="h-10 w-10 rounded-md bg-white/15 shrink-0" />
                                                 )}
 
-                                               
+
                                                 <h2 className="text-lg font-semibold text-white">
-                                                {job.title}
-                                            </h2>
+                                                    {job.title}
+                                                </h2>
                                             </div>
 
                                             <p className="text-sm font-semibold text-white shrink-0">
@@ -225,9 +260,9 @@ export default function CandidateHome() {
 
                                         {/* JOB TITLE + OPENINGS + CLOSING DATE */}
                                         <div>
-                                        <p className="text-sm font-semibold text-white">
-                                                    {job.company_name}
-                                                </p>
+                                            <p className="text-sm font-semibold text-white">
+                                                {job.company_name}
+                                            </p>
                                             <p className="text-xs text-white/70 mt-1">
                                                 {job.avail_opening} opening
                                                 {job.avail_opening === 1 ? "" : "s"}
@@ -265,30 +300,29 @@ export default function CandidateHome() {
 
                                     {/* SUBMIT CV BUTTON */}
                                     <button
-    type="button"
-    disabled={!isVerified || applied}
-    onClick={() => handleSubmitCv(job)}
-    title={applied ? "You've already applied" : isVerified ? undefined : "Your account must be verified first"}
-    className={`md:w-[170px] rounded-2xl py-4 text-lg font-medium transition-colors ${
-        applied
-            ? "bg-green-700/60 text-white/80 cursor-default"
-            : isVerified
-            ? "bg-[#0e7490] hover:bg-[#0891b2] text-white"
-            : "bg-[#0f4f5f] text-white/40 cursor-not-allowed"
-    }`}
->
-    {applied ? "Applied" : "Submit CV"}
-</button>
+                                        type="button"
+                                        disabled={!isVerified || applied}
+                                        onClick={() => handleSubmitCv(job)}
+                                        title={applied ? "You've already applied" : isVerified ? undefined : "Your account must be verified first"}
+                                        className={`md:w-[170px] rounded-2xl py-4 text-lg font-medium transition-colors ${applied
+                                            ? "bg-green-700/60 text-white/80 cursor-default"
+                                            : isVerified
+                                                ? "bg-[#0e7490] hover:bg-[#0891b2] text-white"
+                                                : "bg-[#0f4f5f] text-white/40 cursor-not-allowed"
+                                            }`}
+                                    >
+                                        {applied ? "Applied" : "Submit CV"}
+                                    </button>
                                     {showModal && selectedJobId !== null && (
-    <PopUpModal
-        jobId={selectedJobId}
-        recipients={recipients}
-        onClose={() => setShowModal(false)}
-        onSubmitted={() =>
-            setAppliedIds((prev) => new Set(prev).add(selectedJobId))
-        }
-    />
-)}
+                                        <PopUpModal
+                                            jobId={selectedJobId}
+                                            recipients={recipients}
+                                            onClose={() => setShowModal(false)}
+                                            onSubmitted={() =>
+                                                setAppliedIds((prev) => new Set(prev).add(selectedJobId))
+                                            }
+                                        />
+                                    )}
                                 </li>
                             );
                         })}
