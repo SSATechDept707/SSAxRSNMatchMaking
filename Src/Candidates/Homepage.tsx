@@ -432,12 +432,12 @@ export default function CandidateHome() {
                                             <img
                                                 src={selectedJob.logo_url}
                                                 alt={`${selectedJob.company_name} logo`}
-                                                className="h-14 w-14 rounded-lg object-contain border border-gray-100 p-1"
+                                                className="h-24 w-24 rounded-lg object-contain border border-gray-100 p-1"
                                             />
 
                                         ) : (
 
-                                            <div className="h-14 w-14 rounded-lg bg-[#F1EFFB] flex items-center justify-center shrink-0">
+                                            <div className="h-24 w-24 rounded-lg bg-[#F1EFFB] flex items-center justify-center shrink-0">
                                                 <span className="text-[#262261] font-bold text-lg">
                                                     {selectedJob.company_name.charAt(0).toUpperCase()}
                                                 </span>
