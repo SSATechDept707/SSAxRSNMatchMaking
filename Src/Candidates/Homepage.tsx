@@ -115,56 +115,66 @@ export default function CandidateHome() {
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
-            <header className="h-[64px]  bg-indigo-50 border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
+            <header className="h-[64px] bg-white border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
 
-                {/* left side ish? let + center */}
-                <div className="flex items-center gap-10">
-                    <img
-                        src="/images/SSA-logo.png"
-                        alt="Singapore Shipping Association"
-                        className="h-[48px] w-auto object-contain"
-                    />
+{/* LEFT: LOGO */}
+<div className="flex items-center gap-10">
 
-                    <nav classname="hidden sm:flex item-center gap-6 text-sm">
-                        <span className="text-[#262261] font-semibold">
-                            Find jobs
-                        </span>
+    <img
+        src="/images/SSA-logo.png"
+        alt="Singapore Shipping Association"
+        className="h-[42px] w-auto object-contain"
+    />
 
-                        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
-                            Saved jobs
-                        </span>
+    {/* NAVIGATION */}
+    <nav className="hidden sm:flex items-center gap-6 text-sm">
 
-                    </nav>
-                </div>
+        <span className="text-[#262261] font-semibold">
+            Find jobs
+        </span>
 
-                {/* right + center right */}
+        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
+            Saved jobs
+        </span>
 
-                <div className="flex items-center gap-5">
-                    <button
-                        type="button"
-                        className="text-gray-500 hover:text-[#262261]"
-                        aria-label="Notifications"
-                    >
-                        <svg
-                            className="h-5 w-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                        >
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                            <path d="M10 21h4" />
-                        </svg>
-                    </button>
-                    <Link to="/Profile/Candidate" className="text-xs font-semibold hover:underline">
-                        hello, {firstName}!
-                    </Link>
-                    <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
-                        Log out
-                    </button>
+    </nav>
 
-                </div>
-            </header>
+</div>
+
+
+{/* RIGHT: USER PROFILE */}
+<div className="flex items-center gap-5">
+
+    {/* NOTIFICATION ICON */}
+    <button
+        type="button"
+        className="text-gray-500 hover:text-[#262261]"
+        aria-label="Notifications"
+    >
+        <svg
+            className="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+        >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+        </svg>
+    </button>
+
+
+    {/* USER NAME */}
+    <Link
+        to="/Profile/Candidate"
+        className="text-sm font-medium text-gray-700 hover:text-[#262261]"
+    >
+        Hello, {firstName}⌄
+    </Link>
+
+</div>
+
+</header>
 
             <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
                 <h1 className="text-[clamp(22px,2.4vw,32px)] font-medium">Find Your Next Maritime Role</h1>
