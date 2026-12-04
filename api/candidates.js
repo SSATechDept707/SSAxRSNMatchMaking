@@ -134,7 +134,19 @@ export default async function handler(req, res) {
   }
 }
 
+async function checkExisting(email) {
+  if (!email?.trim()) {
+    throw httpError(400, "Error: Cannot detect email");
+  }
+  const emailLookup = hashEmail(email.trim().toLowerCase());
+  const rows = await sql `SELECT 1 FROM candidates WHERE email_lookup = ${emailLookup} LIMIT 1`;
+  return rows.length > 0;
+}
+
 async function createCandidate({ name, email, password, dob, pastJobRole, prefName }) {
+  if (await checkExisting(email)) {
+    throw httpError(409, "Account already exists");
+  }
   if (!name?.trim() || !email?.trim() || !password || !prefName?.trim()) {
     throw httpError(400, "Name, email and password are required");
   }
