@@ -115,99 +115,147 @@ export default function CandidateHome() {
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
-            <header className="h-[64px] bg-white border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
+            <header className="h-[64px]  bg-indigo-50 border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
 
-{/* LEFT: LOGO */}
-<div className="flex items-center gap-10">
+                {/* left side ish? let + center */}
+                <div className="flex items-center gap-10">
+                    <img
+                        src="/images/SSA-logo.png"
+                        alt="Singapore Shipping Association"
+                        className="h-[42px] w-auto object-contain"
+                    />
 
-    <img
-        src="/images/SSA-logo.png"
-        alt="Singapore Shipping Association"
-        className="h-[42px] w-auto object-contain"
-    />
+                    <nav classname="hidden sm:flex item-center gap-6 text-sm">
+                        <span className="text-[#262261] font-semibold">
+                            Find jobs
+                        </span>
 
-    {/* NAVIGATION */}
-    <nav className="hidden sm:flex items-center gap-6 text-sm">
+                        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
+                            Saved jobs
+                        </span>
 
-        <span className="text-[#262261] font-semibold">
-            Find jobs
-        </span>
+                    </nav>
+                </div>
 
-        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
-            Saved jobs
-        </span>
+                {/* right + center right */}
 
-    </nav>
-
-</div>
-
-
-{/* RIGHT: USER PROFILE */}
-<div className="flex items-center gap-5">
-
-    {/* NOTIFICATION ICON */}
-    <button
-        type="button"
-        className="text-gray-500 hover:text-[#262261]"
-        aria-label="Notifications"
-    >
-        <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-        >
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-            <path d="M10 21h4" />
-        </svg>
-    </button>
-
-
-    {/* USER NAME */}
-    <Link
-        to="/Profile/Candidate"
-        className="text-sm font-medium text-gray-700 hover:text-[#262261]"
-    >
-        Hello, {firstName}⌄
-    </Link>
-
-</div>
-
-</header>
-
-            <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
-                <h1 className="text-[clamp(22px,2.4vw,32px)] font-medium">Find Your Next Maritime Role</h1>
-                <p>Explore new opportunities. Connect with employers, Move your career forward</p>
-
-                {/* search + filter */}
-                <div className="flex items-center gap-4 mt-4 max-w-[760px]">
-                    <div className="relative flex-1">
+                <div className="flex items-center gap-5">
+                    <button
+                        type="button"
+                        className="text-gray-500 hover:text-[#262261]"
+                        aria-label="Notifications"
+                    >
                         <svg
-                            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"
+                            className="h-5 w-5"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.7"
                         >
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="M21 21l-4.3-4.3" />
-                        </svg>
-                        <input
-                            type="search"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search"
-                            className="w-full rounded-full bg-gray-200 text-gray-700 pl-10 pr-4 py-2 outline-none"
-                        />
-                    </div>
-                    <button type="button" aria-label="Filter" className="text-white">
-                        {/* TODO: decide what to filter by */}
-                        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                            <path d="M10 21h4" />
                         </svg>
                     </button>
+                    <Link to="/Profile/Candidate" className="text-sm font-medium text-gray-700 hover:text-[#262261]">
+                        hello, {firstName}!
+                    </Link>
+                    <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
+                        Log out
+                    </button>
+
                 </div>
+            </header>
+
+            <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
+                <div className="mb-6">
+
+                    <h1 className="text-2xl md:text-3xl font-semibold text-white">
+                        Find your next maritime role
+                    </h1>
+
+                    <p className="text-sm text-gray-500 mt-2">
+                        Explore opportunities. Connect with employers. Move your career forward.
+                    </p>
+
+                </div>
+
+          {/* serach / filters */}
+<div className="flex flex-col lg:flex-row gap-3 mb-8">
+
+    <div className="relative flex-1">
+
+        <svg
+            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+        </svg>
+
+        <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by job title, keyword or company..."
+            className="w-full h-11 bg-white border border-gray-200 rounded-lg pl-11 pr-4 text-sm text-gray-700 outline-none focus:border-[#262261] focus:ring-1 focus:ring-[#262261]"
+        />
+
+    </div>
+
+
+    {/* CAREER AREA DROPDOWN */}
+    <select
+        className="h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 outline-none focus:border-[#262261]"
+        defaultValue="all"
+    >
+        <option value="all">All career areas</option>
+        <option value="ship">Ship Mangement</option>
+        <option value="operator">Shipping Operators</option>
+        <option value="services">Marine Services</option>
+        <option value="commercial">Commercial Mangement</option>
+        <option value="societies">Classification Societies</option>
+        <option value="insurance">Brokerage & Insurance</option>
+        <option value="risk">HSSEQ & Risk Management</option>
+        <option value="support">Technical & Engineering Support</option>
+        <option value="training">Training and Development</option>
+    </select>
+
+
+    <button
+        type="button"
+        className="h-11 px-5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2"
+    >
+
+        <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+        >
+            <path d="M4 7h16M7 12h10M10 17h4" />
+        </svg>
+
+        Filters
+
+    </button>
+
+
+    <button
+        type="button"
+        className="h-11 px-6 bg-[#262261] hover:bg-[#39358A] text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+    >
+
+        Search Jobs
+
+        <span>→</span>
+
+    </button>
+
+</div>
 
                 {/* verification notice */}
                 {loadState === "ready" && !isVerified && (
