@@ -112,7 +112,7 @@ export default function CandidateHome() {
             )
     );
 
-    const selectedJob = shown.filter((job) => job.id === SelectedJobId) ?? shown[0] ?? null
+    const selectedJob = shown.filter((job) => job.id === selectedJobId) ?? shown[0] ?? null
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
