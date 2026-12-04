@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+
 
 export default function CandidateRegister() {
     const navigate = useNavigate();
@@ -11,6 +13,7 @@ export default function CandidateRegister() {
     const [prefName, setPrefName] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const { setRole } = useAuth();
 
     async function handleRegister() {
         setError("");
@@ -27,6 +30,7 @@ export default function CandidateRegister() {
                 setError(data.error || "Registration failed");
                 return;
             }
+            setRole("candidate");
             navigate("/Candidates/Homepage", { replace: true });
         } catch {
             setError("Network error, please try again");
