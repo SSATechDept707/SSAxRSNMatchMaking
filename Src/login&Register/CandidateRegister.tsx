@@ -34,7 +34,7 @@ export default function CandidateRegister() {
             }
             setRole("candidate");
             navigate("/Candidates/Homepage", { replace: true });
-            window.location.reload();
+            // window.location.reload();
             setShowBestMatch(true);
             
         } catch {
