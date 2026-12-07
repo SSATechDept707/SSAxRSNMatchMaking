@@ -19,7 +19,7 @@ type Applicant = {
     company_name: string;
     age: number;
     past_role: string;
-    headshot: string | null;
+    headshot_url: string | null;
     application_status: Status;
     reason_for_rejection: string | null;
     have_interviewed: boolean;
@@ -59,7 +59,7 @@ export default function ViewApplicantsModal({
                 const data: Applicant[] = await res.json();
 
 console.log("Applicants:", data);
-console.log("First applicant headshot:", data[0]?.headshot);
+console.log("First applicant headshot:", data[0]?.headshot_url);
                 setApplicants(data);
                 setSelectedIds(new Set());
             } catch (e) {
@@ -465,9 +465,9 @@ console.log("First applicant headshot:", data[0]?.headshot);
                                             <td className="px-4 py-3 border-b border-gray-100">
                                                 {a.headshot ? (
                                                     <img
-                                                        src={a.headshot}
-                                                        alt={`${a.full_name} headshot`}
-                                                        onClick={() => setShowHeadshot(a.headshot)}
+                                                        src={a.headshot_url}
+                                                        alt={`${a.full_name} headshot_url`}
+                                                        onClick={() => setShowHeadshot(a.headshot_url)}
                                                         className="h-10 w-10 rounded-full object-cover cursor-pointer hover:opacity-80"
                                                     />
                                                 ) : (
