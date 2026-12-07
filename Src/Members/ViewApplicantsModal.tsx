@@ -19,6 +19,7 @@ type Applicant = {
     company_name: string;
     age: number;
     past_role: string;
+    headshot: string | null;
     application_status: Status;
     reason_for_rejection: string | null;
     have_interviewed: boolean;
@@ -40,6 +41,7 @@ export default function ViewApplicantsModal({
     const [filter, setFilter] = useState<"all" | Status>("all");
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [updating, setUpdating] = useState(false);
+    const [showHeadshot, setShowHeadshot] = useState<string | null>(null);
 
     // LOAD APPLICANTS
     useEffect(() => {
@@ -161,11 +163,10 @@ export default function ViewApplicantsModal({
     // CHANGE INDIVIDUAL STATUS
     async function changeStatus(id: number, applicationStatus: Status) {
         if (applicationStatus === "shortlisted") {
-            const a = applicants.find(x => x.id === id);
-            if (a) setScheduling(a);
+            alert("Shortlist one candidate at a time from the Status dropdown.");
             return;
         }
-    
+
         let reason: string | undefined;
 
         if (applicationStatus === "rejected") {
@@ -430,6 +431,7 @@ export default function ViewApplicantsModal({
                                 <thead className="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
                                     <tr>
                                         <th className="px-4 py-3 text-left w-10"></th>
+                                        <th className="pc-4 py-3 text left"></th>
                                         <th className="px-4 py-3 text-left">Name</th>
                                         <th className="px-4 py-3 text-left">Age</th>
                                         <th className="px-4 py-3 text-left">Past Role</th>
@@ -455,6 +457,21 @@ export default function ViewApplicantsModal({
                                                     onChange={() => toggleSelect(a.id)}
                                                     className="accent-[#262261] w-4 h-4"
                                                 />
+                                            </td>
+                                            {/* HEADSHOT */}
+                                            <td className="px-4 py-3 border-b border-gray-100">
+                                                {a.headshot ? (
+                                                    <img
+                                                        src={a.headshot}
+                                                        alt={`${a.full_name} headshot`}
+                                                        onClick={() => setShowHeadshot(a.headshot)}
+                                                        className="h-10 w-10 rounded-full object-cover cursor-pointer hover:opacity-80"
+                                                    />
+                                                ) : (
+                                                    <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+                                                        —
+                                                    </div>
+                                                )}
                                             </td>
 
                                             {/* NAME */}
@@ -534,7 +551,7 @@ export default function ViewApplicantsModal({
                                     {filteredApplicants.length === 0 && (
                                         <tr>
                                             <td
-                                                colSpan={7}
+                                                colSpan={8}
                                                 className="text-center py-12 text-gray-400"
                                             >
                                                 No applicants found in this category.
@@ -552,15 +569,36 @@ export default function ViewApplicantsModal({
 
                 </div>
             )}
-{scheduling && (
-    <BookInterviewModal
-        applicant={scheduling}
-        onClose={() => setScheduling(null)}
-        onScheduled={(updated) =>
-            setApplicants(list => list.map(a => (a.id === updated.id ? updated : a)))
-        }
-    />
+            {showHeadshot && (
+    <div
+        className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4"
+        onClick={() => setShowHeadshot(null)}
+    >
+        <div className="relative bg-white rounded-2xl p-4">
+            <button
+                onClick={() => setShowHeadshot(null)}
+                className="absolute top-2 right-2 text-gray-500 hover:text-black"
+            >
+                ✕
+            </button>
+
+            <img
+                src={showHeadshot}
+                alt="Applicant headshot"
+                className="max-h-[75vh] max-w-[75vw] object-contain rounded-xl"
+            />
+        </div>
+    </div>
 )}
+            {scheduling && (
+                <BookInterviewModal
+                    applicant={scheduling}
+                    onClose={() => setScheduling(null)}
+                    onScheduled={(updated) =>
+                        setApplicants(list => list.map(a => (a.id === updated.id ? updated : a)))
+                    }
+                />
+            )}
         </div>
     );
 }
