@@ -463,10 +463,10 @@ console.log("First applicant headshot:", data[0]?.headshot_url);
                                             </td>
                                             {/* HEADSHOT */}
                                             <td className="px-4 py-3 border-b border-gray-100">
-                                                {a.headshot ? (
+                                                {a.headshot_url ? (
                                                     <img
                                                         src={a.headshot_url}
-                                                        alt={`${a.full_name} headshot_url`}
+                                                        alt={`${a.full_name} headshot`}
                                                         onClick={() => setShowHeadshot(a.headshot_url)}
                                                         className="h-10 w-10 rounded-full object-cover cursor-pointer hover:opacity-80"
                                                     />
