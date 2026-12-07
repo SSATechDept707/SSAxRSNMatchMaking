@@ -57,6 +57,9 @@ export default function ViewApplicantsModal({
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
                 const data: Applicant[] = await res.json();
+
+console.log("Applicants:", data);
+console.log("First applicant headshot:", data[0]?.headshot);
                 setApplicants(data);
                 setSelectedIds(new Set());
             } catch (e) {
