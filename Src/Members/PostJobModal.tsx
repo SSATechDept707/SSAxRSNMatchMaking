@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import RichTextEditor from "RichTextEditor";
 
 const inputClass =
     "w-full border border-gray-200 bg-white text-gray-800 placeholder:text-gray-400 rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[#262261] focus:ring-2 focus:ring-[#262261]/10";
@@ -271,22 +272,24 @@ export default function PostJobModal({
                             </div>
 
                             <div>
-                                <label className={labelClass}>
-                                    Job description <span className="text-red-500">*</span>
-                                </label>
+    <label className={labelClass}>
+        Job description <span className="text-red-500">*</span>
+    </label>
 
-                                <textarea
-                                    value={form.description}
-                                    onChange={update("description")}
-                                    placeholder="Describe the role, responsibilities and requirements..."
-                                    rows={5}
-                                    className={`${inputClass} resize-y min-h-[130px]`}
-                                />
-                                <p className="text-xs text-gray-400 mt-1.5">
-                                    Include the key responsibilities and
-                                    qualifications expected.
-                                </p>
-                            </div>
+    <RichTextEditor
+        value={form.description}
+        onChange={(value) =>
+            setForm((f) => ({
+                ...f,
+                description: value,
+            }))
+        }
+    />
+
+    <p className="text-xs text-gray-400 mt-1.5">
+        Include the key responsibilities and qualifications expected.
+    </p>
+</div>
 
                             <div>
                                 <label className={labelClass}>
