@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
+import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
 
 type Posting = {
