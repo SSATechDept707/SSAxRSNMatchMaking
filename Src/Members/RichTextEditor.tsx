@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Unlink, Link, Palette } from "lucide-react"
-import { HexColorPicker } from "react-colorful"
+import { Unlink, Link, Palette } from "lucide-react";
+import { HexColorPicker } from "react-colorful";
 
 
 export default function RichTextEditor({ value, onChange }) {
