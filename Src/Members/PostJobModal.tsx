@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import RichTextEditor from "RichTextEditor";
+import RichTextEditor from "./RichTextEditor";
 
 const inputClass =
     "w-full border border-gray-200 bg-white text-gray-800 placeholder:text-gray-400 rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[#262261] focus:ring-2 focus:ring-[#262261]/10";
