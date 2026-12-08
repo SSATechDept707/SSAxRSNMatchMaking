@@ -54,7 +54,6 @@ const maxBytes = kind === "docs" ? MAX_BYTES_DOCS : MAX_BYTES_IMAGE;
   if (!Number.isInteger(size) || size <= 0 || size > maxBytes)
     return res.status(400).json({ error: "Max file size is 2 MB" });
 
-  const folder = kind === "headshot" ? "headshots" : "logos";
   const ownerId = kind === "headshot" ? s.candidateId : s.id; 
   const key = `${folder}/${ownerId}/${randomUUID()}.${EXT[contentType]}`;
   const uploadUrl = await getSignedUrl(
