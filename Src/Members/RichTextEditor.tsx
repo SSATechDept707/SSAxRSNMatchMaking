@@ -421,7 +421,7 @@ export default function RichTextEditor({ value, onChange }) {
     
                 </div>
             )} 
-<div> 
+<div> <Br/>
 <button
                                 type="button"
                                 onClick={handleAttachFile}
