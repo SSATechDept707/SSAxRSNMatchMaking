@@ -165,7 +165,7 @@ export default function RichTextEditor({ value, onChange }) {
         }
 
         try {
-            const res = await fetch("/api/upload", {
+            const res = await fetch("/api/uploadUrl", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
