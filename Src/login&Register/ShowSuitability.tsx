@@ -57,7 +57,7 @@ const jobs: JobMatrix[] = [
 
 export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityProps) {
   const bestMatch = findBestMatch(pastJob);
-
+console.log(bestMatch)
   if (!bestMatch) return null;
 
   return (
