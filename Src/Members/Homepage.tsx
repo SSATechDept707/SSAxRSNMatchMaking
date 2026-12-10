@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import {SquarePen} from 'lucide-react'
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-
 type Posting = {
     id: number;
     title: string;
@@ -52,126 +52,181 @@ export default function Homepage() {
     }, [loadPostings]);
 
     return (
-        <div className="min-h-screen w-full flex flex-col">
-            {/* Header: logo left, greeting right */}
-            <header className="relative flex items-center bg-white justify-between px-[clamp(1.5rem,5vw,4.5rem)] h-[72px]">
+        <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
+            {/* header section */}
+            <header className="h-[64px] bg-indigo-50 border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
+                <div className="flex items-center gap-10">
+                    <img
+                        src="/images/SSA-logo.png"
+                        alt="Singapore Shipping Association"
+                        className="h-[42px] w-auto object-contain"
+                    />
 
-                <img
-                    src="/images/SSA-logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[48px] w-auto object-contain"
-                />
+                    <nav className="hidden sm:flex items-center gap-6 text-sm">
+                        <button
+                            type="button"
+                            onClick={() => setViewingPosting(null)}
+                            className="text-[#262261] font-semibold"
+                        >
+                            Jobs posted
+                        </button>
+                    </nav>
+                </div>
 
-                <div className="absolute right-[clamp(1.5rem,5vw,4.5rem)] top-3 flex flex-col items-center text-gray-700 z-10">
-                <Link to="/Profile/Member" className="text-xs font-semibold hover:underline">
-        hello there!
+                <div className="flex items-center gap-5">
+                    <Link
+                        to="/Profile/Member"
+                        className="text-sm font-medium text-gray-700 hover:text-[#262261]"
+                    >
+                        hello there!
                     </Link>
                     <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
                         Log out
                     </button>
                 </div>
-
             </header>
-            {viewingPosting ? (
-    <main className="flex-1 px-[clamp(1.5rem,5vw,4.5rem)] py-6">
-        <ViewApplicantsModal
-            postingId={viewingPosting.id}
-            title={viewingPosting.title}
-            onBack={() => setViewingPosting(null)}
-        />
-    </main>
-) : (
-    <>
-         {/* Title */}
-         <nav className="flex items-center gap-3 px-[clamp(1.5rem,5vw,4.5rem)] mt-6">
-                <h1 className="font-semibold text-white">Jobs Posted</h1>
-            </nav>
 
-            {/* Add posting button */}
-            <div className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
-                <button
-                    onClick={() => setShowForm(true)}
-                    className="bg-[#5048c9] hover:bg-[#6058d9] text-white text-lg rounded-2xl px-6 py-3 transition-colors"
-                >
-                    + Add posting
-                </button>
-            </div>
+            <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
+                {viewingPosting ? (
+                    <div className="mt-6">
+                        <ViewApplicantsModal
+                            postingId={viewingPosting.id}
+                            title={viewingPosting.title}
+                            onBack={() => setViewingPosting(null)}
+                        />
+                    </div>
+                ) : (
+                    <>
+                        {/* page title + add button */}
+                        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+                            <div>
+                                <h1 className="text-2xl md:text-3xl font-semibold text-white">
+                                    Manage your job postings
+                                </h1>
+                                <p className="text-sm text-indigo-50 mt-2">
+                                    Post roles, track openings and review applicants in one place.
+                                </p>
+                            </div>
 
-            {/* Content area */}
-            <main className="flex-1 px-[clamp(1.5rem,5vw,4.5rem)] py-6">
-                {loadState === "loading" && <p className="text-white/60">Loading...</p>}
-                {loadState === "error" && (
-                    <p className="text-white/60">Couldn't load your postings. Please refresh the page.</p>
-                )}
-                {loadState === "ready" && postings.length === 0 && (
-                    <p className="text-white/50 text-xl text-center mt-24">Upload new jobs here!</p>
-                )}
-                {loadState === "ready" && postings.length > 0 && (
-                    <ul className="flex flex-col gap-4 w-full">
-                        {postings.map((p) => (
-                            <li key={p.id} className="flex flex-col sm:flex-row sm:items-center gap-3">
-                                {/* the card */}
-                                <div className="flex-1 min-w-0 bg-white backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-5 flex flex-col gap-4">
-                                    {/* TOP ROW: TITLE + PAY RANGE */}
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <h2 className="text-lg font-semibold text-white">{p.title}</h2>
-                                            <p className="text-xs text-white/70 mt-1">
-                                                {p.avail_opening} opening{p.avail_opening === 1 ? "" : "s"}
-                                                <span className="mx-2">•</span>
-                                                Closes {formatDate(p.closing_date)}
-                                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setShowForm(true)}
+                                className="h-11 px-6 bg-white hover:bg-indigo-50 text-[#262261] rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors shrink-0"
+                            >
+                                + Add posting
+                            </button>
+                        </div>
+
+                        {/* section heading */}
+                        <div className="flex items-center justify-between mb-3">
+                            <h2 className="text-sm font-semibold text-white">Jobs posted</h2>
+                            {loadState === "ready" && (
+                                <span className="text-xs text-indigo-50">
+                                    {postings.length} posting{postings.length === 1 ? "" : "s"}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* states */}
+                        {loadState === "loading" && (
+                            <p className="text-sm text-indigo-50">Loading postings...</p>
+                        )}
+                        {loadState === "error" && (
+                            <p className="text-sm text-red-300">
+                                Couldn't load your postings. Please refresh the page.
+                            </p>
+                        )}
+                        {loadState === "ready" && postings.length === 0 && (
+                            <div className="bg-white border border-gray-200 rounded-xl p-10 text-center">
+                                <h3 className="text-gray-800 font-semibold">No postings yet</h3>
+                                <p className="text-sm text-gray-500 mt-2">
+                                    Upload new jobs here using the "Add posting" button.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* postings list */}
+                        {loadState === "ready" && postings.length > 0 && (
+                            <ul className="flex flex-col gap-4 w-full">
+                                {postings.map((p) => (
+                                    <li
+                                        key={p.id}
+                                        className="bg-white border border-gray-200 rounded-xl overflow-hidden"
+                                    >
+                                        <div className="p-6 flex flex-col gap-4">
+                                            {/* TOP ROW: TITLE + PAY RANGE */}
+                                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <h2 className="text-xl font-semibold text-gray-900">
+                                                        {p.title}
+                                                    </h2>
+                                                    <p className="text-xs text-gray-500 mt-1">
+                                                        {p.avail_opening} opening{p.avail_opening === 1 ? "" : "s"}
+                                                        <span className="mx-2">•</span>
+                                                        Closes {formatDate(p.closing_date)}
+                                                    </p>
+                                                </div>
+                                                <p className="text-xl font-bold text-[#262261] shrink-0">
+                                                    {p.pay_range}
+                                                    <span className="text-xs text-gray-500 font-normal">
+                                                        {" "}/ month
+                                                    </span>
+                                                </p>
+                                            </div>
+
+                                            {/* DESCRIPTION */}
+                                            <div
+                                                className="text-sm text-gray-600 leading-relaxed
+                                                [&_a]:text-blue-700 [&_a]:underline [&_a]:break-all
+                                                [&_p]:mb-2"
+                                                dangerouslySetInnerHTML={{
+                                                    __html: DOMPurify.sanitize(p.description || ""),
+                                                }}
+                                            />
+
+                                            {/* SKILLS */}
+                                            <div className="flex flex-wrap gap-2">
+                                                {[...(p.tech_skills || []), ...(p.soft_skills || [])].map(
+                                                    (skill, index) => (
+                                                        <span
+                                                            key={`${skill}-${index}`}
+                                                            className="text-xs text-[#262261] bg-[#F1EFFB] border border-[#BDB1E4] rounded-full px-3 py-1"
+                                                        >
+                                                            {skill}
+                                                        </span>
+                                                    )
+                                                )}
+                                            </div>
                                         </div>
-                                        <p className="text-sm font-semibold text-white shrink-0">{p.pay_range}</p>
-                                    </div>
 
-                                    {/* DESCRIPTION */}
-                                    <div
-    className="text-sm text-white/85 leading-relaxed
-    [&_a]:text-blue-200 [&_a]:underline [&_a]:break-all
-    [&_p]:mb-2"
-    dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(p.description || ""),
-    }}
-/>
+                                        <div className="border-t border-gray-100" />
 
-                                    {/* SKILLS */}
-                                    <div className="flex flex-wrap gap-2">
-                                        {[...(p.tech_skills || []), ...(p.soft_skills || [])].map((skill, index) => (
-                                            <span
-                                                key={`${skill}-${index}`}
-                                                className="text-xs text-white/90 bg-white/15 border border-white/10 rounded-full px-3 py-1"
+                                        {/* FOOTER: DATE POSTED + ACTION */}
+                                        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                                            <p className="text-xs text-gray-400">
+                                                Posted {formatDate(p.created_at)}
+                                            </p>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setViewingPosting(p)}
+                                                className="px-5 py-2.5 bg-[#262261] hover:bg-[#39358A] text-white rounded-lg text-sm font-medium transition-colors"
                                             >
-                                                {skill}
-                                            </span>
-                                        ))}
-                                    </div>
-
-                                    {/* BOTTOM RIGHT: DATE POSTED */}
-                                    <div className="flex justify-end mt-1">
-                                        <p className="text-[11px] text-white/50">Posted {formatDate(p.created_at)}</p>
-                                    </div>
-                                </div>
-
-                                {/* the button, outside the card */}
-                                <button
-                                    type="button"
-                                    onClick={() => setViewingPosting(p)}
-                                    className="shrink-0 bg-[#5048c9] hover:bg-[#6058d9] text-white text-sm rounded-xl px-4 py-2 transition-colors"
-                                >
-                                    View applicants
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                                                View applicants →
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </>
                 )}
             </main>
-    </>
-)}
 
             {/* Popups */}
-            {showForm && <PostJobModal onClose={() => setShowForm(false)} onPosted={loadPostings} />}
-
+            {showForm && (
+                <PostJobModal onClose={() => setShowForm(false)} onPosted={loadPostings} />
+            )}
         </div>
     );
 }
