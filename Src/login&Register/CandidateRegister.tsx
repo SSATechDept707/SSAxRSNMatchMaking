@@ -24,7 +24,7 @@ export default function CandidateRegister() {
             const res = await fetch("/api/candidates", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password, dob, pastJobRole, prefName}),
+                body: JSON.stringify({ name, email, password, dob, pastJobRole, prefName }),
             });
             const data = await res.json();
 
@@ -33,10 +33,8 @@ export default function CandidateRegister() {
                 return;
             }
             setRole("candidate");
-            navigate("/Candidates/Homepage", { replace: true });
-            // window.location.reload();
             setShowBestMatch(true);
-            
+
         } catch {
             setError("Network error, please try again");
         } finally {
@@ -116,7 +114,7 @@ export default function CandidateRegister() {
                             onChange={(e) => setDob(e.target.value)}
                             className="w-full border rounded-lg px-3 py-2"
                         />
-                         <label className="block text-xs font-semibold text-gray-600">
+                        <label className="block text-xs font-semibold text-gray-600">
                             Past Job Role
                         </label>
                         <input
@@ -153,10 +151,15 @@ export default function CandidateRegister() {
                 </div>
             </main>
             {showBestMatch && (
-    <BestMatchPopUp
-        pastJob={pastJobRole}
-    />
-)}
+              <BestMatchPopUp
+              pastJob={pastJobRole}
+              onClose={() => {
+                  setShowBestMatch(false);
+                  navigate("/Candidates/Homepage", { replace: true });
+                  window.location.reload();
+              }}
+          />
+            )}
         </div>
     );
 }
