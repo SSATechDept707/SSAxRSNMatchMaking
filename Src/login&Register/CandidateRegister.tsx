@@ -155,7 +155,7 @@ export default function CandidateRegister() {
               pastJob={pastJobRole}
               onClose={() => {
                   setShowBestMatch(false);
-                  navigate("/Candidates/Homepage", { replace: true });
+                  navigate("/Candidates/Homepage", { replace: true })
               }}
           />
             )}
