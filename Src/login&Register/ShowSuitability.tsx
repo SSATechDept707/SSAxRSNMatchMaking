@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Modal from 'react-bootstrap/Modal';
+
 
 interface JobMatrix {
   id: number;
@@ -55,47 +55,102 @@ const jobs: JobMatrix[] = [
   return results[0];
 }
 
+
 export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityProps) {
   const bestMatch = findBestMatch(pastJob);
-console.log(bestMatch)
+
   if (!bestMatch) return null;
 
   return (
-    <Modal show={true} centered onHide={onClose}>
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-4 py-6">
 
-      <Modal.Header>
-        <Modal.Title>
-          Congratulations!
-        </Modal.Title>
-      </Modal.Header>
+      {/* Modal container */}
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
 
-      <Modal.Body>
+        {/* Header */}
+        <div className="bg-[#262261] text-white px-6 py-5 flex items-center justify-between">
 
-        <p>You are best suited for:</p>
+          <div>
+            <h2 className="text-xl font-bold">
+              Congratulations!
+            </h2>
+            <p className="text-sm text-white/70 mt-1">
+              Your career suitability results
+            </p>
+          </div>
 
-        <h4>{bestMatch.roleCat}</h4>
+          <button
+            onClick={onClose}
+            className="text-white/80 hover:text-white text-2xl"
+          >
+            &times;
+          </button>
 
-        <p>{bestMatch.examples}</p>
+        </div>
 
-        <hr />
+        {/* Body */}
+        <div className="p-6 max-h-[65vh] overflow-y-auto">
 
-        <p><strong>Key Responsibilities:</strong></p>
-        <p>{bestMatch.keyResponsibilities}</p>
+          <p className="text-gray-500 text-sm mb-2">
+            Based on your previous job role, you may be best suited for:
+          </p>
 
-        <p><strong>Estimated Monthly Salary:</strong></p>
-        <p>{bestMatch.payRangePerMonth}</p>
+          <h3 className="text-2xl font-bold text-[#262261] mb-2">
+            {bestMatch.roleCat}
+          </h3>
 
-        <p><strong>Requirements:</strong></p>
-        <p>{bestMatch.requirements}</p>
-        
-        <button
-          onClick={onClose}
-          className="bg-[#262261] text-white px-4 py-2 rounded-lg"
-        >
-          Continue
-        </button>
-      </Modal.Body>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            {bestMatch.examples}
+          </p>
 
-    </Modal>
+          <hr className="my-5 border-gray-200" />
+
+          <div className="space-y-4">
+
+            <div>
+              <h4 className="font-semibold text-gray-800 mb-1">
+                Key Responsibilities
+              </h4>
+              <p className="text-sm text-gray-600">
+                {bestMatch.keyResponsibilities}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-gray-800 mb-1">
+                Estimated Monthly Salary
+              </h4>
+              <p className="text-sm text-[#262261] font-semibold">
+                {bestMatch.payRangePerMonth}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-gray-800 mb-1">
+                Requirements
+              </h4>
+              <p className="text-sm text-gray-600">
+                {bestMatch.requirements}
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 bg-gray-50 border-t flex justify-end">
+
+          <button
+            onClick={onClose}
+            className="bg-[#262261] hover:bg-[#393481] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
+          >
+            Continue
+          </button>
+
+        </div>
+
+      </div>
+    </div>
   );
 }
