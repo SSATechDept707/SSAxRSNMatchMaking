@@ -26,11 +26,11 @@ const formatDate = (iso: string) =>
 
 export default function Homepage() {
     const { setRole, logout } = useAuth();
-    const [showForm, setShowForm] = useState(false);
     const [postings, setPostings] = useState<Posting[]>([]);
     const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
     const [viewingPosting, setViewingPosting] = useState<Posting | null>(null);
     const [showPostModal, setShowPostModal] = useState(false);
+    const [editingJob, setEditingJob] = useState<Posting | null>(null);
 
     const loadPostings = useCallback(async () => {
         try {
@@ -117,7 +117,10 @@ export default function Homepage() {
 
                             <button
                                 type="button"
-                                onClick={() => setShowForm(true)}
+                                onClick={() => {
+                                    setEditingJob(null);
+                                    setShowPostModal(true);
+                                }}
                                 className="h-11 px-6 bg-white hover:bg-indigo-50 text-[#262261] rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors shrink-0"
                             >
                                 + Add posting
@@ -180,15 +183,16 @@ export default function Homepage() {
                                                         {" "}/ month
                                                     </span>
                                                 </p>
-                                                <p className="text-xl font-bold text-[#262261] shrink-0">
-                                                    <SquarePen
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setEditingJob(job);
-                                                            setShowPostModal(true);
-                                                        }}
-                                                        size={15} />
-                                                </p>
+                                                <button
+    type="button"
+    onClick={() => {
+        setEditingJob(p);
+        setShowPostModal(true);
+    }}
+    className="text-[#262261] hover:text-[#5148A5]"
+>
+    <SquarePen size={18} />
+</button>
                                                 </div>
                                             </div>
 
@@ -246,7 +250,7 @@ export default function Homepage() {
                 <PostJobModal
                 job={editingJob}
                 onClose={() => setShowPostModal(false)}
-                onPosted={fetchJobs}
+                onPosted={loadPostings}
                  />
             )}
         </div>

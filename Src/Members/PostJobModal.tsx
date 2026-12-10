@@ -86,6 +86,19 @@ function TagInput({ label, tags, onChange }: TagInputProps) {
     );
 }
 
+type Posting = {
+    id: number;
+    title: string;
+    description: string;
+    pay_range: string;
+    avail_opening: number;
+    closing_date: string;
+    posting_status: string;
+    tech_skills?: string[];
+    soft_skills?: string[];
+    created_at: string;
+};
+
 type PostJobModalProps = {
     onClose: () => void;
     onPosted: () => void;
@@ -139,7 +152,7 @@ export default function PostJobModal({
             setForm({
                 title: job.title,
                 description: job.description,
-                payRange: job.payRange,
+                payRange: job.pay_range,
                 availOpening: String(job.avail_opening),
                 closingDate: job.closing_date
                     ? job.closing_date.slice(0, 10)
@@ -147,8 +160,19 @@ export default function PostJobModal({
             });
             setTechSkills(job.tech_skills || []);
             setSoftSkills(job.soft_skills || []);
+        } else {
+            setForm({
+                title: "",
+                description: "",
+                payRange: "",
+                availOpening: "1",
+                closingDate: "",
+            });
+    
+            setTechSkills([]);
+            setSoftSkills([]);
         }
-    })
+    }, [job]);
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError("");
@@ -245,7 +269,7 @@ export default function PostJobModal({
                             </div>
 
                             <h1 className="text-2xl font-bold text-gray-900">
-                                {job ? "Update job psoting" : "Create a jpb posting"}
+                                {job ? "Update job posting" : "Create a job posting"}
                             </h1>
 
                             <p className="text-sm text-gray-500 mt-1">
