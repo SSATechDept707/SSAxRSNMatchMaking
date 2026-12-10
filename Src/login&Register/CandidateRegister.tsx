@@ -156,7 +156,6 @@ export default function CandidateRegister() {
               onClose={() => {
                   setShowBestMatch(false);
                   navigate("/Candidates/Homepage", { replace: true });
-                  window.location.reload();
               }}
           />
             )}
