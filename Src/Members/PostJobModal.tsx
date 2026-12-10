@@ -107,6 +107,7 @@ export default function PostJobModal({
     const [techSkills, setTechSkills] = useState<string[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+    
 
     const today = new Date().toLocaleDateString("en-CA");
 
@@ -201,6 +202,78 @@ export default function PostJobModal({
             setSaving(false);
         }
     }
+
+
+    const updatejobPosting = useCallback( async () => {
+        e.preventDefault();
+        setError("");
+
+        const {
+            title,
+            description,
+            payRange,
+            availOpening,
+            closingDate,
+        } = form;
+
+        if (
+            !title.trim() ||
+            !description.trim() ||
+            !payRange.trim() ||
+            !closingDate
+        ) {
+            setError("Please fill in all required fields.");
+            return;
+        }
+
+        const openings = Number(availOpening);
+
+        if (!Number.isInteger(openings) || openings < 1) {
+            setError("Openings must be a whole number of at least 1.");
+            return;
+        }
+
+        if (closingDate < today) {
+            setError("Closing date can't be in the past.");
+            return;
+        }
+
+        const payload = {
+            title: title.trim(),
+            description: description.trim(),
+            payRange: payRange.trim(),
+            softSkills,
+            techSkills,
+            availOpening: openings,
+            closingDate: `${closingDate}T23:59:59+08:00`,
+        };
+
+        setSaving(true);
+
+        try{
+            const res = await fetch("/api/jobPostings", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                setError(data.error || "Couldn't save the posting.");
+                return;
+            }
+
+            onPosted();
+            onClose();
+        }  catch {
+            setError("Network error. Please try again.");
+        } finally {
+            setSaving(false);
+        }
+    })
+
 
     return (
         <div

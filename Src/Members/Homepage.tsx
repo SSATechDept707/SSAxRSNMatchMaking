@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import {SquarePen} from 'lucide-react'
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
+import {SquarePen} from 'lucide-react'
+
+
 type Posting = {
     id: number;
     title: string;
@@ -46,6 +48,7 @@ export default function Homepage() {
             setLoadState("error");
         }
     }, [setRole]);
+
 
     useEffect(() => {
         loadPostings();
@@ -171,6 +174,9 @@ export default function Homepage() {
                                                     <span className="text-xs text-gray-500 font-normal">
                                                         {" "}/ month
                                                     </span>
+                                                </p>
+                                                <p className="text-xl font-bold text-[#262261] shrink-0">
+                                                <SquarePen size={15} />
                                                 </p>
                                             </div>
 
