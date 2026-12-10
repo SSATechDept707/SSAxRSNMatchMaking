@@ -30,6 +30,7 @@ export default function Homepage() {
     const [postings, setPostings] = useState<Posting[]>([]);
     const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
     const [viewingPosting, setViewingPosting] = useState<Posting | null>(null);
+    const [showPostModal, setShowPostModal] = useState(false);
 
     const loadPostings = useCallback(async () => {
         try {
@@ -57,7 +58,7 @@ export default function Homepage() {
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
-            <header className="h-[64px] bg-indigo-50 border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
+            <header className="h-[64px] bg-white border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
                 <div className="flex items-center gap-10">
                     <img
                         src="/images/SSA-logo.png"
@@ -68,7 +69,10 @@ export default function Homepage() {
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
                         <button
                             type="button"
-                            onClick={() => setViewingPosting(null)}
+                            onClick={() => {
+                                setEditingJob(null);
+                                setShowPostModal(true);
+                            }}
                             className="text-[#262261] font-semibold"
                         >
                             Jobs posted
@@ -179,7 +183,10 @@ export default function Homepage() {
                                                 <p className="text-xl font-bold text-[#262261] shrink-0">
                                                     <SquarePen
                                                         type="button"
-                                                        onClick={() => setShowForm(true)}
+                                                        onClick={() => {
+                                                            setEditingJob(job);
+                                                            setShowPostModal(true);
+                                                        }}
                                                         size={15} />
                                                 </p>
                                                 </div>
@@ -236,7 +243,11 @@ export default function Homepage() {
 
             {/* Popups */}
             {showForm && (
-                <PostJobModal onClose={() => setShowForm(false)} onPosted={loadPostings} />
+                <PostJobModal
+                job={editingJob}
+                onClose={() => setShowPostModal(false)}
+                onPosted={fetchJobs}
+                 />
             )}
         </div>
     );

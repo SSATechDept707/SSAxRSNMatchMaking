@@ -89,12 +89,15 @@ function TagInput({ label, tags, onChange }: TagInputProps) {
 type PostJobModalProps = {
     onClose: () => void;
     onPosted: () => void;
+    job?: Posting | null;
 };
 
 export default function PostJobModal({
     onClose,
     onPosted,
+    job,
 }: PostJobModalProps) {
+
     const [form, setForm] = useState({
         title: "",
         description: "",
@@ -107,7 +110,7 @@ export default function PostJobModal({
     const [techSkills, setTechSkills] = useState<string[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
-    
+
 
     const today = new Date().toLocaleDateString("en-CA");
 
@@ -131,7 +134,21 @@ export default function PostJobModal({
             }));
         };
     }
-
+    useEffect(() => {
+        if (job) {
+            setForm({
+                title: job.title,
+                description: job.description,
+                payRange: job.payRange,
+                availOpening: String(job.avail_opening),
+                closingDate: job.closing_date
+                    ? job.closing_date.slice(0, 10)
+                    : "",
+            });
+            setTechSkills(job.tech_skills || []);
+            setSoftSkills(job.soft_skills || []);
+        }
+    })
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError("");
@@ -179,13 +196,16 @@ export default function PostJobModal({
         setSaving(true);
 
         try {
-            const res = await fetch("/api/jobPostings", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
+            const res = await fetch(
+                job ? `/api/jobPostings?id=${job.id}` : "/api/jobPostings",
+                {
+                    method: job ? "PATCH" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
 
             const data = await res.json().catch(() => ({}));
 
@@ -204,75 +224,6 @@ export default function PostJobModal({
     }
 
 
-    const updatejobPosting = useCallback( async () => {
-        e.preventDefault();
-        setError("");
-
-        const {
-            title,
-            description,
-            payRange,
-            availOpening,
-            closingDate,
-        } = form;
-
-        if (
-            !title.trim() ||
-            !description.trim() ||
-            !payRange.trim() ||
-            !closingDate
-        ) {
-            setError("Please fill in all required fields.");
-            return;
-        }
-
-        const openings = Number(availOpening);
-
-        if (!Number.isInteger(openings) || openings < 1) {
-            setError("Openings must be a whole number of at least 1.");
-            return;
-        }
-
-        if (closingDate < today) {
-            setError("Closing date can't be in the past.");
-            return;
-        }
-
-        const payload = {
-            title: title.trim(),
-            description: description.trim(),
-            payRange: payRange.trim(),
-            softSkills,
-            techSkills,
-            availOpening: openings,
-            closingDate: `${closingDate}T23:59:59+08:00`,
-        };
-
-        setSaving(true);
-
-        try{
-            const res = await fetch("/api/jobPostings", {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-            const data = await res.json().catch(() => ({}));
-
-            if (!res.ok) {
-                setError(data.error || "Couldn't save the posting.");
-                return;
-            }
-
-            onPosted();
-            onClose();
-        }  catch {
-            setError("Network error. Please try again.");
-        } finally {
-            setSaving(false);
-        }
-    })
 
 
     return (
@@ -294,12 +245,13 @@ export default function PostJobModal({
                             </div>
 
                             <h1 className="text-2xl font-bold text-gray-900">
-                                Create a job posting
+                                {job ? "Update job psoting" : "Create a jpb posting"}
                             </h1>
 
                             <p className="text-sm text-gray-500 mt-1">
-                                Provide the details below to advertise your
-                                available position.
+                                {job
+                                    ? "Update the details of your existing position."
+                                    : "Provide the details below to advertise your available position."}
                             </p>
                         </div>
 
@@ -345,24 +297,24 @@ export default function PostJobModal({
                             </div>
 
                             <div>
-    <label className={labelClass}>
-        Job description <span className="text-red-500">*</span>
-    </label>
+                                <label className={labelClass}>
+                                    Job description <span className="text-red-500">*</span>
+                                </label>
 
-    <RichTextEditor
-        value={form.description}
-        onChange={(value) =>
-            setForm((f) => ({
-                ...f,
-                description: value,
-            }))
-        }
-    />
+                                <RichTextEditor
+                                    value={form.description}
+                                    onChange={(value) =>
+                                        setForm((f) => ({
+                                            ...f,
+                                            description: value,
+                                        }))
+                                    }
+                                />
 
-    <p className="text-xs text-gray-400 mt-1.5">
-        Include the key responsibilities and qualifications expected.
-    </p>
-</div>
+                                <p className="text-xs text-gray-400 mt-1.5">
+                                    Include the key responsibilities and qualifications expected.
+                                </p>
+                            </div>
 
                             <div>
                                 <label className={labelClass}>
@@ -490,7 +442,10 @@ export default function PostJobModal({
                             disabled={saving}
                             className="flex-1 sm:flex-none px-6 py-2.5 bg-[#262261] hover:bg-[#393481] text-white text-sm font-semibold rounded-xl shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
-                            {saving ? "Publishing..." : "Publish job"}
+                            {saving 
+                            ? ( job ? "Saving Changes..." : "Publishing...")
+                            : ( job ? "Save Changes" : "Publish job")
+                        }
                         </button>
                     </div>
                 </div>
