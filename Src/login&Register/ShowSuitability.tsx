@@ -30,36 +30,43 @@ const jobs: JobMatrix[] = [
 
 ];
 
-  function findBestMatch(pastJob: string): JobMatrix | undefined {
-  const query = pastJob.trim().toLowerCase();
-  if (!query) return undefined;
-  const queryWords = query.split(/\s+/);
+function findBestMatch(pastJob: string): JobMatrix | undefined {
+  const queryWords = pastJob
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((w) => w.length > 2); // ignore "a", "of", "to", etc.
 
-  const results = jobs.map((item) => {
-    const searchWords = `${item.roleCat} ${item.examples}`.toLowerCase();
+  if (queryWords.length === 0) return undefined;
 
-    const matchCount = queryWords.filter(word =>
-      searchWords.includes(word)
-    ).length;
+  const results = jobs
+    .map((item) => {
+      const haystack =
+        `${item.roleCat} ${item.examples} ${item.keyResponsibilities}`.toLowerCase();
+      return { item, score: queryWords.filter((w) => haystack.includes(w)).length };
+    })
+    .sort((a, b) => b.score - a.score);
 
-    return {
-      ...item,
-      matchCount
-    };
-  });
-
-  results.sort((a, b) => b.matchCount - a.matchCount);
-
-  if (results[0].matchCount === 0) return undefined;
-
-  return results[0];
+  return results[0].score > 0 ? results[0].item : undefined;
 }
-
 
 export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityProps) {
   const bestMatch = findBestMatch(pastJob);
-
-  if (!bestMatch) return null;
+  
+  if (!bestMatch) {
+    return (
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-4">
+        <div className="bg-white rounded-2xl p-6 max-w-sm text-center">
+          <p className="text-gray-700 mb-4">
+            We couldn't find a close match for "{pastJob}" yet. You can still browse all jobs.
+          </p>
+          <button onClick={onClose} className="bg-[#262261] text-white px-6 py-2 rounded-xl">
+            Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-4 py-6">
@@ -137,6 +144,7 @@ export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityPro
           </div>
 
         </div>
+        
 
         {/* Footer */}
         <div className="px-6 py-4 bg-gray-50 border-t flex justify-end">
