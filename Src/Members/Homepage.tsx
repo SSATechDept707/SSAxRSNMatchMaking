@@ -111,7 +111,7 @@ export default function Homepage() {
                         {postings.map((p) => (
                             <li key={p.id} className="flex flex-col sm:flex-row sm:items-center gap-3">
                                 {/* the card */}
-                                <div className="flex-1 min-w-0 bg-white/20 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-5 flex flex-col gap-4">
+                                <div className="flex-1 min-w-0 bg-white backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-5 flex flex-col gap-4">
                                     {/* TOP ROW: TITLE + PAY RANGE */}
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -126,9 +126,14 @@ export default function Homepage() {
                                     </div>
 
                                     {/* DESCRIPTION */}
-                                    <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line">
-                                        {p.description}
-                                    </p>
+                                    <div
+    className="text-sm text-white/85 leading-relaxed
+    [&_a]:text-blue-200 [&_a]:underline [&_a]:break-all
+    [&_p]:mb-2"
+    dangerouslySetInnerHTML={{
+        __html: DOMPurify.sanitize(p.description || ""),
+    }}
+/>
 
                                     {/* SKILLS */}
                                     <div className="flex flex-wrap gap-2">

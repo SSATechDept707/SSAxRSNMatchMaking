@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
+import DOMPurify from "dompurify";
 
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
 
@@ -572,9 +573,16 @@ export default function CandidateHome() {
                                             Overview
                                         </h3>
 
-                                        <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                                            {selectedJob.description || "No job description provided."}
-                                        </p>
+                                        <div
+    className="text-sm text-gray-600 leading-relaxed
+    [&_a]:text-blue-700 [&_a]:underline [&_a]:break-all
+    [&_p]:mb-2"
+    dangerouslySetInnerHTML={{
+        __html: DOMPurify.sanitize(
+            selectedJob.description || "No job description provided."
+        ),
+    }}
+/>
 
                                     </div>
 
