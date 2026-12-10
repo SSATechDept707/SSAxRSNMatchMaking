@@ -246,7 +246,7 @@ export default function Homepage() {
             </main>
 
             {/* Popups */}
-            {showForm && (
+            {showPostModal  && (
                 <PostJobModal
                 job={editingJob}
                 onClose={() => setShowPostModal(false)}
