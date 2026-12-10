@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-import {SquarePen} from 'lucide-react'
+import { SquarePen } from 'lucide-react'
 
 
 type Posting = {
@@ -169,6 +169,7 @@ export default function Homepage() {
                                                         Closes {formatDate(p.closing_date)}
                                                     </p>
                                                 </div>
+                                                <div>
                                                 <p className="text-xl font-bold text-[#262261] shrink-0">
                                                     {p.pay_range}
                                                     <span className="text-xs text-gray-500 font-normal">
@@ -176,8 +177,12 @@ export default function Homepage() {
                                                     </span>
                                                 </p>
                                                 <p className="text-xl font-bold text-[#262261] shrink-0">
-                                                <SquarePen size={15} />
+                                                    <SquarePen
+                                                        type="button"
+                                                        onClick={() => setShowForm(true)}
+                                                        size={15} />
                                                 </p>
+                                                </div>
                                             </div>
 
                                             {/* DESCRIPTION */}
