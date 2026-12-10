@@ -30,7 +30,7 @@ const jobs: JobMatrix[] = [
 
 ];
 
-export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityProps) {
+  function findBestMatch(pastJob: string): JobMatrix | undefined {
   const query = pastJob.trim().toLowerCase();
   if (!query) return undefined;
   const queryWords = query.split(/\s+/);
@@ -55,7 +55,7 @@ export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityPro
   return results[0];
 }
 
-export default function ShowSuitability({ pastJob }: ShowSuitabilityProps) {
+export default function ShowSuitability({ pastJob, onClose }: ShowSuitabilityProps) {
   const bestMatch = findBestMatch(pastJob);
 
   if (!bestMatch) return null;

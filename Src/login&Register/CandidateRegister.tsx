@@ -64,7 +64,7 @@ export default function CandidateRegister() {
               rgba(38, 34, 97, 0.45)
             ),
             url('/images/Background.png')
-          `
+          ` 
                 }}
             >
 
