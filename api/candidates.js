@@ -135,12 +135,22 @@ export default async function handler(req, res) {
   }
 }
 
-async function checkExisting(email) {
+async function checkExisting(sql, email) {
   if (!email?.trim()) {
     throw httpError(400, "Error: Cannot detect email");
   }
-  const emailLookup = hashEmail(email.trim().toLowerCase());
-  const rows = await sql `SELECT 1 FROM candidates WHERE email_lookup = ${emailLookup} LIMIT 1`;
+
+  const normalized = normEmail(email);
+
+  const rows = await sql`
+    SELECT 1 FROM candidates
+    WHERE email_lookup = ${hashEmail(normalized)}
+    UNION
+    SELECT 1 FROM company_accounts
+    WHERE lower(email) = ${normalized}
+    LIMIT 1
+  `;
+
   return rows.length > 0;
 }
 

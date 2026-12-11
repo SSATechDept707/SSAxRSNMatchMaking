@@ -101,6 +101,24 @@ function requireRep(acct) {
   if (!acct.is_rep) throw httpError(403, "Only the company representative can do this");
 }
 
+async function checkExisting(sql, email) {
+  if (!email?.trim()) {
+    throw httpError(400, "Error: Cannot detect email");
+  }
+
+  const normalized = normEmail(email);
+
+  const rows = await sql`
+    SELECT 1 FROM candidates
+    WHERE email_lookup = ${hashEmail(normalized)}
+    UNION
+    SELECT 1 FROM company_accounts
+    WHERE lower(email) = ${normalized}
+    LIMIT 1
+  `;
+
+  return rows.length > 0;
+}
 
 // step 1: register a company together with its representative account
 async function registerCompany(sql, b) {
@@ -111,6 +129,9 @@ async function registerCompany(sql, b) {
   checkPassword(password);
   const email = normEmail(repEmail);
   if (!email.includes("@")) throw httpError(400, "Invalid email");
+  if (await checkExisting(sql, email)) {
+    throw httpError(409, "This email is already registered");
+  }
   const hash = await bcrypt.hash(password, 10);
   const pref = String(preferredName ?? "").trim() || null;
   const [row] = await sql`
@@ -136,6 +157,10 @@ async function registerAccount(sql, me, { email, password, preferredName }) {
   checkPassword(password);
   const normalized = normEmail(email);
   if (!normalized.includes("@")) throw httpError(400, "Invalid email");
+  
+  if (await checkExisting(sql, normalized)) {
+    throw httpError(409, "This email is already registered");
+  }
   const pref = String(preferredName ?? "").trim() || null;
   const hash = await bcrypt.hash(password, 10);
   const [row] = await sql`
@@ -243,7 +268,9 @@ async function updateMember(sql, me, body) {
     newEmail = normEmail(email);
     if (!newEmail.includes("@")) throw httpError(400, "Invalid email");
   }
-
+  if (await checkExisting(sql, newEmail)) {
+    throw httpError(409, "This email is already registered");
+  }
   let hash = null;
   if (newPassword !== undefined) {
     checkPassword(newPassword);
