@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
+import { encrypt, decrypt, hashEmail } from "./lib/crypto.js";
 import { setSession, requireSession } from "./lib/session.js";
 
 
@@ -268,7 +269,7 @@ async function updateMember(sql, me, body) {
     newEmail = normEmail(email);
     if (!newEmail.includes("@")) throw httpError(400, "Invalid email");
   }
-  if (await checkExisting(sql, newEmail)) {
+  if (newEmail && await checkExisting(sql, newEmail)) {
     throw httpError(409, "This email is already registered");
   }
   let hash = null;
