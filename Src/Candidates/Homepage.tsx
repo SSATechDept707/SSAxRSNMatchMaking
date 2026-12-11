@@ -40,6 +40,7 @@ export default function CandidateHome() {
     const [search, setSearch] = useState("");
     const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
     const [appliedIds, setAppliedIds] = useState<Set<number>>(new Set());
+    const [applicationStatus, setApplicationStatus] = useState<Map<Number, string>>(new Map())
     const [showBestMatch, setShowBestMatch] = useState(false);
     const [pastJobRole, setPastJobRole] = useState("");
     const [showModal, setShowModal] = useState(false);
@@ -94,13 +95,16 @@ export default function CandidateHome() {
 
                 const jobsData: Job[] = await jobsRes.json();
                 const meData: Profile | null = meRes.ok ? await meRes.json() : null;
-                const appsData: { posting_id: number }[] = appsRes.ok ? await appsRes.json() : [];
+                const appsData: { posting_id: number, application_status: string }[] = appsRes.ok ? await appsRes.json() : [];
                 const savedData: { id: number }[] = savedRes.ok ? await savedRes.json() : [];
 
                 if (!cancelled) {
                     setJobs(jobsData);
                     setProfile(meData);
                     setAppliedIds(new Set(appsData.map((a) => a.posting_id)));
+                    setApplicationStatus(
+                        new Map(appsData.map((a) => [a.posting_id, a.application_status]))
+                    );
                     setLoadState("ready");
                     setSavedId(new Set(savedData.map((job) => job.id)));
                 }
@@ -219,9 +223,9 @@ export default function CandidateHome() {
                         <button
                             type="button"
                             onClick={() => setShowSaved(false)}
-                            className={`py-5 border-b-2 transition-colors ${!showSaved
-                                    ? "text-[#262261] font-semibold border-[#262261]"
-                                    : "text-gray-500 border-transparent hover:text-[#262261]"
+                            className={`py-5 border-b-2 transition-colors ${!showSavedthe
+                                ? "text-[#262261] font-semibold border-[#262261]"
+                                : "text-gray-500 border-transparent hover:text-[#262261]"
                                 }`}
                         >
                             Find jobs
@@ -231,8 +235,8 @@ export default function CandidateHome() {
                             type="button"
                             onClick={() => setShowSaved(true)}
                             className={`py-5 border-b-2 transition-colors ${showSaved
-                                    ? "text-[#262261] font-semibold border-[#262261]"
-                                    : "text-gray-500 border-transparent hover:text-[#262261]"
+                                ? "text-[#262261] font-semibold border-[#262261]"
+                                : "text-gray-500 border-transparent hover:text-[#262261]"
                                 }`}
                         >
                             Saved jobs ({savedIds.size})
@@ -625,6 +629,24 @@ export default function CandidateHome() {
                                                 : "Submit CV →"}
                                         </button>
 
+                                        {/* SHOW APPLICATION STATUS */}
+                                        {appliedIds.has(selectedJob.id) && (
+    <span
+        className={`px-3 py-2 rounded-full text-xs font-semibold ${
+            applicationStatuses.get(selectedJob.id) === "shortlisted"
+                ? "bg-blue-50 text-blue-700"
+                : applicationStatuses.get(selectedJob.id) === "pending"
+                    ? "bg-amber-50 text-amber-700"
+                    : applicationStatuses.get(selectedJob.id) === "rejected"
+                        ? "bg-red-50 text-red-700"
+                        : applicationStatuses.get(selectedJob.id) === "hired"
+                            ? "bg-green-50 text-green-700"
+                            : "bg-gray-100 text-gray-600"
+        }`}
+    >
+        {applicationStatuses.get(selectedJob.id) ?? "Pending"}
+    </span>
+)}
 
                                         {/* SAVE JOB - WILL IMPLEMENT IN SECTION 5 */}
                                         <button
