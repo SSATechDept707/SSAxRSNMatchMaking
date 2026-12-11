@@ -365,14 +365,60 @@ export default function Member() {
 
               <Note msg={companyMsg} />
               {isRep && (
-                <button
-                  type="submit"
-                  disabled={busy === "company" || busy === "logo"}
-                  className="self-start bg-[#262261] hover:bg-[#393481] disabled:opacity-60 text-white px-6 py-2 rounded-xl transition-colors"
-                >
-                  {busy === "company" ? "Saving..." : "Save company details"}
-                </button>
-              )}
+  <div className={cardClass}>
+    <div className="flex items-center justify-between">
+      <h2 className="text-[#4B5563] text-lg font-bold">
+        Company accounts
+      </h2>
+      <span className="text-sm text-gray-500">
+        {accounts.length} accounts
+      </span>
+    </div>
+
+    <p className="text-sm text-gray-500">
+      Manage login accounts registered under your company.
+    </p>
+
+    <div className="border border-gray-200 rounded-xl overflow-hidden mt-2">
+      {accounts.map((account) => (
+        <div
+          key={account.id}
+          className="flex items-center justify-between gap-3 p-4 border-b last:border-b-0 border-gray-200"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-gray-800 break-all">
+              {account.email}
+            </p>
+
+            <p className="text-xs text-gray-500 mt-1">
+              {account.is_rep
+                ? "Company Representative"
+                : "Associate Account"}
+            </p>
+          </div>
+
+          <span
+            className={`shrink-0 text-xs px-3 py-1 rounded-full ${
+              account.is_rep
+                ? "bg-purple-100 text-purple-700"
+                : "bg-gray-100 text-gray-600"
+            }`}
+          >
+            {account.is_rep ? "Representative" : "Associate"}
+          </span>
+        </div>
+      ))}
+    </div>
+
+    <button
+      type="button"
+      onClick={() => setShowCreate(true)}
+      className="self-start bg-[#262261] hover:bg-[#393481] text-white px-6 py-2 rounded-xl transition-colors mt-2"
+    >
+      + Create account
+    </button>
+  </div>
+)}
             </form>
             <button>
             </button>
