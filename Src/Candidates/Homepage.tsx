@@ -3,6 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
 import DOMPurify from "dompurify";
+import BestMatchPopUp from "./ShowSuitability";
 
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
 
@@ -39,10 +40,35 @@ export default function CandidateHome() {
     const [search, setSearch] = useState("");
     const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
     const [appliedIds, setAppliedIds] = useState<Set<number>>(new Set());
-
+    const [showBestMatch, setShowBestMatch] = useState(false);
+    const [pastJobRole, setPastJobRole] = useState("");
     const [showModal, setShowModal] = useState(false);
     const [recipients, setRecipients] = useState<string[]>([]);
 
+
+    useEffect(() => {
+        const shouldShow = sessionStorage.getItem("showBestMatch");
+
+         if(shouldShow === "true") {
+            setShowBestMatch(true);
+            sessionStorage.removeItem("showBestMatch")
+         }
+    })
+    useEffect(() => {
+        const shouldShow = sessionStorage.getItem("showBestMatch");
+    
+        if (shouldShow === "true") {
+            const savedJob = sessionStorage.getItem("pastJobRole") || "";
+    
+            setPastJobRole(savedJob);
+            setShowBestMatch(true);
+    
+            sessionStorage.removeItem("showBestMatch");
+            sessionStorage.removeItem("pastJobRole");
+        }
+    }, []);
+
+    
     useEffect(() => {
         let cancelled = false;
 
@@ -683,7 +709,14 @@ export default function CandidateHome() {
 
                     </section>
 
-
+                    {showBestMatch && (
+    <BestMatchPopUp
+        pastJob={pastJobRole}
+        onClose={() => {
+            setShowBestMatch(false);
+        }}
+    />
+)}
                 </div>
 
             </main>

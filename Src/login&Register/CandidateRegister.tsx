@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import BestMatchPopUp from "./ShowSuitability";
 
 
 export default function CandidateRegister() {
@@ -15,7 +14,6 @@ export default function CandidateRegister() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const { setRole } = useAuth();
-    const [showBestMatch, setShowBestMatch] = useState(false);
 
     useEffect(() => {
         console.log("[Register] MOUNTED");
@@ -42,8 +40,11 @@ export default function CandidateRegister() {
                 setError(data.error || "Registration failed");
                 return;
             }
+
+            sessionStorage.setItem("showBestMatch", "true");
+            sessionStorage.setItem("pastJobRole", pastJobRole);
             setRole("candidate");
-            setShowBestMatch(true);
+            navigate("/Candidates/Homepage", { replace: true });
 
         } catch {
             setError("Network error, please try again");
@@ -160,15 +161,6 @@ export default function CandidateRegister() {
 
                 </div>
             </main>
-            {showBestMatch && (
-              <BestMatchPopUp
-              pastJob={pastJobRole}
-              onClose={() => {
-                  setShowBestMatch(false);
-                  navigate("/Candidates/Homepage", { replace: true })
-              }}
-          />
-            )}
         </div>
     );
 }
