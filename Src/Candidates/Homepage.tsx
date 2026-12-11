@@ -54,14 +54,6 @@ export default function CandidateHome() {
         const shouldShow = sessionStorage.getItem("showBestMatch");
 
         if (shouldShow === "true") {
-            setShowBestMatch(true);
-            sessionStorage.removeItem("showBestMatch")
-        }
-    })
-    useEffect(() => {
-        const shouldShow = sessionStorage.getItem("showBestMatch");
-
-        if (shouldShow === "true") {
             const savedJob = sessionStorage.getItem("pastJobRole") || "";
 
             setPastJobRole(savedJob);
