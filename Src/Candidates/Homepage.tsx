@@ -631,22 +631,21 @@ export default function CandidateHome() {
 
                                         {/* SHOW APPLICATION STATUS */}
                                         {appliedIds.has(selectedJob.id) && (
-    <span
-        className={`px-3 py-2 rounded-full text-xs font-semibold ${
-            applicationStatuses.get(selectedJob.id) === "shortlisted"
-                ? "bg-blue-50 text-blue-700"
-                : applicationStatuses.get(selectedJob.id) === "pending"
-                    ? "bg-amber-50 text-amber-700"
-                    : applicationStatuses.get(selectedJob.id) === "rejected"
-                        ? "bg-red-50 text-red-700"
-                        : applicationStatuses.get(selectedJob.id) === "hired"
-                            ? "bg-green-50 text-green-700"
-                            : "bg-gray-100 text-gray-600"
-        }`}
-    >
-        {applicationStatuses.get(selectedJob.id) ?? "Pending"}
-    </span>
-)}
+                                            <span
+                                                className={`px-3 py-2 rounded-full text-xs font-semibold ${applicationStatus.get(selectedJob.id) === "shortlisted"
+                                                        ? "bg-blue-50 text-blue-700"
+                                                        : applicationStatus.get(selectedJob.id) === "pending"
+                                                            ? "bg-amber-50 text-amber-700"
+                                                            : applicationStatus.get(selectedJob.id) === "rejected"
+                                                                ? "bg-red-50 text-red-700"
+                                                                : applicationStatus.get(selectedJob.id) === "hired"
+                                                                    ? "bg-green-50 text-green-700"
+                                                                    : "bg-gray-100 text-gray-600"
+                                                    }`}
+                                            >
+                                                {applicationStatus.get(selectedJob.id) ?? "Pending"}
+                                            </span>
+                                        )}
 
                                         {/* SAVE JOB - WILL IMPLEMENT IN SECTION 5 */}
                                         <button
