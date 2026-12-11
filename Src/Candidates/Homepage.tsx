@@ -139,12 +139,12 @@ export default function CandidateHome() {
     const q = search.trim().toLowerCase();
     const shown = jobs.filter(
         (j) =>
-        (!showSaved || savedId.has(j.id)) &&
-        (
-            !q ||
-            [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])]
-                .some((s) => s.toLowerCase().includes(q))
-        )
+            (!showSaved || savedId.has(j.id)) &&
+            (
+                !q ||
+                [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])]
+                    .some((s) => s.toLowerCase().includes(q))
+            )
     );
 
     const selectedJob =
@@ -216,19 +216,26 @@ export default function CandidateHome() {
 
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
 
-                        <span className="text-[#262261] font-semibold">
+                        <button
+                            type="button"
+                            onClick={() => setShowSaved(false)}
+                            className={`py-5 border-b-2 transition-colors ${!showSaved
+                                    ? "text-[#262261] font-semibold border-[#262261]"
+                                    : "text-gray-500 border-transparent hover:text-[#262261]"
+                                }`}
+                        >
                             Find jobs
-                        </span>
+                        </button>
 
                         <button
                             type="button"
-                            onClick={() => setShowSaved(!showSaved)}
-                            className={`text-sm ${showSaved
-                                    ? "text-[#262261] font-semibold"
-                                    : "text-gray-500 hover:text-[#262261]"
+                            onClick={() => setShowSaved(true)}
+                            className={`py-5 border-b-2 transition-colors ${showSaved
+                                    ? "text-[#262261] font-semibold border-[#262261]"
+                                    : "text-gray-500 border-transparent hover:text-[#262261]"
                                 }`}
                         >
-                            Saved jobs ({savedId.size})
+                            Saved jobs ({savedIds.size})
                         </button>
 
                     </nav>
