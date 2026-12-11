@@ -276,12 +276,12 @@ export default function CandidateHome() {
             </header>
 
             <main
-                className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4 min-h-screen bg-cover bg-center bg-no-repeat bg-blend-multiply"
+                className="px-[clamp(1.5rem,5vw,4.5rem)] pt-4 pb-12 min-h-screen bg-cover bg-center bg-no-repeat bg-blend-multiply"
                 style={{
                     backgroundImage: `
       linear-gradient(
-        rgba(38, 34, 97, 0.85),
-        rgba(38, 34, 97, 0.85)
+        rgba(38, 34, 97, 0.90),
+        rgba(38, 34, 97, 0.90)
       ),
       url('/images/BackgroundMain2.jpg')
     `,
