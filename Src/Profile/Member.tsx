@@ -365,6 +365,57 @@ export default function Member() {
 
               <Note msg={companyMsg} />
               {isRep && (
+                <button
+                  type="submit"
+                  disabled={busy === "company" || busy === "logo"}
+                  className="self-start bg-[#262261] hover:bg-[#393481] disabled:opacity-60 text-white px-6 py-2 rounded-xl transition-colors"
+                >
+                  {busy === "company" ? "Saving..." : "Save company details"}
+                </button>
+              )}
+            </form>
+            <button>
+            </button>
+
+            {/* 2. own login: everyone */}
+            <form onSubmit={handleSaveLogin} className={cardClass}>
+              <h2 className="text-[#4B5563] text-lg font-bold">Login Details</h2>
+              <div className="flex flex-col gap-2">
+                <label className={labelClass}>Email</label>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-2">
+                  <label className={labelClass}>Current password</label>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={pw.current}
+                    onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className={labelClass}>New password (min 8 characters)</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={pw.next}
+                    onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+              <Note msg={loginMsg} />
+              <button
+                type="submit"
+                disabled={busy === "login"}
+                className="self-start bg-[#262261] hover:bg-[#393481] disabled:opacity-60 text-white px-6 py-2 rounded-xl transition-colors"
+              >
+                {busy === "login" ? "Saving..." : "Save login details"}
+              </button>
+            </form>
+            {isRep && (
   <div className={cardClass}>
     <div className="flex items-center justify-between">
       <h2 className="text-[#4B5563] text-lg font-bold">
@@ -414,63 +465,6 @@ export default function Member() {
       type="button"
       onClick={() => setShowCreate(true)}
       className="self-start bg-[#262261] hover:bg-[#393481] text-white px-6 py-2 rounded-xl transition-colors mt-2"
-    >
-      + Create account
-    </button>
-  </div>
-)}
-            </form>
-            <button>
-            </button>
-
-            {/* 2. own login: everyone */}
-            <form onSubmit={handleSaveLogin} className={cardClass}>
-              <h2 className="text-[#4B5563] text-lg font-bold">Login Details</h2>
-              <div className="flex flex-col gap-2">
-                <label className={labelClass}>Email</label>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-2">
-                  <label className={labelClass}>Current password</label>
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    value={pw.current}
-                    onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
-                    className={inputClass}
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className={labelClass}>New password (min 8 characters)</label>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    value={pw.next}
-                    onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-              <Note msg={loginMsg} />
-              <button
-                type="submit"
-                disabled={busy === "login"}
-                className="self-start bg-[#262261] hover:bg-[#393481] disabled:opacity-60 text-white px-6 py-2 rounded-xl transition-colors"
-              >
-                {busy === "login" ? "Saving..." : "Save login details"}
-              </button>
-            </form>
-{isRep && (
-  <div className={cardClass}>
-    <h2 className="text-[#4B5563] text-lg font-bold">Company accounts</h2>
-    <p className="text-sm text-gray-500">
-      Create additional logins for colleagues at your company.
-    </p>
-    <button
-      type="button"
-      onClick={() => setShowCreate(true)}
-      className="self-start bg-[#262261] hover:bg-[#393481] text-white px-6 py-2 rounded-xl transition-colors"
     >
       + Create account
     </button>
