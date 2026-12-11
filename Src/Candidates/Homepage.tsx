@@ -275,18 +275,17 @@ export default function CandidateHome() {
                 </div>
             </header>
        
-            <main   
-           className="flex-1 min-h-[calc(100vh-60px)] flex items-center justify-center bg-[#262261] bg-cover bg-center bg-no-repeat px-5"
-           style={{
-               backgroundImage: `
-                   linear-gradient(
-                       rgba(38, 34, 97, 0.15),
-                       rgba(38, 34, 97, 0.25)
-                   ),
-                   url('/images/BackgroundMain2.png')
-               `
-           }}
-                >
+            <main 
+            className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4"
+               style={{
+                backgroundImage: `
+                    linear-gradient(
+                        rgba(38, 34, 97, 0.15),
+                        rgba(38, 34, 97, 0.25)
+                    ),
+                    url('/images/BackgroundMain2.png')
+                `
+            }}>
                 <div className="mb-6">
 
                     <h1 className="text-2xl md:text-3xl font-semibold text-white">
