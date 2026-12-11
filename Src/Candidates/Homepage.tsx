@@ -44,40 +44,44 @@ export default function CandidateHome() {
     const [pastJobRole, setPastJobRole] = useState("");
     const [showModal, setShowModal] = useState(false);
     const [recipients, setRecipients] = useState<string[]>([]);
+    const [savedId, setSavedId] = useState<Set<number>>(new Set());
+    const [savingJob, setSavingJob] = useState(false);
+    const [showSaved, setShowSaved] = useState(false);
 
 
     useEffect(() => {
         const shouldShow = sessionStorage.getItem("showBestMatch");
 
-         if(shouldShow === "true") {
+        if (shouldShow === "true") {
             setShowBestMatch(true);
             sessionStorage.removeItem("showBestMatch")
-         }
+        }
     })
     useEffect(() => {
         const shouldShow = sessionStorage.getItem("showBestMatch");
-    
+
         if (shouldShow === "true") {
             const savedJob = sessionStorage.getItem("pastJobRole") || "";
-    
+
             setPastJobRole(savedJob);
             setShowBestMatch(true);
-    
+
             sessionStorage.removeItem("showBestMatch");
             sessionStorage.removeItem("pastJobRole");
         }
     }, []);
 
-    
+
     useEffect(() => {
         let cancelled = false;
 
         async function load() {
             try {
-                const [jobsRes, meRes, appsRes] = await Promise.all([
+                const [jobsRes, meRes, appsRes, savedRes] = await Promise.all([
                     fetch("/api/jobPostings"),
                     fetch("/api/candidates"),
                     fetch("/api/applications"),
+                    fetch("/api/savedJobs"),
 
                 ]);
 
@@ -91,12 +95,14 @@ export default function CandidateHome() {
                 const jobsData: Job[] = await jobsRes.json();
                 const meData: Profile | null = meRes.ok ? await meRes.json() : null;
                 const appsData: { posting_id: number }[] = appsRes.ok ? await appsRes.json() : [];
+                const savedData: { id: number }[] = savedRes.ok ? await savedRes.json() : [];
 
                 if (!cancelled) {
                     setJobs(jobsData);
                     setProfile(meData);
                     setAppliedIds(new Set(appsData.map((a) => a.posting_id)));
                     setLoadState("ready");
+                    setSavedId(new Set(savedData.map((job) => job.id)));
                 }
             } catch {
                 if (!cancelled) setLoadState("error");
@@ -133,14 +139,68 @@ export default function CandidateHome() {
     const q = search.trim().toLowerCase();
     const shown = jobs.filter(
         (j) =>
+        (!showSavedOnly || savedIds.has(j.id)) &&
+        (
             !q ||
-            [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])].some((s) =>
-                s.toLowerCase().includes(q)
-            )
+            [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])]
+                .some((s) => s.toLowerCase().includes(q))
+        )
     );
 
     const selectedJob =
         shown.find((job) => job.id === selectedJobId) ?? shown[0] ?? null;
+
+
+
+    async function handleSaveJob(jobId: number) {
+        if (savingJob) return;
+
+        setSavingJob(true);
+
+        const isSaved = savedId.has(jobId);
+
+        try {
+            const res = await fetch(
+                isSaved
+                    ? `/api/savedJobs?id=${jobId}`
+                    : "/api/savedJobs",
+                {
+                    method: isSaved ? "DELETE" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    ...(isSaved
+                        ? {}
+                        : { body: JSON.stringify({ postingId: jobId }) }),
+                }
+            );
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || "Unable to update saved job");
+            }
+
+            setSavedId((prev) => {
+                const updated = new Set(prev);
+
+                if (isSaved) {
+                    updated.delete(jobId);
+                } else {
+                    updated.add(jobId);
+                }
+
+                return updated;
+            });
+
+        } catch (error) {
+            console.error(error);
+            alert("Unable to update saved job. Please try again.");
+        } finally {
+            setSavingJob(false);
+        }
+    }
+
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
@@ -160,9 +220,16 @@ export default function CandidateHome() {
                             Find jobs
                         </span>
 
-                        <span className="text-gray-500 hover:text-[#262261] cursor-pointer">
-                            Saved jobs
-                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setShowSaved(!showSaved)}
+                            className={`text-sm ${showSaved
+                                    ? "text-[#262261] font-semibold"
+                                    : "text-gray-500 hover:text-[#262261]"
+                                }`}
+                        >
+                            Saved jobs ({savedId.size})
+                        </button>
 
                     </nav>
                 </div>
@@ -423,27 +490,27 @@ export default function CandidateHome() {
                             })}
 
                         </div>
-{/* BEFORE YOU APPLY */}
-<div className="mt-8 px-2">
-    <h3 className="text-sm font-semibold text-indigo-50 mb-3">
-        Before you apply
-    </h3>
+                        {/* BEFORE YOU APPLY */}
+                        <div className="mt-8 px-2">
+                            <h3 className="text-sm font-semibold text-indigo-50 mb-3">
+                                Before you apply
+                            </h3>
 
-    <div className="space-y-3">
-        {[
-            "Check the role requirements",
-            "Have your latest CV ready",
-            "Note the application closing date",
-        ].map((item) => (
-            <div key={item} className="flex items-center gap-2">
-                <span className="text-emerald-600 text-sm">✓</span>
-                <span className="text-xs text-indigo-30">
-                    {item}
-                </span>
-            </div>
-        ))}
-    </div>
-</div>
+                            <div className="space-y-3">
+                                {[
+                                    "Check the role requirements",
+                                    "Have your latest CV ready",
+                                    "Note the application closing date",
+                                ].map((item) => (
+                                    <div key={item} className="flex items-center gap-2">
+                                        <span className="text-emerald-600 text-sm">✓</span>
+                                        <span className="text-xs text-indigo-30">
+                                            {item}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </section>
 
 
@@ -555,11 +622,16 @@ export default function CandidateHome() {
                                         {/* SAVE JOB - WILL IMPLEMENT IN SECTION 5 */}
                                         <button
                                             type="button"
-                                            disabled
-                                            className="px-5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-400 cursor-not-allowed"
-                                            title="Saved jobs functionality will be added in Section 5"
+                                            disabled={savingJob}
+                                            onClick={() => handleSaveJob(selectedJob.id)}
+                                            className={`px-5 py-2.5 rounded-lg border text-sm font-medium transition-colors ${savedId.has(selectedJob.id)
+                                                ? "bg-purple-50 border-purple-300 text-[#262261]"
+                                                : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
+                                                }`}
                                         >
-                                            ♡ Save job
+                                            {savedId.has(selectedJob.id)
+                                                ? "♥ Saved"
+                                                : "♡ Save job"}
                                         </button>
 
                                     </div>
@@ -600,15 +672,15 @@ export default function CandidateHome() {
                                         </h3>
 
                                         <div
-    className="text-sm text-gray-600 leading-relaxed
+                                            className="text-sm text-gray-600 leading-relaxed
     [&_a]:text-blue-700 [&_a]:underline [&_a]:break-all
     [&_p]:mb-2"
-    dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(
-            selectedJob.description || "No job description provided."
-        ),
-    }}
-/>
+                                            dangerouslySetInnerHTML={{
+                                                __html: DOMPurify.sanitize(
+                                                    selectedJob.description || "No job description provided."
+                                                ),
+                                            }}
+                                        />
 
                                     </div>
 
@@ -710,13 +782,13 @@ export default function CandidateHome() {
                     </section>
 
                     {showBestMatch && (
-    <BestMatchPopUp
-        pastJob={pastJobRole}
-        onClose={() => {
-            setShowBestMatch(false);
-        }}
-    />
-)}
+                        <BestMatchPopUp
+                            pastJob={pastJobRole}
+                            onClose={() => {
+                                setShowBestMatch(false);
+                            }}
+                        />
+                    )}
                 </div>
 
             </main>
