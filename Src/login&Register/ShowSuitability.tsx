@@ -1,11 +1,12 @@
 import { useState } from "react";
+//  import 
 
 
 interface JobMatrix {
   id: number;
   roleCat: string;
   examples: string;
-  keyResponsibilities: string; // ISO string (SharePoint returns UTC)
+  keyResponsibilities: string;
   payRangePerMonth: string;
   requirements: string;
 }

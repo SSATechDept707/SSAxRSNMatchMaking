@@ -17,6 +17,16 @@ export default function CandidateRegister() {
     const { setRole } = useAuth();
     const [showBestMatch, setShowBestMatch] = useState(false);
 
+    useEffect(() => {
+        console.log("[Register] MOUNTED");
+        return () => console.log("[Register] UNMOUNTED");
+      }, []);
+      
+      useEffect(() => {
+        console.log("[Register] showBestMatch =", showBestMatch);
+      }, [showBestMatch]);
+
+
     async function handleRegister() {
         setError("");
         setLoading(true);
