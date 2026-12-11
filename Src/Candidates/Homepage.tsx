@@ -280,8 +280,8 @@ export default function CandidateHome() {
                 style={{
                     backgroundImage: `
             linear-gradient(
-                rgba(38, 34, 97, 0.20),
-                rgba(38, 34, 97, 0.20)
+                rgba(38, 34, 97, 0.10),
+                rgba(38, 34, 97, 0.10)
             ),
             url('/images/BackgroundMain2.jpg')
         `,
