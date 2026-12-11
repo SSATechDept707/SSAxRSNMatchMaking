@@ -223,7 +223,7 @@ export default function CandidateHome() {
                         <button
                             type="button"
                             onClick={() => setShowSaved(false)}
-                            className={`py-5 border-b-2 transition-colors ${!showSavedthe
+                            className={`py-5 border-b-2 transition-colors ${!showSaved
                                 ? "text-[#262261] font-semibold border-[#262261]"
                                 : "text-gray-500 border-transparent hover:text-[#262261]"
                                 }`}
