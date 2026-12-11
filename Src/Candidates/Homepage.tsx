@@ -139,7 +139,7 @@ export default function CandidateHome() {
     const q = search.trim().toLowerCase();
     const shown = jobs.filter(
         (j) =>
-        (!showSavedOnly || savedIds.has(j.id)) &&
+        (!showSaved || savedId.has(j.id)) &&
         (
             !q ||
             [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])]
