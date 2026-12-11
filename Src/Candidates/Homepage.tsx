@@ -283,7 +283,7 @@ export default function CandidateHome() {
                 rgba(38, 34, 97, 0.20),
                 rgba(38, 34, 97, 0.20)
             ),
-            url('/images/BackgroundMain2.png')
+            url('/images/BackgroundMain2.jpg')
         `,
                 }}
             >
