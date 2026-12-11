@@ -17,14 +17,43 @@ function parseId(value) {
   return id;
 }
 
-// optional field: returns null when not sent, throws when sent but invalid
-function parseAge(value) {
+function normEmail(email) {
+  return String(email).trim().toLowerCase();
+}
+
+// optional field: returns null when not sent, throws when sent but invalid.
+// Accepts digits with optional spaces, dashes, dots, brackets and a leading +.
+// Stored normalised: digits only, with a leading + if one was given (e.g. "+6591234567").
+// Length follows E.164: 8 to 15 digits.
+function parsePhoneNumber(value) {
   if (value === undefined || value === null || value === "") return null;
-  const age = Number(value);
-  if (!Number.isInteger(age) || age < 16 || age > 100) {
-    throw httpError(400, "Age must be a whole number between 16 and 100");
+  if (typeof value !== "string" && typeof value !== "number") {
+    throw httpError(400, "Phone number is invalid");
   }
-  return age;
+  const raw = String(value).trim();
+  if (raw.length > 20) throw httpError(400, "Phone number is too long");
+  if (!/^\+?[\d\s\-().]+$/.test(raw)) {
+    throw httpError(
+      400,
+      "Phone number can only contain digits, spaces, dashes, brackets and an optional leading +"
+    );
+  }
+  const hasPlus = raw.startsWith("+");
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) {
+    throw httpError(400, "Phone number must have between 8 and 15 digits");
+  }
+  if (hasPlus && digits.startsWith("0")) {
+    throw httpError(400, "Phone number has an invalid country code");
+  }
+  return `${hasPlus ? "+" : ""}${digits}`;
+}
+
+// required version, used at signup
+function requirePhoneNumber(value) {
+  const parsed = parsePhoneNumber(value);
+  if (parsed === null) throw httpError(400, "Phone number is required");
+  return parsed;
 }
 
 function parsePastJobRole(value) {
@@ -80,10 +109,10 @@ export default async function handler(req, res) {
         }
         setSession(res, { role: "candidate", candidateId: candidate.id });
         return res.status(200).json({ candidate });
-      } else {     
+      } else {
         const candidate = await createCandidate(req.body);
         setSession(res, { role: "candidate", candidateId: candidate.id });
-    return  res.status(200).json({ candidate });
+        return res.status(200).json({ candidate });
       }
     }
 
@@ -135,7 +164,7 @@ export default async function handler(req, res) {
   }
 }
 
-async function checkExisting(sql, email) {
+async function checkExisting(email) {
   if (!email?.trim()) {
     throw httpError(400, "Error: Cannot detect email");
   }
@@ -154,31 +183,36 @@ async function checkExisting(sql, email) {
   return rows.length > 0;
 }
 
-async function createCandidate({ name, email, password, dob, pastJobRole, prefName }) {
+async function createCandidate({ name, email, password, number, pastJobRole, prefName }) {
+  if (!name?.trim() || !email?.trim() || !password || !prefName?.trim()) {
+    throw httpError(400, "Name, email, password and preferred name are required");
+  }
+  const normalizedEmail = normEmail(email);
+  if (!normalizedEmail.includes("@")) throw httpError(400, "Invalid email");
+  if (String(password).length < 8) throw httpError(400, "Password must be at least 8 characters");
+
+  const parsedNumber = requirePhoneNumber(number);
+  const parsedRole = parsePastJobRole(pastJobRole);
+
   if (await checkExisting(email)) {
     throw httpError(409, "Account already exists");
   }
-  if (!name?.trim() || !email?.trim() || !password || !prefName?.trim()) {
-    throw httpError(400, "Name, email and password are required");
-  }
-  const normalizedEmail = email.trim().toLowerCase();
-  const parsedRole = parsePastJobRole(pastJobRole);
 
   const passwordHash = await bcrypt.hash(password, 10);
   const encryptedEmail = encrypt(normalizedEmail);
   const emailLookup = hashEmail(normalizedEmail);
 
   const rows = await sql`
-      INSERT INTO candidates (full_name, email, passwd, email_lookup, dob, past_role, preferred_name)
+      INSERT INTO candidates (full_name, email, passwd, email_lookup, number, past_role, preferred_name)
       VALUES (${name.trim()}, ${encryptedEmail}, ${passwordHash}, ${emailLookup},
-              ${dob}, ${parsedRole}, ${prefName})
+              ${parsedNumber}, ${parsedRole}, ${prefName.trim()})
       RETURNING id, full_name`;
   return rows[0];
 }
 
 async function candidateLogin(email, password) {
   if (!email || !password) return null;
-  const emailLookup = hashEmail(email.trim().toLowerCase());
+  const emailLookup = hashEmail(normEmail(email));
 
   const rows = await sql`SELECT * FROM candidates WHERE email_lookup = ${emailLookup}`;
   if (!rows[0]) return null;
@@ -197,28 +231,28 @@ async function getCandidateById(id) {
 // admin: all candidates, optionally filtered by verification_status
 async function listCandidates(status) {
   const rows = status
-    ? await sql`SELECT id, full_name, preferred_name, email, dob, past_role,
+    ? await sql`SELECT id, full_name, preferred_name, email, number, past_role,
     verification_status, created_at
     FROM candidates WHERE verification_status = ${status} ORDER BY id DESC`
     : await sql`SELECT * FROM candidates ORDER BY id DESC`;
   return rows.map(toPublic);
 }
 
-// candidate (own) or admin: change name, email, dob, past job role, headshot or password
+// candidate (own) or admin: change name, email, phone number, past job role, headshot or password
 async function updateCandidate(id, body = {}, actor) {
-  const { name, email, dob, pastJobRole, prefName, newPassword, currentPassword, headshotUrl } = body;
+  const { name, email, number, pastJobRole, prefName, newPassword, currentPassword, headshotUrl } = body;
 
   const fullName = name === undefined ? null : String(name).trim();
   const preferName = prefName === undefined ? null : String(prefName).trim();
   if (name !== undefined && !fullName) throw httpError(400, "Name can't be empty");
   if (prefName !== undefined && !preferName) throw httpError(400, "Name can't be empty");
-  const parsedAge = parseAge(dob);
+  const parsedNumber = parsePhoneNumber(number);
   const parsedRole = parsePastJobRole(pastJobRole);
 
   let encryptedEmail = null;
   let emailLookup = null;
   if (email !== undefined) {
-    const normalized = String(email).trim().toLowerCase();
+    const normalized = normEmail(email);
     if (!normalized.includes("@")) throw httpError(400, "Invalid email");
     encryptedEmail = encrypt(normalized);
     emailLookup = hashEmail(normalized);
@@ -251,7 +285,7 @@ async function updateCandidate(id, body = {}, actor) {
           email          = COALESCE(${encryptedEmail}, email),
           email_lookup   = COALESCE(${emailLookup}, email_lookup),
           passwd         = COALESCE(${passwordHash}, passwd),
-          dob            = COALESCE(${parsedAge}, dob),
+          number         = COALESCE(${parsedNumber}, number),
           past_role      = COALESCE(${parsedRole}, past_role),
           preferred_name = COALESCE(${preferName}, preferred_name),
           headshot_url   = COALESCE(${parsedHeadshot}, headshot_url)

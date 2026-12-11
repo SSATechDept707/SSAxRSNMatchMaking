@@ -117,7 +117,7 @@ export default function CandidateRegister() {
                             className="w-full border rounded-lg px-3 py-2"
                         />
                         <label className="block text-xs font-semibold text-gray-600">
-                            Past Job Role
+                           Current Designation
                         </label>
                         <input
                             type="text"
