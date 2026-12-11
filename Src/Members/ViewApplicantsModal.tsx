@@ -58,8 +58,6 @@ export default function ViewApplicantsModal({
 
                 const data: Applicant[] = await res.json();
 
-console.log("Applicants:", data);
-console.log("First applicant headshot:", data[0]?.headshot_url);
                 setApplicants(data);
                 setSelectedIds(new Set());
             } catch (e) {
@@ -163,23 +161,37 @@ console.log("First applicant headshot:", data[0]?.headshot_url);
         }
     }
 
-    // CHANGE INDIVIDUAL STATUS
     async function changeStatus(id: number, applicationStatus: Status) {
+
         if (applicationStatus === "shortlisted") {
-            alert("Shortlist one candidate at a time from the Status dropdown.");
+            const applicant = applicants.find(a => a.id === id);
+    
+            if (!applicant) return;
+    
+            const success = await patch(id, {
+                applicationStatus: "shortlisted",
+            });
+    
+            if (success) {
+                setScheduling({
+                    ...applicant,
+                    application_status: "shortlisted",
+                });
+            }
+    
             return;
         }
-
+    
         let reason: string | undefined;
-
+    
         if (applicationStatus === "rejected") {
             const answer = window.prompt("Reason for rejection?");
-
+    
             if (!answer?.trim()) return;
-
+    
             reason = answer.trim();
         }
-
+    
         await patch(id, {
             applicationStatus,
             ...(reason ? { reason } : {}),
@@ -191,10 +203,18 @@ console.log("First applicant headshot:", data[0]?.headshot_url);
         if (selectedIds.size === 0 || updating) return;
 
         if (applicationStatus === "shortlisted") {
-            alert("Shortlist one candidate at a time from the Status dropdown.");
+            if (selectedIds.size !== 1) {
+                alert("Please select only one applicant to schedule an interview.");
+                return;
+            }
+        
+            const id = Array.from(selectedIds)[0];
+        
+            await changeStatus(id, "shortlisted");
+            setSelectedIds(new Set());
+        
             return;
         }
-
         let reason: string | undefined;
 
         if (applicationStatus === "rejected") {
@@ -224,11 +244,7 @@ console.log("First applicant headshot:", data[0]?.headshot_url);
                     })
                 )
             );
-            if (applicationStatus === "shortlisted") {
-                const a = applicants.find(x => x.id === id);
-                if (a) setScheduling(a);
-                return;
-            }
+        
             if (results.every(Boolean)) {
                 setSelectedIds(new Set());
             }
