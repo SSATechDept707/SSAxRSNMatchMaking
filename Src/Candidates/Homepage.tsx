@@ -244,7 +244,7 @@ export default function CandidateHome() {
 
                     </nav>
                 </div>
-                
+
 
                 {/* right + center right */}
 
@@ -274,18 +274,19 @@ export default function CandidateHome() {
 
                 </div>
             </header>
-       
-            <main 
-            className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4"
-               style={{
-                backgroundImage: `
-                    linear-gradient(
-                        rgba(38, 34, 97, 0.15),
-                        rgba(38, 34, 97, 0.25)
-                    ),
-                    url('/images/BackgroundMain2.png')
-                `
-            }}>
+
+            <main
+                className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4 min-h-screen bg-cover bg-center bg-no-repeat"
+                style={{
+                    backgroundImage: `
+            linear-gradient(
+                rgba(38, 34, 97, 0.20),
+                rgba(38, 34, 97, 0.20)
+            ),
+            url('/images/BackgroundMain2.png')
+        `,
+                }}
+            >
                 <div className="mb-6">
 
                     <h1 className="text-2xl md:text-3xl font-semibold text-white">
@@ -644,14 +645,14 @@ export default function CandidateHome() {
                                         {appliedIds.has(selectedJob.id) && (
                                             <span
                                                 className={`px-3 py-2 rounded-full text-xs font-semibold ${applicationStatus.get(selectedJob.id) === "shortlisted"
-                                                        ? "bg-blue-50 text-blue-700"
-                                                        : applicationStatus.get(selectedJob.id) === "pending"
-                                                            ? "bg-amber-50 text-amber-700"
-                                                            : applicationStatus.get(selectedJob.id) === "rejected"
-                                                                ? "bg-red-50 text-red-700"
-                                                                : applicationStatus.get(selectedJob.id) === "hired"
-                                                                    ? "bg-green-50 text-green-700"
-                                                                    : "bg-gray-100 text-gray-600"
+                                                    ? "bg-blue-50 text-blue-700"
+                                                    : applicationStatus.get(selectedJob.id) === "pending"
+                                                        ? "bg-amber-50 text-amber-700"
+                                                        : applicationStatus.get(selectedJob.id) === "rejected"
+                                                            ? "bg-red-50 text-red-700"
+                                                            : applicationStatus.get(selectedJob.id) === "hired"
+                                                                ? "bg-green-50 text-green-700"
+                                                                : "bg-gray-100 text-gray-600"
                                                     }`}
                                             >
                                                 {applicationStatus.get(selectedJob.id) ?? "Pending"}
