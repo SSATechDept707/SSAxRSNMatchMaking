@@ -1,14 +1,31 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
+// Mirrors the server-side check: optional leading +, digits/spaces/dashes/dots/brackets, 8-15 digits.
+function validateNumber(value: string): string | null {
+    const raw = value.trim();
+    if (!raw) return "Phone number is required";
+    if (raw.length > 20) return "Phone number is too long";
+    if (!/^\+?[\d\s\-().]+$/.test(raw)) {
+        return "Phone number can only contain digits, spaces, dashes, brackets and an optional leading +";
+    }
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15) {
+        return "Phone number must have between 8 and 15 digits";
+    }
+    if (raw.startsWith("+") && digits.startsWith("0")) {
+        return "Phone number has an invalid country code";
+    }
+    return null;
+}
 
 export default function CandidateRegister() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [name, setName] = useState("");
-    const [dob, setDob] = useState("");
+    const [number, setNumber] = useState("");
     const [pastJobRole, setpastJobRole] = useState("");
     const [prefName, setPrefName] = useState("");
     const [error, setError] = useState("");
@@ -18,12 +35,19 @@ export default function CandidateRegister() {
 
     async function handleRegister() {
         setError("");
+
+        const numberError = validateNumber(number);
+        if (numberError) {
+            setError(numberError);
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await fetch("/api/candidates", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password, dob, pastJobRole, prefName }),
+                body: JSON.stringify({ name, email, password, number: number.trim(), pastJobRole, prefName }),
             });
             const data = await res.json();
 
@@ -108,12 +132,16 @@ export default function CandidateRegister() {
                         />
 
                         <label className="block text-xs font-semibold text-gray-600">
-                            Date of Birth
+                            Phone Number
                         </label>
                         <input
-                            type="date"
-                            value={dob}
-                            onChange={(e) => setDob(e.target.value)}
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            placeholder="+65 9123 4567"
+                            maxLength={20}
+                            value={number}
+                            onChange={(e) => setNumber(e.target.value)}
                             className="w-full border rounded-lg px-3 py-2"
                         />
                         <label className="block text-xs font-semibold text-gray-600">
