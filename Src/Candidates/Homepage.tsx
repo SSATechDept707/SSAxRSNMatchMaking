@@ -239,7 +239,7 @@ export default function CandidateHome() {
                                 : "text-gray-500 border-transparent hover:text-[#262261]"
                                 }`}
                         >
-                            Saved jobs ({savedIds.size})
+                            Saved jobs ({savedId.size})
                         </button>
 
                     </nav>
