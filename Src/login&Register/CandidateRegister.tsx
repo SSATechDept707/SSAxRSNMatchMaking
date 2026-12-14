@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import TermsAndConditions from "TermsCondModal";
+import TermsAndConditions from "./TermsCondModal";
 
 // Mirrors the server-side check: optional leading +, digits/spaces/dashes/dots/brackets, 8-15 digits.
 function validateNumber(value: string): string | null {
