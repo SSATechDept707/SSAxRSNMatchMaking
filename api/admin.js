@@ -80,11 +80,8 @@ export default async function handler(req, res) {
       }
 
       if (req.query.analytics) {
-        const [ages, applications] = await Promise.all([
-          getCandidatesWAge(sql),
-          getUsersSentApplications(sql),
-        ]);
-        return res.status(200).json({ ages, applications });
+        const applications = await getUsersSentApplications(sql);
+        return res.status(200).json({ applications });
       }
       
       return res.status(400).json({ error: "Unknown request" });
@@ -204,12 +201,12 @@ async function createAdmin(sql, { email, password, companyId, role, username }) 
 /////////////////////////////////////////////////////////////////////////////////////////////
 // View Data tab
 /////////////////////////////////////////////////////////////////////////////////////////////
-// filters are all optional
+// filters are all optional. SELECT * already includes the candidate's phone number (number).
 async function listCandidates(sql, { status = null, verified = null, search = null } = {}) {
   if (status !== null && !STATUSES.includes(status)) throw httpError(400, "Invalid status");
   const pattern = likePattern(search);
   const rows = await sql`
-  SELECT *, date_part('year', age(dob))::int AS age FROM candidates
+  SELECT * FROM candidates
     WHERE (${status}::text IS NULL OR verification_status = ${status})
       AND (${verified}::boolean IS NULL OR (COALESCE(verification_status, '') = ${VERIFIED}) = ${verified})
       AND (${pattern}::text IS NULL OR full_name ILIKE ${pattern})
@@ -222,7 +219,7 @@ async function fetchApplications(sql, { id = null, verifiedOnly = false, intervi
     SELECT a.id, a.candidate_id, a.posting_id, a.company_id,
            a.application_status, a.reason_for_rejection, a.have_interviewed,
            j.title AS job_title, co.company_name,
-           cand.full_name, cand.email, cand.email_lookup, date_part('year', age(cand.dob))::int AS age,, cand.past_role,
+           cand.full_name, cand.email, cand.email_lookup, cand.number, cand.past_role,
            cand.verification_status
     FROM applications_made a
     JOIN job_postings j      ON j.id = a.posting_id
@@ -384,21 +381,8 @@ async function deleteAdmin(sql, body, myId) {
 // Analytics
 /////////////////////////////////////////////////////////////////////////////////////////////
 
-//3 charts
-//for age range sign up successfully //line graph
- async function getCandidatesWAge(sql) {
-  return await sql`
-  SELECT date_part('year', age(dob))::int AS age, count(*)::int AS total
-  FROM candidates
-  WHERE verification_status = ${VERIFIED} AND dob IS NOT NULL
-  GROUP BY 1
-  ORDER BY 1
-`;
-
- } 
-
- // for Applications made + count of how many // bar graph
- async function getUsersSentApplications(sql) {
+// Applications made + count of how many // bar graph
+async function getUsersSentApplications(sql) {
   return await sql`
   SELECT n_apps AS applications, count(*)::int AS candidates
     FROM (
@@ -410,10 +394,8 @@ async function deleteAdmin(sql, body, myId) {
     GROUP BY n_apps
     ORDER BY n_apps
   `;
- }
+}
 
-
- //
 
 const ACTIONS = {
   getCandidatesByVerified,
