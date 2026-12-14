@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-import { SquarePen } from 'lucide-react'
+import { SquarePen, Bell, BellDot } from 'lucide-react'
 
 
 type Posting = {
@@ -31,6 +31,7 @@ export default function Homepage() {
     const [viewingPosting, setViewingPosting] = useState<Posting | null>(null);
     const [showPostModal, setShowPostModal] = useState(false);
     const [editingJob, setEditingJob] = useState<Posting | null>(null);
+    const [notifications, setNotifications] = useState([]);
 
     const loadPostings = useCallback(async () => {
         try {
@@ -54,6 +55,34 @@ export default function Homepage() {
     useEffect(() => {
         loadPostings();
     }, [loadPostings]);
+
+
+
+    async function fetchNotifications() {
+
+        try {
+            const res = await fetch(`/api/session?notifications=true`);
+
+            if (!res.ok) {
+                throw new Error("Failed to fetch notifications");
+            }
+
+            const notifications = await res.json();
+            return notifications;
+        } catch (error) {
+            console.error("Notification error:", error);
+            return [];
+        }
+    }
+useEffect(() => {
+    async function loadNotifications() {
+        const data = await fetchNotifications();
+        setNotifications(data);
+    }
+
+    loadNotifications();
+}, []);
+
 
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
@@ -81,6 +110,13 @@ export default function Homepage() {
                 </div>
 
                 <div className="flex items-center gap-5">
+                <button
+                        type="button"
+                        className="text-gray-500 hover:text-[#262261]"
+                        aria-label="Notifications"
+                    >
+                       <Bell size={14} />
+                    </button>
                     <Link
                         to="/Profile/Member"
                         className="text-sm font-medium text-gray-700 hover:text-[#262261]"

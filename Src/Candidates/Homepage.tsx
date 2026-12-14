@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BellDot, Bell } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
@@ -48,6 +49,7 @@ export default function CandidateHome() {
     const [savedId, setSavedId] = useState<Set<number>>(new Set());
     const [savingJob, setSavingJob] = useState(false);
     const [showSaved, setShowSaved] = useState(false);
+    const [notifications, setNotifications] = useState([]);
 
 
     useEffect(() => {
@@ -110,6 +112,32 @@ export default function CandidateHome() {
             cancelled = true;
         };
     }, [setRole]);
+
+
+    async function fetchNotifications() {
+
+        try {
+            const res = await fetch(`/api/session?notifications=true`);
+
+            if (!res.ok) {
+                throw new Error("Failed to fetch notifications");
+            }
+
+            const notifications = await res.json();
+            return notifications;
+        } catch (error) {
+            console.error("Notification error:", error);
+            return [];
+        }
+    }
+useEffect(() => {
+    async function loadNotifications() {
+        const data = await fetchNotifications();
+        setNotifications(data);
+    }
+
+    loadNotifications();
+}, []);
 
 
     async function handleSubmitCv(job: Job) {
@@ -236,7 +264,7 @@ export default function CandidateHome() {
 
                     </nav>
                 </div>
-                
+
 
                 {/* right + center right */}
 
@@ -246,16 +274,7 @@ export default function CandidateHome() {
                         className="text-gray-500 hover:text-[#262261]"
                         aria-label="Notifications"
                     >
-                        <svg
-                            className="h-5 w-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                        >
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                            <path d="M10 21h4" />
-                        </svg>
+                        <Bell size={14} />
                     </button>
                     <Link to="/Profile/Candidate" className="text-sm font-medium text-gray-700 hover:text-[#262261]">
                         hello, {firstName}!
@@ -266,7 +285,7 @@ export default function CandidateHome() {
 
                 </div>
             </header>
-       
+
             <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
                 <div className="mb-6">
 
@@ -626,14 +645,14 @@ export default function CandidateHome() {
                                         {appliedIds.has(selectedJob.id) && (
                                             <span
                                                 className={`px-3 py-2 rounded-full text-xs font-semibold ${applicationStatus.get(selectedJob.id) === "shortlisted"
-                                                        ? "bg-blue-50 text-blue-700"
-                                                        : applicationStatus.get(selectedJob.id) === "pending"
-                                                            ? "bg-amber-50 text-amber-700"
-                                                            : applicationStatus.get(selectedJob.id) === "rejected"
-                                                                ? "bg-red-50 text-red-700"
-                                                                : applicationStatus.get(selectedJob.id) === "hired"
-                                                                    ? "bg-green-50 text-green-700"
-                                                                    : "bg-gray-100 text-gray-600"
+                                                    ? "bg-blue-50 text-blue-700"
+                                                    : applicationStatus.get(selectedJob.id) === "pending"
+                                                        ? "bg-amber-50 text-amber-700"
+                                                        : applicationStatus.get(selectedJob.id) === "rejected"
+                                                            ? "bg-red-50 text-red-700"
+                                                            : applicationStatus.get(selectedJob.id) === "hired"
+                                                                ? "bg-green-50 text-green-700"
+                                                                : "bg-gray-100 text-gray-600"
                                                     }`}
                                             >
                                                 {applicationStatus.get(selectedJob.id) ?? "Pending"}
