@@ -26,19 +26,6 @@ function trySession(req, role) {
   }
 }
 
-function ageFromDob(dob) {
-  if (!dob) return null;
-  const birth = new Date(dob);
-  if (isNaN(birth.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  const hadBirthday =
-    now.getMonth() > birth.getMonth() ||
-    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
-  if (!hadBirthday) age--;
-  return age;
-}
-
 // Works out who is calling: candidate, member or admin.
 // Members are re-checked in the DB, so a deleted account stops working at once.
 async function getActor(sql, req) {
@@ -112,7 +99,7 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
            a.application_status, a.reason_for_rejection, a.have_interviewed,
            j.title AS job_title,
            co.company_name, co.logo_url,
-           cand.full_name, cand.email, cand.dob, cand.past_role, cand.headshot_url
+           cand.full_name, cand.email, cand.number, cand.past_role, cand.headshot_url
     FROM applications_made a
     JOIN job_postings j       ON j.id = a.posting_id
     JOIN member_companies co  ON co.id = a.company_id
@@ -124,10 +111,7 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
       AND (${status}::text IS NULL     OR a.application_status = ${status})
     ORDER BY a.id DESC`;
 
-  return rows.map((r) => {
-    const { dob, ...rest } = r; // don't send the date of birth to the client
-    return { ...rest, email: decrypt(r.email), age: ageFromDob(dob) };
-  });
+  return rows.map((r) => ({ ...r, email: decrypt(r.email) }));
 }
 
 async function getEmailByPostingId(sql, id) {
