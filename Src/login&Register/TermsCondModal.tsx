@@ -53,9 +53,6 @@ export default function TermsCondModal({ onClose }: Props) {
                     </div>
 
                     <section>
-                        <h3 className="font-bold text-[#262261] text-base mb-2">
-                            1. SSA PLATFORM DISCLAIMER AND LIMITATION OF LIABILITY
-                        </h3>
                         <p>
                         1. Nature of Service: The RSN Maritime Industry Job Matching Portal is provided by the Singapore Shipping Association (SSA) strictly as a facilitation and match-making tool. SSA is not an employment agency, recruiter, or employer. SSA does not participate in, guarantee, or take responsibility for any employment decisions, hiring processes, or contractual agreements made between Hiring Organisations and RSN Candidates.
                     </p>
