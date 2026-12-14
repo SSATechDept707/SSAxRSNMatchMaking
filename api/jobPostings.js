@@ -114,7 +114,7 @@ function parsePosting(b = {}, partial = false) {
 
     return {
         title: text("title", "Title", 150),
-        description: text("description", "Description", 5000),
+        description: text("description", "Description", 100000),
         payRange: text("payRange", "Pay range", 100),
         softSkills: skills("softSkills"),
         techSkills: skills("techSkills"),
