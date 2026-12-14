@@ -8,7 +8,8 @@ type Props = {
 export default function TermsCondModal({ onClose }: Props) {
 
     return (
-<div className="fixed inset-0 z-[9999] flex items-center justify-center backdrop-blur-md p-4">
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm">
+
             <div className="relative flex flex-col bg-white text-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden">
 
                 {/* Header */}
