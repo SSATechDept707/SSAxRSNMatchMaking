@@ -4,12 +4,10 @@ import { encrypt, decrypt, hashEmail } from "./lib/crypto.js";
 import { setSession, requireSession } from "./lib/session.js";
 
 //UEN Validation
-
-
 const UEN_RE = /^(\d{8}[A-Z]|\d{9}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z])$/;
 
 function checkUen(raw) {
-  const uen = string(raw ?? "").trim().toUpperCase();
+  const uen = String(raw ?? "").trim().toUpperCase();
   if (!UEN_RE.test(uen)) throw httpError(400, "Invalid UEN format");
   return uen;
 }
