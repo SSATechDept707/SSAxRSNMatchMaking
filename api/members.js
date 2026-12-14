@@ -3,6 +3,24 @@ import bcrypt from "bcryptjs";
 import { encrypt, decrypt, hashEmail } from "./lib/crypto.js";
 import { setSession, requireSession } from "./lib/session.js";
 
+//UEN Validation
+
+
+const UEN_RE = /^(\d{8}[A-Z]|\d{9}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z])$/;
+
+function checkUen(raw) {
+  const uen = string(raw ?? "").trim().toUpperCase();
+  if (!UEN_RE.test(uen)) throw httpError(400, "Invalid UEN format");
+  return uen;
+}
+
+async function lookupUen(uen) {
+  const url = `https://data.gov.sg/api/action/datastore_search?resource_id=${process.env.ACRA_RESOURCE_ID}&q=${encodeURIComponent(uen)}`;
+  const r = await fetch(url);
+  if (!r.ok) throw httpError(503, "UEN verification is unavailable, try again later");
+  const { result } = await r.json();
+  return result.records.find((rec) => rec.uen === uen) ?? null;
+}
 
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
@@ -127,6 +145,10 @@ async function registerCompany(sql, b) {
   if (!uen || !companyName || !location || !repName || !repEmail || !password) {
     throw httpError(400, "Missing fields");
   }
+
+  const cleanUen = checkUen(uen);
+  const entity = await lookupUen(cleanUen);
+  if (!entity) throw httpError(400, "UEN not found in the ACRA register");
   checkPassword(password);
   const email = normEmail(repEmail);
   if (!email.includes("@")) throw httpError(400, "Invalid email");
