@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import TermsAndConditions from "TermsCondModal";
 
 // Mirrors the server-side check: optional leading +, digits/spaces/dashes/dots/brackets, 8-15 digits.
 function validateNumber(value: string): string | null {
@@ -31,6 +32,8 @@ export default function CandidateRegister() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const { setRole } = useAuth();
+    const [showTerms, setShowTerms] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
 
 
     async function handleRegister() {
@@ -90,7 +93,7 @@ export default function CandidateRegister() {
               rgba(38, 34, 97, 0.45)
             ),
             url('/images/Background.png')
-          ` 
+          `
                 }}
             >
 
@@ -145,7 +148,7 @@ export default function CandidateRegister() {
                             className="w-full border rounded-lg px-3 py-2"
                         />
                         <label className="block text-xs font-semibold text-gray-600">
-                           Current Designation
+                            Current Designation
                         </label>
                         <input
                             type="text"
@@ -166,6 +169,45 @@ export default function CandidateRegister() {
                         />
 
                         {error && <p className="text-red-600 text-sm">{error}</p>}
+
+
+
+                        <div className="flex items-start gap-2.5 text-sm text-gray-700">
+
+                            <input
+                                type="checkbox"
+                                id="terms"
+                                checked={acceptedTerms}
+                                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                                className="mt-1 accent-[#262261] cursor-pointer"
+                            />
+
+                            <label htmlFor="terms">
+                                I have read and agree to the{" "}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTerms(true)}
+                                    className="text-[#393481] font-semibold underline hover:text-[#5b55a5]"
+                                >
+                                    Terms & Conditions
+                                </button>.
+                            </label>
+
+                        </div>
+
+                        <button
+                            onClick={handleRegister}
+                            disabled={loading || !acceptedTerms}
+                            className="w-full bg-[#262261] hover:bg-[#393481] disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-[clamp(0.6rem,1vw,0.85rem)] rounded-xl text-[clamp(14px,1.3vw,18px)] transition-all duration-200 hover:-translate-y-0.5"
+                        >
+                            {loading ? "Registering..." : "Register"}
+                        </button>
+
+                        {showTerms && (
+                            <TermsAndConditions
+                                onClose={() => setShowTerms(false)}
+                            />
+                        )}
 
                         <button
                             onClick={handleRegister}
