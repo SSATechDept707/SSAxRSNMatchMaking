@@ -188,7 +188,7 @@ export default function ManageUsers() {
             <th className="px-6 py-4">Full Name</th>
             <th className="px-6 py-4">Preferred Name</th>
             <th className="px-6 py-4">Email</th>
-            <th className="px-6 py-4">Age</th>
+            <th className="px-6 py-4">Phone Number</th>
             <th className="px-6 py-4">Past Role</th>
             <th className="px-6 py-4">Verification</th>
             <th className="px-6 py-4">Created</th>
@@ -219,7 +219,7 @@ export default function ManageUsers() {
                 <td className="px-6 py-4 font-medium text-gray-800">{c.full_name}</td>
                 <td className="px-6 py-4 text-gray-600">{c.preferred_name}</td>
                 <td className="px-6 py-4 text-gray-600">{c.email}</td>
-                <td className="px-6 py-4 text-gray-600">{c.age}</td>
+                <td className="px-6 py-4 text-gray-600">{c.number}</td>
                 <td className="px-6 py-4 text-gray-600">{c.past_role}</td>
                 <td className="px-6 py-4 text-gray-600">{c.verification_status}</td>
                 <td className="px-6 py-4 text-gray-600">{formatDate(c.created_at)}</td>

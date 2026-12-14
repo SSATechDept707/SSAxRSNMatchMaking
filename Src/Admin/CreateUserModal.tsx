@@ -20,7 +20,7 @@ export default function CreateUserModal({ onClose, onSuccess}: UserProps) {
         prefName: "",
         email: "",
         password: "",
-        age: "",
+        number: "",
         pastJobRole: "",
 
         uen: "",
@@ -51,7 +51,7 @@ export default function CreateUserModal({ onClose, onSuccess}: UserProps) {
                         prefName: form.prefName,
                         email: form.email,
                         password: form.password,
-                        age: form.age || null,
+                        number: form.number || null,
                         pastJobRole: form.pastJobRole || null,
                     }),
                 });
@@ -214,13 +214,13 @@ return (
                         />
 
                         <input
-                            name="age"
+                            name="Phone Number"
                             type="number"
                             min="16"
                             max="100"
-                            value={form.age}
+                            value={form.number}
                             onChange={handleChange}
-                            placeholder="Age "
+                            placeholder="Phone Number "
                             className="w-full border rounded-lg p-3 text-sm"
                         />
 

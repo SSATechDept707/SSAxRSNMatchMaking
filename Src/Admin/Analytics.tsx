@@ -1,29 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    LineChart, Line, BarChart, Bar,
+    BarChart, Bar,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 
-type AgeRow = { age: number; total: number };
 type AppRow = { applications: number; candidates: number };
-type AnalyticsData = { ages: AgeRow[]; applications: AppRow[] };
+type AnalyticsData = { applications: AppRow[] };
 
 
 ////////////////////////////////////
 /* ---------- helpers ---------- */
 //////////////////////////////////
-function fillAges(rows: AgeRow[]) {
-    if (!rows.length) return [];
-    const map = new Map(rows.map((r) => [r.age, r.total]));
-    const ages = rows.map((r) => r.age);
-    const min = Math.min(...ages);
-    const max = Math.max(...ages);
-    const out: { age: number; signups: number }[] = [];
-    for (let a = min; a <= max; a++) out.push({ age: a, signups: map.get(a) ?? 0 });
-    return out;
-}
-
-
 const LIGHT = [254, 226, 226];
 const DEEP = [153, 27, 27];
 
@@ -94,7 +81,6 @@ export default function Analytics() {
     const [data, setData] = useState<AnalyticsData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [bucket, setBucket] = useState<5 | 10>(5);
     const [hoverKey, setHoverKey] = useState<string | null>(null);
 
     useEffect(() => {
@@ -108,17 +94,6 @@ export default function Analytics() {
             .finally(() => setLoading(false));
     }, []);
 
-    const ageData = useMemo(() => (data ? fillAges(data.ages) : []), [data]);
-
-    const ticks = useMemo(() => {
-        if (!ageData.length) return [];
-        const start = Math.floor(ageData[0].age / bucket) * bucket;
-        const end = Math.ceil(ageData[ageData.length - 1].age / bucket) * bucket;
-        const t: number[] = [];
-        for (let a = start; a <= end; a += bucket) t.push(a);
-        return t;
-    }, [ageData, bucket]);
-
     if (loading) return <p className="text-gray-400 text-sm">Loading analytics...</p>;
     if (error || !data) return <p className="text-red-500 text-sm">{error || "No data"}</p>;
 
@@ -126,9 +101,7 @@ export default function Analytics() {
     const submitted = data.applications.filter((a) => a.applications > 0);
     const notSubmitted = data.applications.find((a) => a.applications === 0)?.candidates ?? 0;
     const maxApps = Math.max(1, ...submitted.map((a) => a.applications));
-    console.log(submitted, maxApps);
 
-    
     const yesRow: Record<string, string | number> = { name: "Yes" };
     submitted.forEach((a) => { yesRow[`a${a.applications}`] = a.candidates; });
     const barData = [yesRow, { name: "No", none: notSubmitted }];
@@ -136,61 +109,10 @@ export default function Analytics() {
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
-            {/* LINE: sign-ups by age */}
-            <FadeCard
-                title="Sign-ups by age"
-                subtitle="Verified candidates, grouped by age"
-                action={
-                    <div className="flex gap-1">
-                        <span className="text-xs text-gray-500 mr-1">Axis every</span>
-                        {([5, 10] as const).map((n) => (
-                            <button
-                                key={n}
-                                onClick={() => setBucket(n)}
-                                className={`px-3 py-1 rounded-lg text-xs font-medium ${bucket === n ? "bg-[#262261] text-white" : "bg-gray-100 text-gray-600"
-                                    }`}
-                            >
-                                {n} yrs
-                            </button>
-                        ))}
-                    </div>
-                }
-            >
-                <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={ageData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                            <XAxis
-                                dataKey="age"
-                                type="number"
-                                domain={[ticks[0], ticks[ticks.length - 1]]}
-                                ticks={ticks}
-                                tick={{ fontSize: 12 }}
-                            />
-                            <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                            <Tooltip
-                                labelFormatter={(a) => `Age ${a}`}
-                                formatter={(v) => [`${v} sign-ups`, "Verified"]}
-                            />
-                            <Line
-                                type="monotone"
-                                dataKey="signups"
-                                stroke="#262261"
-                                strokeWidth={3}
-                                dot={{ r: 4, fill: "#262261" }}
-                                activeDot={{ r: 7, fill: "#8274C7" }}
-                                animationDuration={1400}
-                            />
-                        </LineChart>
-                    </ResponsiveContainer>
-                </div>
-            </FadeCard>
-
             {/* BAR: has the candidate submitted an application? */}
             <FadeCard
                 title="Applications submitted"
                 subtitle="how many applications have been sent"
-                delay={150}
                 action={
                     <div className="flex items-center gap-2 text-xs text-gray-500">
                         fewer
