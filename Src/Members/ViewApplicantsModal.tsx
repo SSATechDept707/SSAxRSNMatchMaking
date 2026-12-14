@@ -17,7 +17,7 @@ type Applicant = {
     email: string;
     job_title: string;
     company_name: string;
-    age: number;
+    number: number;
     past_role: string;
     headshot_url: string | null;
     application_status: Status;
@@ -452,8 +452,8 @@ export default function ViewApplicantsModal({
                                         <th className="px-4 py-3 text-left w-10"></th>
                                         <th className="pc-4 py-3 text left"></th>
                                         <th className="px-4 py-3 text-left">Name</th>
-                                        <th className="px-4 py-3 text-left">Age</th>
-                                        <th className="px-4 py-3 text-left">Past Role</th>
+                                        <th className="px-4 py-3 text-left">Phone Number</th>
+                                        <th className="px-4 py-3 text-left">Current Designation</th>
                                         <th className="px-4 py-3 text-left">Status</th>
                                         <th className="px-4 py-3 text-left">Interviewed</th>
                                         <th className="px-4 py-3 text-left">Rejection Reason</th>
@@ -498,13 +498,13 @@ export default function ViewApplicantsModal({
                                                 {a.full_name}
                                             </td>
 
-                                            {/* AGE */}
+                                            {/* Phone Number */}
                                             <td className="px-4 py-3 border-b border-gray-100">
-                                                {a.age}
+                                                {a.number}
                                             </td>
 
                                             {/* PAST ROLE */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-3 border-b border-gray-100 text-[#262261]">
                                                 {a.past_role || "—"}
                                             </td>
 
