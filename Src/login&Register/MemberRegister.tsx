@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import TermsAndConditions from "./TermsCondModal";
 
 const inputClass = "w-full border rounded-lg px-3 py-2";
 const labelClass = "block text-xs font-semibold text-gray-600 text-left";
@@ -17,6 +18,8 @@ export default function MemberRegister() {
     });
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [showTerms, setShowTerms] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
 
 
 
@@ -112,14 +115,42 @@ export default function MemberRegister() {
 
                         {error && <p className="text-red-600 text-sm">{error}</p>}
 
+
+
+                        <div className="flex items-start gap-2.5 text-sm text-gray-700">
+
+                            <input
+                                type="checkbox"
+                                id="terms"
+                                checked={acceptedTerms}
+                                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                                className="mt-1 accent-[#262261] cursor-pointer"
+                            />
+
+                            <label htmlFor="terms">
+                                I have read and agree to the{" "}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTerms(true)}
+                                    className="text-[#393481] font-semibold underline hover:text-[#5b55a5]"
+                                >
+                                    Terms & Conditions
+                                </button>.
+                            </label>
+
+                        </div>
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || !acceptedTerms}
                             className="w-full mt-2 bg-[#262261] hover:bg-[#393481] disabled:opacity-60 text-white py-[clamp(0.6rem,1vw,0.85rem)] rounded-xl text-[clamp(14px,1.3vw,18px)] transition-all duration-200 hover:-translate-y-0.5"
                         >
                             {loading ? "Registering..." : "Register"}
                         </button>
-
+                        {showTerms && (
+                            <TermsAndConditions
+                                onClose={() => setShowTerms(false)}
+                            />
+                        )}
                         <p className="text-sm">
                             Already have an account? Login{" "}
                             <Link to="/MemberLogin" className="underline">here</Link>
