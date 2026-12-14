@@ -103,7 +103,7 @@ export default function CandidateRegister() {
 
                     <div className="flex flex-col gap-2">
                         <label className="block text-xs font-semibold text-gray-600">
-                            Full Name
+                            Full Name As Per NRIC
                         </label>
                         <input
                             type="text"
