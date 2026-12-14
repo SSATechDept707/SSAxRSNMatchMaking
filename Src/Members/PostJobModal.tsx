@@ -349,7 +349,7 @@ export default function PostJobModal({
                                     type="text"
                                     value={form.payRange}
                                     onChange={update("payRange")}
-                                    placeholder="e.g. $3,500 - $4,500 / month"
+                                    placeholder="e.g. $3,500 - $4,500"
                                     className={inputClass}
                                 />
                             </div>
