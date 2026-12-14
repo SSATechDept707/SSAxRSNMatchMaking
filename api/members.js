@@ -13,7 +13,8 @@ function checkUen(raw) {
 }
 
 async function lookupUen(uen) {
-  const url = `https://data.gov.sg/api/action/datastore_search?resource_id=${process.env.ACRA_RESOURCE_ID}&q=${encodeURIComponent(uen)}`;
+  const datasetId = "d_3f960c10fed6145404ca7b821f263b87"
+  const url = `https://data.gov.sg/api/action/datastore_search?resource_id=${datasetId}&q=${encodeURIComponent(uen)}`;
   const r = await fetch(url);
   if (!r.ok) throw httpError(503, "UEN verification is unavailable, try again later");
   const { result } = await r.json();
