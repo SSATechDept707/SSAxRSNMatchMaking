@@ -34,7 +34,10 @@ return (
                 Notifications
             </h2>
 
-            <button onClick={onClose}>
+            <button 
+            onClick={onClose}
+            className="text-[#262261]"
+            >
                 ✕
             </button>
         </div>

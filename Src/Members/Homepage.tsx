@@ -148,7 +148,7 @@ export default function Homepage() {
                         {/* page title + add button */}
                         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
                             <div>
-                                <h4 className="text-xl md:text-3xl font-semibold text-white">
+                                <h4 className="text-lg md:text-3xl font-semibold text-white">
                                     Manage your job postings
                                 </h4>
                                 <p className="text-sm text-indigo-50 mt-2">

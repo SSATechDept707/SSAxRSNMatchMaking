@@ -35,12 +35,13 @@ export default function LandingPage() {
 
                     <h1 className="text-[#4B5563] text-[clamp(18px,1.8vw,26px)] font-bold leading-tight mb-[clamp(1.5rem,3vw,3rem)]">
                         Welcome to
-                        <br />
-                        SSA x RSN
-                        <br />
-                        Match Making System
-                    </h1>
 
+                    </h1>
+                    <img
+  src="/images/Branding.png"
+  alt="Branding logo"
+  className="w-[clamp(120px,15vw,240px)] h-auto"
+/>
                     {/* Login buttons */}
                     <div className="flex flex-col gap-2">
 
