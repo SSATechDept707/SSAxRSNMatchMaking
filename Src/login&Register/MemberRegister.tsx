@@ -124,10 +124,11 @@ export default function MemberRegister() {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={(e) => setIsChecked(e.target.checked)}
-                                className="text-sm text-gray-700 mt-1 accent-[#262261] cursor-pointer"
+                                className="text-sm text-gray-700 "
                             />
                            Are you an SSA Member?
                         </label>
+
                         <div className="flex items-start gap-2.5 text-sm text-gray-700">
 
                             <input
