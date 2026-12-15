@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import BookInterviewModal from "./BookInterviewModal";
 
@@ -31,6 +32,8 @@ type Applicant = {
     attachment_retention: string | null;
 };
 
+type Filter = "all" | Status;
+
 export default function ViewApplicantsModal({
     postingId,
     title,
@@ -43,8 +46,8 @@ export default function ViewApplicantsModal({
     const [applicants, setApplicants] = useState<Applicant[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [scheduling, setScheduling] = useState<Applicant | null>(null)
-    const [filter, setFilter] = useState<"all" | Status>("all");
+    const [scheduling, setScheduling] = useState<Applicant | null>(null);
+    const [filter, setFilter] = useState<Filter>("all");
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [updating, setUpdating] = useState(false);
     const [showHeadshot, setShowHeadshot] = useState<string | null>(null);
@@ -99,6 +102,11 @@ export default function ViewApplicantsModal({
         filter === "all" ? true : a.application_status === filter
     );
 
+    // Only pending applicants can receive a new status decision
+    const selectableApplicants = filteredApplicants.filter(
+        a => a.application_status === "pending"
+    );
+
     // SELECT APPLICANTS
     function toggleSelect(id: number) {
         setSelectedIds(prev => {
@@ -115,11 +123,11 @@ export default function ViewApplicantsModal({
     }
 
     function toggleSelectAll() {
-        const visibleIds = filteredApplicants.map(a => a.id);
+        const visibleIds = selectableApplicants.map(a => a.id);
 
-        const allSelected = visibleIds.every(id =>
-            selectedIds.has(id)
-        );
+        const allSelected =
+            visibleIds.length > 0 &&
+            visibleIds.every(id => selectedIds.has(id));
 
         setSelectedIds(prev => {
             const next = new Set(prev);
@@ -158,8 +166,16 @@ export default function ViewApplicantsModal({
                 list.map(a => a.id === id ? updated : a)
             );
 
-            return true;
+            // Remove applicant from selection after a status decision
+            if (body.applicationStatus !== undefined) {
+                setSelectedIds(prev => {
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                });
+            }
 
+            return true;
         } catch (e) {
             console.error(e);
             alert(e instanceof Error ? e.message : "Update failed");
@@ -167,13 +183,21 @@ export default function ViewApplicantsModal({
         }
     }
 
+    // CHANGE STATUS
     async function changeStatus(id: number, applicationStatus: Status) {
+        const applicant = applicants.find(a => a.id === id);
+
+        if (!applicant) return;
+
+        // Status decisions can only be made once
+        if (applicant.application_status !== "pending") {
+            alert("This applicant's status has already been decided.");
+            return;
+        }
+
+        if (applicationStatus === "pending") return;
 
         if (applicationStatus === "shortlisted") {
-            const applicant = applicants.find(a => a.id === id);
-
-            if (!applicant) return;
-
             const success = await patch(id, {
                 applicationStatus: "shortlisted",
             });
@@ -208,19 +232,23 @@ export default function ViewApplicantsModal({
     async function updateSelected(applicationStatus: Status) {
         if (selectedIds.size === 0 || updating) return;
 
+        if (applicationStatus === "pending") return;
+
+        // Shortlisting requires an individual interview booking
         if (applicationStatus === "shortlisted") {
             if (selectedIds.size !== 1) {
-                alert("Please select only one applicant to schedule an interview.");
+                alert(
+                    "Please select only one applicant to schedule an interview."
+                );
                 return;
             }
 
             const id = Array.from(selectedIds)[0];
 
             await changeStatus(id, "shortlisted");
-            setSelectedIds(new Set());
-
             return;
         }
+
         let reason: string | undefined;
 
         if (applicationStatus === "rejected") {
@@ -233,8 +261,11 @@ export default function ViewApplicantsModal({
             reason = answer.trim();
         }
 
+        const displayStatus =
+            applicationStatus === "hired" ? "Selected" : applicationStatus;
+
         const confirmed = window.confirm(
-            `Update ${selectedIds.size} applicant(s) to "${applicationStatus}"?`
+            `Update ${selectedIds.size} applicant(s) to "${displayStatus}"?`
         );
 
         if (!confirmed) return;
@@ -276,20 +307,30 @@ export default function ViewApplicantsModal({
         }
     }
 
+    // BOOLEAN DROPDOWN
+    function booleanLabel(value: boolean | null) {
+        if (value === null) return "Not decided";
+        return value ? "Yes" : "No";
+    }
+
     return (
-        <div className="w-full max-w-[1100px] min-w-0 max-h-[90vh] overflow-y-auto px-2 sm:px-0">
+        <div className="w-full max-w-[1600px] min-w-0 max-h-[90vh] overflow-y-auto px-2 sm:px-3 lg:px-5">
 
             {/* HEADER */}
-            <button
-                onClick={onBack}
-                className="text-white/70 hover:text-white text-sm mb-4"
-            >
-                ← Back to jobs
-            </button>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div className="min-w-0">
+                    <button
+                        onClick={onBack}
+                        className="text-white/70 hover:text-white text-sm mb-3 transition"
+                    >
+                        ← Back to jobs
+                    </button>
 
-            <h1 className="text-[clamp(16px,1.6vw,22px)] font-semibold text-white mb-6">
-                Applicants: {title}
-            </h1>
+                    <h1 className="text-[clamp(18px,1.5vw,26px)] font-semibold text-white break-words">
+                        Applicants: {title}
+                    </h1>
+                </div>
+            </div>
 
             {/* LOADING */}
             {loading && (
@@ -309,49 +350,49 @@ export default function ViewApplicantsModal({
                 <div className="space-y-5">
 
                     {/* STATISTICS */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
 
-                        <div className="bg-white rounded-xl p-4">
-                            <p className="text-xs text-gray-500">
+                        <div className="bg-white rounded-xl p-4 lg:p-5">
+                            <p className="text-xs sm:text-sm text-gray-500">
                                 Total Applicants
                             </p>
-                            <h2 className="text-2xl font-bold text-[#262261]">
+                            <h2 className="text-2xl lg:text-3xl font-bold text-[#262261] mt-1">
                                 {counts.total}
                             </h2>
                         </div>
 
-                        <div className="bg-amber-50 rounded-xl p-4">
-                            <p className="text-xs text-amber-700">
+                        <div className="bg-amber-50 rounded-xl p-4 lg:p-5">
+                            <p className="text-xs sm:text-sm text-amber-700">
                                 Pending
                             </p>
-                            <h2 className="text-2xl font-bold text-amber-700">
+                            <h2 className="text-2xl lg:text-3xl font-bold text-amber-700 mt-1">
                                 {counts.pending}
                             </h2>
                         </div>
 
-                        <div className="bg-purple-50 rounded-xl p-4">
-                            <p className="text-xs text-purple-700">
-                                Schedule Interview
+                        <div className="bg-purple-50 rounded-xl p-4 lg:p-5">
+                            <p className="text-xs sm:text-sm text-purple-700">
+                                Shortlisted
                             </p>
-                            <h2 className="text-2xl font-bold text-purple-700">
+                            <h2 className="text-2xl lg:text-3xl font-bold text-purple-700 mt-1">
                                 {counts.shortlisted}
                             </h2>
                         </div>
 
-                        <div className="bg-green-50 rounded-xl p-4">
-                            <p className="text-xs text-green-700">
-                                Hired
+                        <div className="bg-green-50 rounded-xl p-4 lg:p-5">
+                            <p className="text-xs sm:text-sm text-green-700">
+                                Selected
                             </p>
-                            <h2 className="text-2xl font-bold text-green-700">
+                            <h2 className="text-2xl lg:text-3xl font-bold text-green-700 mt-1">
                                 {counts.hired}
                             </h2>
                         </div>
 
-                        <div className="bg-red-50 rounded-xl p-4">
-                            <p className="text-xs text-red-700">
+                        <div className="bg-red-50 rounded-xl p-4 lg:p-5">
+                            <p className="text-xs sm:text-sm text-red-700">
                                 Rejected
                             </p>
-                            <h2 className="text-2xl font-bold text-red-700">
+                            <h2 className="text-2xl lg:text-3xl font-bold text-red-700 mt-1">
                                 {counts.rejected}
                             </h2>
                         </div>
@@ -362,8 +403,7 @@ export default function ViewApplicantsModal({
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden">
 
                         {/* FILTERS */}
-                        <div className="p-4 border-b border-gray-100">
-
+                        <div className="p-4 lg:p-5 border-b border-gray-100">
                             <div className="flex flex-wrap gap-2">
 
                                 {([
@@ -378,17 +418,24 @@ export default function ViewApplicantsModal({
                                         ? counts.total
                                         : counts[s];
 
+                                    const label =
+                                        s === "hired"
+                                            ? "Selected"
+                                            : s === "all"
+                                                ? "All"
+                                                : s.charAt(0).toUpperCase() + s.slice(1);
+
                                     return (
                                         <button
                                             key={s}
                                             onClick={() => setFilter(s)}
-                                            className={`px-4 py-2 rounded-full text-xs font-semibold capitalize transition
+                                            className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap
                                                 ${filter === s
                                                     ? "bg-[#262261] text-white"
                                                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                                                 }`}
                                         >
-                                            {s} ({count})
+                                            {label} ({count})
                                         </button>
                                     );
                                 })}
@@ -398,17 +445,18 @@ export default function ViewApplicantsModal({
 
                         {/* SELECTION / BULK ACTIONS */}
                         {filteredApplicants.length > 0 && (
-                            <div className="p-4 bg-gray-50 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                            <div className="p-4 lg:p-5 bg-gray-50 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
                                 <div className="flex items-center gap-2">
                                     <input
                                         type="checkbox"
                                         checked={
-                                            filteredApplicants.length > 0 &&
-                                            filteredApplicants.every(a =>
+                                            selectableApplicants.length > 0 &&
+                                            selectableApplicants.every(a =>
                                                 selectedIds.has(a.id)
                                             )
                                         }
+                                        disabled={selectableApplicants.length === 0}
                                         onChange={toggleSelectAll}
                                         className="accent-[#262261] w-4 h-4"
                                     />
@@ -416,6 +464,12 @@ export default function ViewApplicantsModal({
                                     <span className="text-sm text-gray-600">
                                         {selectedIds.size} selected
                                     </span>
+
+                                    {selectableApplicants.length === 0 && (
+                                        <span className="text-xs text-gray-400">
+                                            No pending applicants to select
+                                        </span>
+                                    )}
                                 </div>
 
                                 <div className="flex flex-wrap gap-2">
@@ -423,7 +477,7 @@ export default function ViewApplicantsModal({
                                     <button
                                         disabled={!selectedIds.size || updating}
                                         onClick={() => updateSelected("shortlisted")}
-                                        className="px-3 py-2 rounded-lg bg-purple-100 text-purple-700 text-xs font-semibold hover:bg-purple-200 disabled:opacity-40"
+                                        className="px-3 lg:px-4 py-2 rounded-lg bg-purple-100 text-purple-700 text-xs sm:text-sm font-semibold hover:bg-purple-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                                     >
                                         Shortlist for interview
                                     </button>
@@ -431,15 +485,15 @@ export default function ViewApplicantsModal({
                                     <button
                                         disabled={!selectedIds.size || updating}
                                         onClick={() => updateSelected("hired")}
-                                        className="px-3 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-semibold hover:bg-green-200 disabled:opacity-40"
+                                        className="px-3 lg:px-4 py-2 rounded-lg bg-green-100 text-green-700 text-xs sm:text-sm font-semibold hover:bg-green-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                                     >
-                                        Hire
+                                        Select
                                     </button>
 
                                     <button
                                         disabled={!selectedIds.size || updating}
                                         onClick={() => updateSelected("rejected")}
-                                        className="px-3 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-semibold hover:bg-red-200 disabled:opacity-40"
+                                        className="px-3 lg:px-4 py-2 rounded-lg bg-red-100 text-red-700 text-xs sm:text-sm font-semibold hover:bg-red-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                                     >
                                         Reject
                                     </button>
@@ -450,27 +504,27 @@ export default function ViewApplicantsModal({
 
                         {/* TABLE */}
                         <div className="w-full overflow-x-auto">
-                            <table className="min-w-[1050px] w-full text-sm border-collapse">
 
-                                <thead className="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
+                            <table className="min-w-[1450px] w-full text-sm border-collapse">
+
+                                <thead className="bg-gray-50 text-gray-500 uppercase text-[11px] lg:text-xs tracking-wider">
                                     <tr>
-                                        <th className="px-4 py-3 text-left w-10"></th>
-                                        <th className="px-4 py-3 text left"></th>
-                                        <th className="px-4 py-3 text-left">Name</th>
-                                        <th className="px-4 py-3 text-left">Phone Number</th>
-                                        <th className="px-4 py-3 text-left">Current Designation</th>
-                                        <th className="px-4 py-3 text-left">Status</th>
-                                        <th className="px-4 py-3 text-left">Interviewed</th>
-                                        <th className="px-4 py-3 text-left">Full-time</th>
-                                        <th className="px-4 py-3 text-left">Attachment Placed</th>
-                                        <th className="px-4 py-3 text-left">Placement Period</th>
-                                        <th className="px-4 py-3 text-left">Attachment Retention</th>
-                                        <th className="px-4 py-3 text-left">Rejection Reason</th>
+                                        <th className="px-4 py-4 text-left w-10">Select</th>
+                                        <th className="px-4 py-4 text-left">Photo</th>
+                                        <th className="px-4 py-4 text-left min-w-[180px]">Name</th>
+                                        <th className="px-4 py-4 text-left min-w-[130px]">Phone Number</th>
+                                        <th className="px-4 py-4 text-left min-w-[180px]">Current Designation</th>
+                                        <th className="px-4 py-4 text-left min-w-[130px]">Status</th>
+                                        <th className="px-4 py-4 text-left min-w-[120px]">Interviewed</th>
+                                        <th className="px-4 py-4 text-left min-w-[130px]">Full-time</th>
+                                        <th className="px-4 py-4 text-left min-w-[150px]">Attachment Placed</th>
+                                        <th className="px-4 py-4 text-left min-w-[140px]">Placement Period</th>
+                                        <th className="px-4 py-4 text-left min-w-[170px]">Attachment Retention</th>
+                                        <th className="px-4 py-4 text-left min-w-[200px]">Rejection Reason</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-
                                     {filteredApplicants.map(a => (
                                         <tr
                                             key={a.id}
@@ -478,48 +532,49 @@ export default function ViewApplicantsModal({
                                         >
 
                                             {/* SELECT */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <input
                                                     type="checkbox"
                                                     checked={selectedIds.has(a.id)}
+                                                    disabled={a.application_status !== "pending"}
                                                     onChange={() => toggleSelect(a.id)}
-                                                    className="accent-[#262261] w-4 h-4"
+                                                    className="accent-[#262261] w-4 h-4 disabled:opacity-30"
                                                 />
                                             </td>
+
                                             {/* HEADSHOT */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 {a.headshot_url ? (
                                                     <img
                                                         src={a.headshot_url}
                                                         alt={`${a.full_name} headshot`}
                                                         onClick={() => setShowHeadshot(a.headshot_url)}
-                                                        className="h-10 w-10 rounded-full object-cover cursor-pointer hover:opacity-80"
+                                                        className="h-10 w-10 lg:h-12 lg:w-12 rounded-full object-cover cursor-pointer hover:opacity-80 transition"
                                                     />
                                                 ) : (
-                                                    <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+                                                    <div className="h-10 w-10 lg:h-12 lg:w-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
                                                         —
                                                     </div>
                                                 )}
                                             </td>
 
                                             {/* NAME */}
-                                            <td className="px-4 py-3 border-b border-gray-100 font-semibold text-[#262261]">
+                                            <td className="px-4 py-4 border-b border-gray-100 font-semibold text-[#262261]">
                                                 {a.full_name}
                                             </td>
 
-                                            {/* Phone Number */}
-                                            <td className="px-4 py-3 border-b border-gray-100 text-[#262261]">
-                                                {a.number}
+                                            {/* PHONE NUMBER */}
+                                            <td className="px-4 py-4 border-b border-gray-100 text-[#262261]">
+                                                {a.number || "—"}
                                             </td>
 
                                             {/* PAST ROLE */}
-                                            <td className="px-4 py-3 border-b border-gray-100 text-[#262261]">
+                                            <td className="px-4 py-4 border-b border-gray-100 text-[#262261]">
                                                 {a.past_role || "—"}
                                             </td>
 
                                             {/* STATUS */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
-
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <select
                                                     value={a.application_status}
                                                     disabled={a.application_status !== "pending"}
@@ -529,24 +584,26 @@ export default function ViewApplicantsModal({
                                                             e.target.value as Status
                                                         )
                                                     }
-                                                    className={`rounded-full px-3 py-1.5 text-xs font-semibold border-0 outline-none capitalize
-        ${statusStyle(a.application_status)}
-        ${a.application_status !== "pending"
+                                                    className={`rounded-full px-3 py-2 text-xs font-semibold border-0 outline-none capitalize
+                                                        ${statusStyle(a.application_status)}
+                                                        ${a.application_status !== "pending"
                                                             ? "opacity-70 cursor-not-allowed"
                                                             : "cursor-pointer"
                                                         }`}
                                                 >
                                                     {STATUS_OPTIONS.map(option => (
-                                                        <option key={option.value} value={option.value}>
+                                                        <option
+                                                            key={option.value}
+                                                            value={option.value}
+                                                        >
                                                             {option.label}
                                                         </option>
                                                     ))}
                                                 </select>
-
                                             </td>
 
                                             {/* INTERVIEWED */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <label className="flex items-center gap-2">
                                                     <input
                                                         type="checkbox"
@@ -554,7 +611,9 @@ export default function ViewApplicantsModal({
                                                         disabled={a.have_interviewed}
                                                         onChange={e => {
                                                             if (e.target.checked) {
-                                                                patch(a.id, { haveInterviewed: true });
+                                                                patch(a.id, {
+                                                                    haveInterviewed: true,
+                                                                });
                                                             }
                                                         }}
                                                         className="accent-[#262261] w-4 h-4"
@@ -566,8 +625,8 @@ export default function ViewApplicantsModal({
                                                 </label>
                                             </td>
 
-                                            {/* FULL TIME */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            {/* FULL-TIME */}
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <select
                                                     value={
                                                         a.hired_fulltime === null
@@ -575,12 +634,14 @@ export default function ViewApplicantsModal({
                                                             : String(a.hired_fulltime)
                                                     }
                                                     disabled={a.hired_fulltime !== null}
-                                                    onChange={e =>
+                                                    onChange={e => {
+                                                        if (e.target.value === "") return;
+
                                                         patch(a.id, {
                                                             hiredFulltime: e.target.value === "true",
-                                                        })
-                                                    }
-                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                                        });
+                                                    }}
+                                                    className="w-full max-w-[110px] border border-gray-200 rounded-lg px-2 py-2 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
                                                 >
                                                     <option value="">Select</option>
                                                     <option value="true">Yes</option>
@@ -588,8 +649,8 @@ export default function ViewApplicantsModal({
                                                 </select>
                                             </td>
 
-                                            {/* ATTTACHMENT PLACED */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            {/* ATTACHMENT PLACED */}
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <select
                                                     value={
                                                         a.attachment_placed === null
@@ -597,12 +658,14 @@ export default function ViewApplicantsModal({
                                                             : String(a.attachment_placed)
                                                     }
                                                     disabled={a.attachment_placed !== null}
-                                                    onChange={e =>
+                                                    onChange={e => {
+                                                        if (e.target.value === "") return;
+
                                                         patch(a.id, {
                                                             attachmentPlaced: e.target.value === "true",
-                                                        })
-                                                    }
-                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                                        });
+                                                    }}
+                                                    className="w-full max-w-[130px] border border-gray-200 rounded-lg px-2 py-2 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
                                                 >
                                                     <option value="">Select</option>
                                                     <option value="true">Yes</option>
@@ -611,7 +674,7 @@ export default function ViewApplicantsModal({
                                             </td>
 
                                             {/* ATTACHMENT PERIOD */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <select
                                                     value={a.attachment_period ?? ""}
                                                     onChange={e =>
@@ -619,7 +682,7 @@ export default function ViewApplicantsModal({
                                                             attachmentPeriod: e.target.value || null,
                                                         })
                                                     }
-                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+                                                    className="w-full max-w-[130px] border border-gray-200 rounded-lg px-2 py-2 text-xs"
                                                 >
                                                     <option value="">Select period</option>
                                                     <option value="60 days">60 days</option>
@@ -628,7 +691,7 @@ export default function ViewApplicantsModal({
                                             </td>
 
                                             {/* ATTACHMENT RETENTION */}
-                                            <td className="px-4 py-3 border-b border-gray-100">
+                                            <td className="px-4 py-4 border-b border-gray-100">
                                                 <select
                                                     value={a.attachment_retention ?? ""}
                                                     onChange={e =>
@@ -636,16 +699,22 @@ export default function ViewApplicantsModal({
                                                             attachmentRetention: e.target.value || null,
                                                         })
                                                     }
-                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+                                                    className="w-full max-w-[160px] border border-gray-200 rounded-lg px-2 py-2 text-xs"
                                                 >
                                                     <option value="">Select retention</option>
                                                     <option value="TBC">To be confirmed</option>
-                                                    <option value="Pending confirmation">Pending confirmation</option>
+                                                    <option value="Pending confirmation">
+                                                        Pending confirmation
+                                                    </option>
                                                 </select>
                                             </td>
+
                                             {/* REJECTION REASON */}
-                                            <td className="px-4 py-3 border-b border-gray-100 text-gray-500 max-w-[200px]">
-                                                <span className="block truncate">
+                                            <td className="px-4 py-4 border-b border-gray-100 text-gray-500 max-w-[220px]">
+                                                <span
+                                                    className="block truncate"
+                                                    title={a.reason_for_rejection || ""}
+                                                >
                                                     {a.reason_for_rejection || "—"}
                                                 </span>
                                             </td>
@@ -657,33 +726,45 @@ export default function ViewApplicantsModal({
                                     {filteredApplicants.length === 0 && (
                                         <tr>
                                             <td
-                                                colSpan={8}
+                                                colSpan={12}
                                                 className="text-center py-12 text-gray-400"
                                             >
                                                 No applicants found in this category.
                                             </td>
                                         </tr>
                                     )}
-
                                 </tbody>
 
                             </table>
-
                         </div>
 
-                    </div>
+                        {/* TABLE FOOTER */}
+                        {filteredApplicants.length > 0 && (
+                            <div className="px-4 py-3 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+                                Showing {filteredApplicants.length} of {applicants.length} applicants
+                                <span className="ml-2">
+                                    · Scroll horizontally to view all columns
+                                </span>
+                            </div>
+                        )}
 
+                    </div>
                 </div>
             )}
+
+            {/* HEADSHOT PREVIEW */}
             {showHeadshot && (
                 <div
                     className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4"
                     onClick={() => setShowHeadshot(null)}
                 >
-                    <div className="relative bg-white rounded-2xl p-4">
+                    <div
+                        className="relative bg-white rounded-2xl p-4 max-w-[95vw] max-h-[90vh]"
+                        onClick={e => e.stopPropagation()}
+                    >
                         <button
                             onClick={() => setShowHeadshot(null)}
-                            className="absolute top-2 right-2 text-gray-500 hover:text-black"
+                            className="absolute top-2 right-2 z-10 bg-white/90 rounded-full w-8 h-8 text-gray-500 hover:text-black"
                         >
                             ✕
                         </button>
@@ -691,18 +772,25 @@ export default function ViewApplicantsModal({
                         <img
                             src={showHeadshot}
                             alt="Applicant headshot"
-                            className="max-h-[75vh] max-w-[75vw] object-contain rounded-xl"
+                            className="max-h-[75vh] max-w-[85vw] object-contain rounded-xl"
                         />
                     </div>
                 </div>
             )}
+
+            {/* INTERVIEW MODAL */}
             {scheduling && (
                 <BookInterviewModal
                     applicant={scheduling}
                     onClose={() => setScheduling(null)}
-                    onScheduled={(updated) =>
-                        setApplicants(list => list.map(a => (a.id === updated.id ? updated : a)))
-                    }
+                    onScheduled={(updated) => {
+                        setApplicants(list =>
+                            list.map(a =>
+                                a.id === updated.id ? updated : a
+                            )
+                        );
+                        setScheduling(null);
+                    }}
                 />
             )}
         </div>
