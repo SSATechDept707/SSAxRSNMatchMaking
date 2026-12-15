@@ -29,6 +29,7 @@ type Applicant = {
     attachment_placed: boolean | null;
     attachment_period: string | null;
     attachment_retention: string | null;
+    attachment_retention_other: string | null;
 };
 
 export default function ViewApplicantsModal({
@@ -48,6 +49,8 @@ export default function ViewApplicantsModal({
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [updating, setUpdating] = useState(false);
     const [showHeadshot, setShowHeadshot] = useState<string | null>(null);
+    const [retentionOtherDrafts, setRetentionOtherDrafts] = useState<Record<number, string>>({});
+
 
     // LOAD APPLICANTS
     useEffect(() => {
@@ -65,6 +68,9 @@ export default function ViewApplicantsModal({
                 const data: Applicant[] = await res.json();
 
                 setApplicants(data);
+                setRetentionOtherDrafts(Object.fromEntries(
+                    data.map(a => [a.id, a.attachment_retention_other ?? ""])
+                ));
                 setSelectedIds(new Set());
             } catch (e) {
                 console.error(e);
@@ -238,8 +244,7 @@ export default function ViewApplicantsModal({
         }
 
         const confirmed = window.confirm(
-            `Update ${selectedIds.size} applicant(s) to "${
-                applicationStatus === "hired" ? "Selected" : "Rejected"
+            `Update ${selectedIds.size} applicant(s) to "${applicationStatus === "hired" ? "Selected" : "Rejected"
             }"?`
         );
 
@@ -395,11 +400,10 @@ export default function ViewApplicantsModal({
                                         <button
                                             key={s}
                                             onClick={() => setFilter(s)}
-                                            className={`rounded-full px-3 sm:px-4 py-2 text-xs font-semibold transition ${
-                                                filter === s
+                                            className={`rounded-full px-3 sm:px-4 py-2 text-xs font-semibold transition ${filter === s
                                                     ? "bg-[#262261] text-white"
                                                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                                            }`}
+                                                }`}
                                         >
                                             {s === "hired" ? "Selected" : s === "all" ? "All" : statusLabel(s as Status)}
                                             {" "}({count})
@@ -536,11 +540,10 @@ export default function ViewApplicantsModal({
                                                     onChange={e =>
                                                         changeStatus(a.id, e.target.value as Status)
                                                     }
-                                                    className={`rounded-full border-0 px-3 py-2 text-xs font-semibold outline-none ${statusStyle(a.application_status)} ${
-                                                        a.application_status !== "pending"
+                                                    className={`rounded-full border-0 px-3 py-2 text-xs font-semibold outline-none ${statusStyle(a.application_status)} ${a.application_status !== "pending"
                                                             ? "cursor-not-allowed opacity-70"
                                                             : "cursor-pointer"
-                                                    }`}
+                                                        }`}
                                                 >
                                                     {STATUS_OPTIONS.map(option => (
                                                         <option
@@ -614,22 +617,52 @@ export default function ViewApplicantsModal({
 
                                             {/* ATTACHMENT RETENTION */}
                                             <td className="px-3 py-4">
-                                                <select
-                                                    value={a.attachment_retention ?? ""}
-                                                    onChange={e =>
-                                                        patch(a.id, {
-                                                            attachmentRetention: e.target.value || null,
-                                                        })
-                                                    }
-                                                    className="w-full min-w-[140px] rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs text-gray-700"
-                                                >
-                                                    <option value="">Select Option</option>
-                                                    <option value="1">Completed as Contracted </option>
-                                                    <option value="2">Completed Under Expedited Arrangement</option>
-                                                    <option value="3">Partially Completed – Early Termination</option>
-                                                    <option value="4">Mutually Terminated</option>
-                                                    <option value="5">Others. Please Specify</option>
-                                                </select>
+                                                <div className="flex min-w-[160px] flex-col gap-2">
+                                                    <select
+                                                        value={a.attachment_retention ?? ""}
+                                                        onChange={e => {
+                                                            const value = e.target.value;
+                                                            patch(a.id, {
+                                                                attachmentRetention: value || null,
+                                                                ...(value !== "other"
+                                                                    ? { attachmentRetentionOther: "" }
+                                                                    : {}),
+                                                            });
+                                                        }}
+                                                        className="w-full rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs text-gray-700"
+                                                    >
+                                                        <option value="">Select Option</option>
+                                                        <option value="1">Completed as Contracted</option>
+                                                        <option value="2">Completed Under Expedited Arrangement</option>
+                                                        <option value="3">Partially Completed – Early Termination</option>
+                                                        <option value="4">Mutually Terminated</option>
+                                                        <option value="other">Others, please specify</option>
+                                                    </select>
+
+                                                    {a.attachment_retention === "other" && (
+                                                        <input
+                                                            type="text"
+                                                            value={retentionOtherDrafts[a.id] ?? ""}
+                                                            onChange={e => {
+                                                                const value = e.target.value;
+                                                                setRetentionOtherDrafts(prev => ({
+                                                                    ...prev,
+                                                                    [a.id]: value,
+                                                                }));
+                                                            }}
+                                                            onBlur={() => {
+                                                                const value = retentionOtherDrafts[a.id] ?? "";
+                                                                if (value !== (a.attachment_retention_other ?? "")) {
+                                                                    patch(a.id, {
+                                                                        attachmentRetentionOther: value,
+                                                                    });
+                                                                }
+                                                            }}
+                                                            placeholder="Please specify..."
+                                                            className="w-full rounded-lg border border-gray-200 px-2 py-2 text-xs text-gray-700"
+                                                        />
+                                                    )}
+                                                </div>
                                             </td>
 
                                             {/* REJECTION REASON */}
