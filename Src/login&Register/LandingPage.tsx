@@ -38,10 +38,10 @@ export default function LandingPage() {
 
                     </h1>
                     <img
-  src="/images/Branding.png"
-  alt="Branding logo"
-  className="w-[clamp(120px,15vw,240px)] h-auto"
-/>
+                        src="/images/Branding.png"
+                        alt="Branding logo"
+                        className="block mx-auto w-[clamp(160px,22vw,340px)] h-auto"
+                    />
                     {/* Login buttons */}
                     <div className="flex flex-col gap-2">
 
