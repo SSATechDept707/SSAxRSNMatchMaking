@@ -265,9 +265,6 @@ useEffect(() => {
                     </nav>
                 </div>
 
-
-                {/* right + center right */}
-
                 <div className="flex items-center gap-5">
                     <button
                         type="button"
@@ -804,7 +801,16 @@ useEffect(() => {
 
                         )}
 
-
+{showNotifications && (
+    <NotificationsModal
+        notifications={notifications}
+        onClose={() => setShowNotifications(false)}
+        onRead={(id) => {
+            // We'll implement marking notifications as read next.
+            console.log("Read notification:", id);
+        }}
+    />
+)}
                         {/* APPLICATION MODAL */}
                         {showModal && selectedJobId !== null && (
 
