@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { SquarePen, Bell, BellDot } from 'lucide-react'
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-import { SquarePen, Bell, BellDot } from 'lucide-react'
+import NotificationsModal from "./NotificationsModal";
+
 
 
 type Posting = {
@@ -74,14 +76,14 @@ export default function Homepage() {
             return [];
         }
     }
-useEffect(() => {
-    async function loadNotifications() {
-        const data = await fetchNotifications();
-        setNotifications(data);
-    }
+    useEffect(() => {
+        async function loadNotifications() {
+            const data = await fetchNotifications();
+            setNotifications(data);
+        }
 
-    loadNotifications();
-}, []);
+        loadNotifications();
+    }, []);
 
 
     return (
@@ -110,12 +112,8 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center gap-5">
-                <button
-                        type="button"
-                        className="text-gray-500 hover:text-[#262261]"
-                        aria-label="Notifications"
-                    >
-                       <Bell size={14} />
+                    <button onClick={() => setShowNotifications(true)}>
+                        <BellDot size={20} />
                     </button>
                     <Link
                         to="/Profile/Member"
@@ -213,22 +211,22 @@ useEffect(() => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                <p className="text-xl font-bold text-[#262261] shrink-0">
-                                                    {p.pay_range}
-                                                    <span className="text-xs text-gray-500 font-normal">
-                                                        {" "}/ month
-                                                    </span>
-                                                </p>
-                                                <button
-    type="button"
-    onClick={() => {
-        setEditingJob(p);
-        setShowPostModal(true);
-    }}
-    className="text-[#262261] hover:text-[#5148A5]"
->
-    <SquarePen size={18} />
-</button>
+                                                    <p className="text-xl font-bold text-[#262261] shrink-0">
+                                                        {p.pay_range}
+                                                        <span className="text-xs text-gray-500 font-normal">
+                                                            {" "}/ month
+                                                        </span>
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setEditingJob(p);
+                                                            setShowPostModal(true);
+                                                        }}
+                                                        className="text-[#262261] hover:text-[#5148A5]"
+                                                    >
+                                                        <SquarePen size={18} />
+                                                    </button>
                                                 </div>
                                             </div>
 
@@ -280,14 +278,23 @@ useEffect(() => {
                     </>
                 )}
             </main>
-
+            {showNotifications && (
+                <NotificationsModal
+                    notifications={notifications}
+                    onClose={() => setShowNotifications(false)}
+                    onRead={(id) => {
+                        // We'll implement marking notifications as read next.
+                        console.log("Read notification:", id);
+                    }}
+                />
+            )}
             {/* Popups */}
-            {showPostModal  && (
+            {showPostModal && (
                 <PostJobModal
-                job={editingJob}
-                onClose={() => setShowPostModal(false)}
-                onPosted={loadPostings}
-                 />
+                    job={editingJob}
+                    onClose={() => setShowPostModal(false)}
+                    onPosted={loadPostings}
+                />
             )}
         </div>
     );
