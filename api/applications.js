@@ -213,6 +213,7 @@ async function updateApplication(sql, actor, id, body) {
     attachmentPlaced,
     attachmentPeriod,
     attachmentRetention,
+    attachmentRetentionOther
   } = body;
 
   let status = null;
@@ -392,7 +393,13 @@ async function updateApplication(sql, actor, id, body) {
         WHEN ${attachmentRetention === undefined}::boolean
           THEN attachment_retention
         ELSE ${retention}::text
-      END
+      END,
+
+      attachment_retention_other = CASE
+      WHEN ${attachmentRetentionOther === undefined}::boolean
+        THEN attachment_retention
+      ELSE ${attachmentRetentionOther}::text
+    END
 
     WHERE
       id = ${id}
