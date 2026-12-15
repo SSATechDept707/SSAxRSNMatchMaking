@@ -49,7 +49,7 @@ export default function MemberRegister() {
                     action: "registerCompany",
                     ...form,
                     logoUrl: form.logoUrl.trim() || null,
-                   isMember,
+                    isMember,
                 }),
             });
             const data = await res.json();
@@ -119,15 +119,21 @@ export default function MemberRegister() {
                         {error && <p className="text-red-600 text-sm">{error}</p>}
 
 
-                        <label className="flex items-center gap-2">
+                        <div className="flex items-start gap-2.5 text-sm text-gray-700">
+
                             <input
                                 type="checkbox"
+                                id="isSSA"
                                 checked={isChecked}
                                 onChange={(e) => setIsChecked(e.target.checked)}
-                                className="text-sm text-gray-700 "
+                                className="mt-1 accent-[#262261] cursor-pointer"
                             />
-                           Are you an SSA Member?
-                        </label>
+
+                            <label htmlFor="isSSA">
+                                Are you an SSA Member?
+                            </label>
+
+                        </div>
 
                         <div className="flex items-start gap-2.5 text-sm text-gray-700">
 
