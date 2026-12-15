@@ -681,7 +681,7 @@ export default function ViewApplicantsModal({
                                                 colSpan={12}
                                                 className="px-4 py-12 text-center text-gray-400"
                                             >
-                                                No applicants found in this category.
+                                                No applicant have applied for this posting yet.
                                             </td>
                                         </tr>
                                     )}
