@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { BadgeQuestionMark } from "lucide-react"
 import RichTextEditor from "./RichTextEditor";
 
 const inputClass =

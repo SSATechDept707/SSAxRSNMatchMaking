@@ -4,7 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
 import DOMPurify from "dompurify";
-import BestMatchPopUp from "./ShowSuitability";
+// import BestMatchPopUp from "./ShowSuitability";
 import NotificationsModal from "../shared/NotificationsModal";
 
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
@@ -43,8 +43,8 @@ export default function CandidateHome() {
     const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
     const [appliedIds, setAppliedIds] = useState<Set<number>>(new Set());
     const [applicationStatus, setApplicationStatus] = useState<Map<Number, string>>(new Map())
-    const [showBestMatch, setShowBestMatch] = useState(false);
-    const [pastJobRole, setPastJobRole] = useState("");
+    // const [showBestMatch, setShowBestMatch] = useState(false);
+    // const [pastJobRole, setPastJobRole] = useState("");
     const [showModal, setShowModal] = useState(false);
     const [recipients, setRecipients] = useState<string[]>([]);
     const [savedId, setSavedId] = useState<Set<number>>(new Set());
@@ -55,19 +55,19 @@ export default function CandidateHome() {
 
 
 
-    useEffect(() => {
-        const shouldShow = sessionStorage.getItem("showBestMatch");
+    // useEffect(() => {
+    //     const shouldShow = sessionStorage.getItem("showBestMatch");
 
-        if (shouldShow === "true") {
-            const savedJob = sessionStorage.getItem("pastJobRole") || "";
+    //     if (shouldShow === "true") {
+    //         const savedJob = sessionStorage.getItem("pastJobRole") || "";
 
-            setPastJobRole(savedJob);
-            setShowBestMatch(true);
+    //     //    setPastJobRole(savedJob);
+    //         setShowBestMatch(true);
 
-            sessionStorage.removeItem("showBestMatch");
-            sessionStorage.removeItem("pastJobRole");
-        }
-    }, []);
+    //         sessionStorage.removeItem("showBestMatch");
+    //         sessionStorage.removeItem("pastJobRole");
+    //     }
+    // }, []);
 
 
     useEffect(() => {
@@ -840,14 +840,14 @@ useEffect(() => {
                     }}
                 />
             )}
-                    {showBestMatch && (
+                    {/* {showBestMatch && (
                         <BestMatchPopUp
                             pastJob={pastJobRole}
                             onClose={() => {
                                 setShowBestMatch(false);
                             }}
                         />
-                    )}
+                    )} */}
                 </div>
 
             </main>
