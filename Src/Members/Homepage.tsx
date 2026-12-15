@@ -133,17 +133,17 @@ export default function Homepage() {
                 </div>
             </header>
 
-            <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
+            <main className="w-full min-w-0 px-[clamp(1rem,3vw,4.5rem)] mt-4">
                 <h1 className="text-2xl md:text-3xl font-semibold text-white">Company Dashboard</h1>
                 {viewingPosting ? (
-                    <div className="mt-6">
-                        <ViewApplicantsModal
-                            postingId={viewingPosting.id}
-                            title={viewingPosting.title}
-                            onBack={() => setViewingPosting(null)}
-                        />
-                    </div>
-                ) : (
+    <div className="mt-6 w-full min-w-0">
+        <ViewApplicantsModal
+            postingId={viewingPosting.id}
+            title={viewingPosting.title}
+            onBack={() => setViewingPosting(null)}
+        />
+    </div>
+) : (
                     <>
                         {/* page title + add button */}
                         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
