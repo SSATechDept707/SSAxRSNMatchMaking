@@ -624,9 +624,11 @@ export default function ViewApplicantsModal({
                                                     className="w-full min-w-[140px] rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs text-gray-700"
                                                 >
                                                     <option value="">Select Option</option>
-                                                    <option value="Yes">Yes, </option>
-                                                    <option value="Yes, But">Yes</option>
-                                                    <option value="No">No</option>
+                                                    <option value="1">Completed as Contracted </option>
+                                                    <option value="2">Completed Under Expedited Arrangement</option>
+                                                    <option value="3">Partially Completed – Early Termination</option>
+                                                    <option value="4">Mutually Terminated</option>
+                                                    <option value="5">Others. Please Specify</option>
                                                 </select>
                                             </td>
 
