@@ -20,6 +20,7 @@ export default function MemberRegister() {
     const [loading, setLoading] = useState(false);
     const [showTerms, setShowTerms] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [isChecked, setIsChecked] = useState(false);
 
 
 
@@ -33,6 +34,7 @@ export default function MemberRegister() {
         setError("");
 
         const { uen, companyName, location, repName, repEmail, password } = form;
+        const isMember = isChecked;
         if (!uen || !companyName || !location || !repName || !repEmail || !password) {
             setError("Please fill in all required fields");
             return;
@@ -47,6 +49,7 @@ export default function MemberRegister() {
                     action: "registerCompany",
                     ...form,
                     logoUrl: form.logoUrl.trim() || null,
+                   isMember,
                 }),
             });
             const data = await res.json();
@@ -116,7 +119,14 @@ export default function MemberRegister() {
                         {error && <p className="text-red-600 text-sm">{error}</p>}
 
 
-
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) => setIsChecked(e.target.checked)}
+                            />
+                           Are You an SSA Member?
+                        </label>
                         <div className="flex items-start gap-2.5 text-sm text-gray-700">
 
                             <input

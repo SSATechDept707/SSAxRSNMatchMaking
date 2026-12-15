@@ -140,7 +140,7 @@ async function checkExisting(sql, email) {
 
 // step 1: register a company together with its representative account
 async function registerCompany(sql, b) {
-  const { uen, companyName, location, logoUrl, repName, repEmail, password, preferredName } = b;
+  const { uen, companyName, location, logoUrl, repName, repEmail, password, preferredName, isMember } = b;
   if (!uen || !companyName || !location || !repName || !repEmail || !password) {
     throw httpError(400, "Missing fields");
   }
@@ -159,10 +159,10 @@ async function registerCompany(sql, b) {
   const [row] = await sql`
     WITH c AS (
       INSERT INTO member_companies
-        (uen, company_name, location, logo_url, company_rep_name, company_rep_email)
+        (uen, company_name, location, logo_url, company_rep_name, company_rep_email, is_ssa_member)
       VALUES
         (${String(uen).trim().toUpperCase()}, ${companyName.trim()}, ${location.trim()},
-         ${logoUrl ?? null}, ${repName.trim()}, ${email})
+         ${logoUrl ?? null}, ${repName.trim()}, ${email}, ${isMember})
       RETURNING id
     )
     INSERT INTO company_accounts (company_id, email, passwd, is_rep, pref_name)
