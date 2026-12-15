@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { SquarePen, Bell, BellDot } from 'lucide-react';
+import { SquarePen, Bell, BellDot } from  "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
@@ -113,7 +113,12 @@ export default function Homepage() {
                 </div>
 
                 <div className="flex items-center gap-5">
-                    <button onClick={() => setShowNotifications(true)}>
+                    <button 
+                      type="button"
+                    onClick={() => setShowNotifications(true)}
+                    className="text-gray-500 hover:text-[#262261] transition-colors"
+                    aria-label="Notifications"
+                    >
                         <BellDot size={14} />
                     </button>
                     <Link
@@ -129,7 +134,7 @@ export default function Homepage() {
             </header>
 
             <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
-                <h1>Company Dashboard</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-white">Company Dashboard</h1>
                 {viewingPosting ? (
                     <div className="mt-6">
                         <ViewApplicantsModal
@@ -143,7 +148,7 @@ export default function Homepage() {
                         {/* page title + add button */}
                         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
                             <div>
-                                <h4 className="text-2xl md:text-3xl font-semibold text-white">
+                                <h4 className="text-xl md:text-3xl font-semibold text-white">
                                     Manage your job postings
                                 </h4>
                                 <p className="text-sm text-indigo-50 mt-2">
