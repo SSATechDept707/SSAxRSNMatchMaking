@@ -32,17 +32,17 @@ export default function LandingPage() {
 
                 {/* Login card */}
                 <div className="bg-white/95 w-[clamp(280px,32vw,520px)] translate-y-12 rounded-[38px] px-[clamp(1.5rem,3vw,2.5rem)] py-[clamp(2rem,4vw,3.5rem)] text-center shadow-xl">
-                    <div className="flex flex-col items-center text-center">
-                        <h1 className="text-[#4B5563] text-[clamp(18px,1.8vw,26px)] font-bold leading-tight mb-[clamp(1.5rem,3vw,3rem)]">
+                    <div className="flex flex-col items-center text-center mb-[clamp(1rem,2vw,1.75rem)]">
+                        <h1 className="text-[#4B5563] text-[clamp(18px,1.8vw,26px)] font-bold leading-tight mb-[clamp(0.5rem,1vw,1rem)]">
                             Welcome to
                         </h1>
                         <img
                             src="/images/Branding.png"
                             alt="Branding logo"
-                            className="block mx-auto w-[clamp(160px,22vw,360px)] h-auto"
+                            className="w-full max-w-full h-auto object-contain"
                         />
                     </div>
-                    {/* Login buttons */}
+                    {/* Login options */}
                     <div className="flex flex-col gap-2">
 
                         <button
