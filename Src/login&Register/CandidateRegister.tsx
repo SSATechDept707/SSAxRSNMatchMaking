@@ -21,6 +21,9 @@ function validateNumber(value: string): string | null {
     return null;
 }
 
+
+
+
 export default function CandidateRegister() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
@@ -58,9 +61,6 @@ export default function CandidateRegister() {
                 setError(data.error || "Registration failed");
                 return;
             }
-
-            sessionStorage.setItem("showBestMatch", "true");
-            sessionStorage.setItem("pastJobRole", pastJobRole);
             setRole("candidate");
             navigate("/Candidates/Homepage", { replace: true });
 
