@@ -128,6 +128,7 @@ export default function PostJobModal({
     const [techSkills, setTechSkills] = useState<string[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+    const [showGuide, setShowGuide] = useState(false)
 
     const today = new Date().toLocaleDateString("en-CA");
 
@@ -325,6 +326,19 @@ export default function PostJobModal({
                             <p className="text-xs text-gray-400 mt-1">
                                 Basic information about the position.
                             </p>
+                            <br />
+                            <p className="flex items-center gap-2">
+                                A guide to assist with candidate criteria according to your available role
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowGuide(true)}
+                                    className="text-purple-700 hover:text-purple-900"
+                                    title="View candidate criteria guide"
+                                >
+                                    <BadgeQuestionMark size={20} />
+                                </button>
+                            </p>
                         </div>
 
                         <div className="space-y-4">
@@ -344,11 +358,10 @@ export default function PostJobModal({
 
                                     {/* PERMANENT POSITION */}
                                     <label
-                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
-                                            form.isPermanent
-                                                ? "border-[#262261] bg-[#262261]/5"
-                                                : "border-gray-200 hover:border-gray-400"
-                                        }`}
+                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${form.isPermanent
+                                            ? "border-[#262261] bg-[#262261]/5"
+                                            : "border-gray-200 hover:border-gray-400"
+                                            }`}
                                     >
                                         <input
                                             type="checkbox"
@@ -374,11 +387,10 @@ export default function PostJobModal({
 
                                     {/* ATTACHMENT PLACEMENT */}
                                     <label
-                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
-                                            form.isPrehireAttachment
-                                                ? "border-[#262261] bg-[#262261]/5"
-                                                : "border-gray-200 hover:border-gray-400"
-                                        }`}
+                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${form.isPrehireAttachment
+                                            ? "border-[#262261] bg-[#262261]/5"
+                                            : "border-gray-200 hover:border-gray-400"
+                                            }`}
                                     >
                                         <input
                                             type="checkbox"
@@ -574,6 +586,30 @@ export default function PostJobModal({
                     </div>
                 </div>
             </form>
+            {showGuide && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+
+                    <div className="relative max-w-4xl w-full bg-white rounded-xl p-4 shadow-xl">
+
+                        {/* Close button */}
+                        <button
+                            type="button"
+                            onClick={() => setShowGuide(false)}
+                            className="absolute top-3 right-3 text-gray-600 hover:text-red-500"
+                        >
+                            <X size={24} />
+                        </button>
+
+                        {/* Guide image */}
+                        <img
+                            src="/images/Slide1.jpg"
+                            alt="Candidate criteria guide"
+                            className="w-full h-auto rounded-lg"
+                        />
+
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
