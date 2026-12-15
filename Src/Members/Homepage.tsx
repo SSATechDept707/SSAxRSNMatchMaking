@@ -64,7 +64,7 @@ export default function Homepage() {
     async function fetchNotifications() {
 
         try {
-            const res = await fetch(`/api/session?notifications=true`);
+            const res = await fetch(`/api/notifications`);
 
             if (!res.ok) {
                 throw new Error("Failed to fetch notifications");
