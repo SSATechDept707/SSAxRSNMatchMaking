@@ -96,7 +96,10 @@ export default async function handler(req, res) {
 async function fetchApplications(sql, { id = null, candidateId = null, companyId = null, postingId = null, status = null }) {
   const rows = await sql`
     SELECT a.id, a.candidate_id, a.posting_id, a.company_id,
-           a.application_status, a.reason_for_rejection, a.have_interviewed,
+           a.application_status, a.reason_for_rejection, a.have_interviewed, a.hired_fulltime,
+           a.attachment_placed,
+           a.attachment_period,
+           a.attachment_retention, 
            j.title AS job_title,
            co.company_name, co.logo_url,
            cand.full_name, cand.email, cand.number, cand.past_role, cand.headshot_url
@@ -199,44 +202,132 @@ async function getApplications(sql, actor, query) {
 
 // member (own company) or admin: update status, rejection reason, interview flag,
 // and optionally schedule an interview when shortlisting
+
+
 async function updateApplication(sql, actor, id, body) {
-  const { applicationStatus, reason, haveInterviewed } = body;
+  const {
+    applicationStatus,
+    reason,
+    haveInterviewed,
+    hiredFulltime,
+    attachmentPlaced,
+    attachmentPeriod,
+    attachmentRetention,
+  } = body;
 
   let status = null;
   let why = null;
+
+  // Validate application status
   if (applicationStatus !== undefined) {
-    if (!STATUSES.includes(applicationStatus)) throw httpError(400, "Invalid status");
+    if (!STATUSES.includes(applicationStatus)) {
+      throw httpError(400, "Invalid status");
+    }
+
     status = applicationStatus;
+
     if (status === "rejected") {
       why = String(reason ?? "").trim();
-      if (!why) throw httpError(400, "A reason is required when rejecting an application");
-      if (why.length > 1000) throw httpError(400, "Reason is too long");
+
+      if (!why) {
+        throw httpError(400, "A reason is required when rejecting an application");
+      }
+
+      if (why.length > 1000) {
+        throw httpError(400, "Reason is too long");
+      }
     }
   } else if (reason !== undefined) {
     throw httpError(400, "Send applicationStatus together with a reason");
   }
 
+  // Validate haveInterviewed
   let interviewed = null;
+
   if (haveInterviewed !== undefined) {
-    if (typeof haveInterviewed !== "boolean") throw httpError(400, "haveInterviewed must be true or false");
-    interviewed = haveInterviewed;
+    if (typeof haveInterviewed !== "boolean") {
+      throw httpError(400, "haveInterviewed must be true or false");
+    }
+
+    if (haveInterviewed === false) {
+      throw httpError(400, "haveInterviewed can only be changed to true");
+    }
+
+    interviewed = true;
   }
 
-  // optional interview details (only valid when shortlisting)
+  // Validate hiredFulltime
+  let fulltime = null;
+
+  if (hiredFulltime !== undefined && hiredFulltime !== null) {
+    if (typeof hiredFulltime !== "boolean") {
+      throw httpError(400, "hiredFulltime must be true, false or null");
+    }
+
+    fulltime = hiredFulltime;
+  }
+
+  // Validate attachmentPlaced
+  let attachment = null;
+
+  if (attachmentPlaced !== undefined && attachmentPlaced !== null) {
+    if (typeof attachmentPlaced !== "boolean") {
+      throw httpError(400, "attachmentPlaced must be true, false or null");
+    }
+
+    attachment = attachmentPlaced;
+  }
+
+  // Validate attachment period and retention
+  let period = null;
+  let retention = null;
+
+  if (attachmentPeriod !== undefined) {
+    period = attachmentPeriod === null
+      ? null
+      : String(attachmentPeriod).trim();
+  }
+
+  if (attachmentRetention !== undefined) {
+    retention = attachmentRetention === null
+      ? null
+      : String(attachmentRetention).trim();
+  }
+
+  // Optional interview details (only valid when shortlisting)
   let interview = null;
+
   if (body.interview !== undefined) {
     const iv = body.interview;
-    if (!iv || typeof iv !== "object") throw httpError(400, "Invalid interview");
-    if (status !== "shortlisted") throw httpError(400, "Interview can only be set when shortlisting");
+
+    if (!iv || typeof iv !== "object") {
+      throw httpError(400, "Invalid interview");
+    }
+
+    if (status !== "shortlisted") {
+      throw httpError(400, "Interview can only be set when shortlisting");
+    }
 
     const when = new Date(iv.scheduledAt);
-    if (isNaN(when.getTime())) throw httpError(400, "Invalid interview date");
-    if (!["in_person", "online"].includes(iv.mode)) throw httpError(400, "Invalid interview mode");
+
+    if (isNaN(when.getTime())) {
+      throw httpError(400, "Invalid interview date");
+    }
+
+    if (!["in_person", "online"].includes(iv.mode)) {
+      throw httpError(400, "Invalid interview mode");
+    }
 
     const venue = String(iv.venue ?? "").trim();
     const platform = String(iv.platform ?? "").trim();
-    if (iv.mode === "in_person" && !venue) throw httpError(400, "Venue required");
-    if (iv.mode === "online" && !platform) throw httpError(400, "Platform required");
+
+    if (iv.mode === "in_person" && !venue) {
+      throw httpError(400, "Venue required");
+    }
+
+    if (iv.mode === "online" && !platform) {
+      throw httpError(400, "Platform required");
+    }
 
     interview = {
       scheduledAt: when.toISOString(),
@@ -246,43 +337,191 @@ async function updateApplication(sql, actor, id, body) {
     };
   }
 
-  if (status === null && interviewed === null) throw httpError(400, "Nothing to update");
+  // Check whether there is anything to update
+  const hasUpdate =
+    status !== null ||
+    interviewed !== null ||
+    fulltime !== null ||
+    attachment !== null ||
+    attachmentPeriod !== undefined ||
+    attachmentRetention !== undefined;
+
+  if (!hasUpdate) {
+    throw httpError(400, "Nothing to update");
+  }
 
   const companyId = actor.role === "member" ? actor.companyId : null;
 
+  // Update only if the locked fields have not already been decided
   const updateQuery = sql`
     UPDATE applications_made SET
-      application_status   = COALESCE(${status}::text, application_status),
+
+      application_status = COALESCE(
+        ${status}::text,
+        application_status
+      ),
+
       reason_for_rejection = CASE
-          WHEN ${status}::text IS NULL THEN reason_for_rejection
-          WHEN ${status}::text = 'rejected' THEN ${why}::text
-          ELSE ${NA}
-        END,
-      have_interviewed     = COALESCE(${interviewed}::boolean, have_interviewed)
-    WHERE id = ${id} AND (${companyId}::int IS NULL OR company_id = ${companyId})
-    RETURNING id`;
+        WHEN ${status}::text IS NULL THEN reason_for_rejection
+        WHEN ${status}::text = 'rejected' THEN ${why}::text
+        ELSE ${NA}
+      END,
+
+      have_interviewed = COALESCE(
+        ${interviewed}::boolean,
+        have_interviewed
+      ),
+
+      hired_fulltime = COALESCE(
+        ${fulltime}::boolean,
+        hired_fulltime
+      ),
+
+      attachment_placed = COALESCE(
+        ${attachment}::boolean,
+        attachment_placed
+      ),
+
+      attachment_period = CASE
+        WHEN ${attachmentPeriod === undefined}::boolean
+          THEN attachment_period
+        ELSE ${period}::text
+      END,
+
+      attachment_retention = CASE
+        WHEN ${attachmentRetention === undefined}::boolean
+          THEN attachment_retention
+        ELSE ${retention}::text
+      END
+
+    WHERE
+      id = ${id}
+      AND (${companyId}::int IS NULL OR company_id = ${companyId})
+
+      -- Status can only be changed from pending
+      AND (
+        ${status}::text IS NULL
+        OR application_status = 'pending'
+      )
+
+      -- Interviewed can only change from false to true
+      AND (
+        ${interviewed}::boolean IS NULL
+        OR have_interviewed = false
+      )
+
+      -- These nullable boolean fields can only be set once
+      AND (
+        ${fulltime}::boolean IS NULL
+        OR hired_fulltime IS NULL
+      )
+
+      AND (
+        ${attachment}::boolean IS NULL
+        OR attachment_placed IS NULL
+      )
+
+    RETURNING id, candidate_id, company_id
+  `;
 
   let row;
+
   if (interview) {
-    // both writes succeed or neither does
+    // Both writes succeed or neither does
     const [updateRows] = await sql.transaction([
       updateQuery,
       sql`
-        INSERT INTO interviews (application_id, scheduled_at, mode, venue, platform)
-        SELECT a.id, ${interview.scheduledAt}::timestamptz, ${interview.mode}::text,
-               ${interview.venue}::text, ${interview.platform}::text
+        INSERT INTO interviews (
+          application_id,
+          scheduled_at,
+          mode,
+          venue,
+          platform
+        )
+        SELECT
+          a.id,
+          ${interview.scheduledAt}::timestamptz,
+          ${interview.mode}::text,
+          ${interview.venue}::text,
+          ${interview.platform}::text
         FROM applications_made a
-        WHERE a.id = ${id} AND (${companyId}::int IS NULL OR a.company_id = ${companyId})`,
+        WHERE
+          a.id = ${id}
+          AND (
+            ${companyId}::int IS NULL
+            OR a.company_id = ${companyId}
+          )
+      `,
     ]);
+
     row = updateRows[0];
   } else {
     [row] = await updateQuery;
   }
-  if (!row) throw httpError(404, "Application not found");
+
+  // If update failed, determine whether the application is missing
+  // or one of its locked fields has already been decided.
+  if (!row) {
+    const [existing] = await sql`
+      SELECT id
+      FROM applications_made
+      WHERE
+        id = ${id}
+        AND (
+          ${companyId}::int IS NULL
+          OR company_id = ${companyId}
+        )
+    `;
+
+    if (!existing) {
+      throw httpError(404, "Application not found");
+    }
+
+    throw httpError(
+      409,
+      "This decision has already been recorded and cannot be changed"
+    );
+  }
+
+  // Create notification for shortlisted or rejected applications
+  const statusNotifications = {
+    shortlisted:
+      "You have been shortlisted for an interview. Please check your inbox for the interview details.",
+
+    rejected:
+      "Sorry, your application has been rejected.",
+  };
+
+  if (status && statusNotifications[status]) {
+    const [company] = await sql`
+      SELECT company_name
+      FROM member_companies
+      WHERE id = ${row.company_id}
+    `;
+
+    const companyName = company?.company_name ?? "A company";
+
+    await sql`
+      INSERT INTO notifications (
+        user_id,
+        user_role,
+        title,
+        message
+      )
+      VALUES (
+        ${row.candidate_id},
+        'candidates',
+        ${`Application Status Update - ${companyName}`},
+        ${statusNotifications[status]}
+      )
+    `;
+  }
 
   const [updated] = await fetchApplications(sql, { id: row.id });
+
   return updated;
 }
+
 
 // candidate: withdraw their own application (only while it is still pending)
 // member: remove an applicant from their company's postings

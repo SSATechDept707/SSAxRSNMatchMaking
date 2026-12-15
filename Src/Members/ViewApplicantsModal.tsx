@@ -3,11 +3,11 @@ import BookInterviewModal from "./BookInterviewModal";
 
 type Status = "pending" | "shortlisted" | "hired" | "rejected";
 
-const STATUS_OPTIONS: Status[] = [
-    "pending",
-    "shortlisted",
-    "hired",
-    "rejected",
+const STATUS_OPTIONS: { value: Status; label: string }[] = [
+    { value: "pending", label: "Pending" },
+    { value: "shortlisted", label: "Shortlisted" },
+    { value: "hired", label: "Selected" },
+    { value: "rejected", label: "Rejected" },
 ];
 
 type Applicant = {
@@ -20,9 +20,15 @@ type Applicant = {
     number: number;
     past_role: string;
     headshot_url: string | null;
+
     application_status: Status;
     reason_for_rejection: string | null;
     have_interviewed: boolean;
+
+    hired_fulltime: boolean | null;
+    attachment_placed: boolean | null;
+    attachment_period: string | null;
+    attachment_retention: string | null;
 };
 
 export default function ViewApplicantsModal({
@@ -165,33 +171,33 @@ export default function ViewApplicantsModal({
 
         if (applicationStatus === "shortlisted") {
             const applicant = applicants.find(a => a.id === id);
-    
+
             if (!applicant) return;
-    
+
             const success = await patch(id, {
                 applicationStatus: "shortlisted",
             });
-    
+
             if (success) {
                 setScheduling({
                     ...applicant,
                     application_status: "shortlisted",
                 });
             }
-    
+
             return;
         }
-    
+
         let reason: string | undefined;
-    
+
         if (applicationStatus === "rejected") {
             const answer = window.prompt("Reason for rejection?");
-    
+
             if (!answer?.trim()) return;
-    
+
             reason = answer.trim();
         }
-    
+
         await patch(id, {
             applicationStatus,
             ...(reason ? { reason } : {}),
@@ -207,12 +213,12 @@ export default function ViewApplicantsModal({
                 alert("Please select only one applicant to schedule an interview.");
                 return;
             }
-        
+
             const id = Array.from(selectedIds)[0];
-        
+
             await changeStatus(id, "shortlisted");
             setSelectedIds(new Set());
-        
+
             return;
         }
         let reason: string | undefined;
@@ -244,7 +250,7 @@ export default function ViewApplicantsModal({
                     })
                 )
             );
-        
+
             if (results.every(Boolean)) {
                 setSelectedIds(new Set());
             }
@@ -271,7 +277,7 @@ export default function ViewApplicantsModal({
     }
 
     return (
-        <div className="max-w-[1100px] w-full">
+        <div className="w-full max-w-[1100px] min-w-0 max-h-[90vh] overflow-y-auto px-2 sm:px-0">
 
             {/* HEADER */}
             <button
@@ -443,19 +449,22 @@ export default function ViewApplicantsModal({
                         )}
 
                         {/* TABLE */}
-                        <div className="overflow-x-auto">
-
-                            <table className="min-w-[850px] w-full text-sm border-collapse">
+                        <div className="w-full overflow-x-auto">
+                            <table className="min-w-[1050px] w-full text-sm border-collapse">
 
                                 <thead className="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
                                     <tr>
                                         <th className="px-4 py-3 text-left w-10"></th>
-                                        <th className="pc-4 py-3 text left"></th>
+                                        <th className="px-4 py-3 text left"></th>
                                         <th className="px-4 py-3 text-left">Name</th>
                                         <th className="px-4 py-3 text-left">Phone Number</th>
                                         <th className="px-4 py-3 text-left">Current Designation</th>
                                         <th className="px-4 py-3 text-left">Status</th>
                                         <th className="px-4 py-3 text-left">Interviewed</th>
+                                        <th className="px-4 py-3 text-left">Full-time</th>
+                                        <th className="px-4 py-3 text-left">Attachment Placed</th>
+                                        <th className="px-4 py-3 text-left">Placement Period</th>
+                                        <th className="px-4 py-3 text-left">Attachment Retention</th>
                                         <th className="px-4 py-3 text-left">Rejection Reason</th>
                                     </tr>
                                 </thead>
@@ -513,17 +522,23 @@ export default function ViewApplicantsModal({
 
                                                 <select
                                                     value={a.application_status}
+                                                    disabled={a.application_status !== "pending"}
                                                     onChange={e =>
                                                         changeStatus(
                                                             a.id,
                                                             e.target.value as Status
                                                         )
                                                     }
-                                                    className={`rounded-full px-3 py-1.5 text-xs font-semibold border-0 outline-none cursor-pointer capitalize ${statusStyle(a.application_status)}`}
+                                                    className={`rounded-full px-3 py-1.5 text-xs font-semibold border-0 outline-none capitalize
+        ${statusStyle(a.application_status)}
+        ${a.application_status !== "pending"
+                                                            ? "opacity-70 cursor-not-allowed"
+                                                            : "cursor-pointer"
+                                                        }`}
                                                 >
-                                                    {STATUS_OPTIONS.map(s => (
-                                                        <option key={s} value={s}>
-                                                            {s}
+                                                    {STATUS_OPTIONS.map(option => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
                                                         </option>
                                                     ))}
                                                 </select>
@@ -532,30 +547,102 @@ export default function ViewApplicantsModal({
 
                                             {/* INTERVIEWED */}
                                             <td className="px-4 py-3 border-b border-gray-100">
-
-                                                <label className="flex items-center gap-2 cursor-pointer">
-
+                                                <label className="flex items-center gap-2">
                                                     <input
                                                         type="checkbox"
                                                         checked={a.have_interviewed}
-                                                        onChange={e =>
-                                                            patch(a.id, {
-                                                                haveInterviewed: e.target.checked,
-                                                            })
-                                                        }
+                                                        disabled={a.have_interviewed}
+                                                        onChange={e => {
+                                                            if (e.target.checked) {
+                                                                patch(a.id, { haveInterviewed: true });
+                                                            }
+                                                        }}
                                                         className="accent-[#262261] w-4 h-4"
                                                     />
 
                                                     <span className="text-xs text-gray-500">
-                                                        {a.have_interviewed
-                                                            ? "Yes"
-                                                            : "No"}
+                                                        {a.have_interviewed ? "Yes" : "No"}
                                                     </span>
-
                                                 </label>
-
                                             </td>
 
+                                            {/* FULL TIME */}
+                                            <td className="px-4 py-3 border-b border-gray-100">
+                                                <select
+                                                    value={
+                                                        a.hired_fulltime === null
+                                                            ? ""
+                                                            : String(a.hired_fulltime)
+                                                    }
+                                                    disabled={a.hired_fulltime !== null}
+                                                    onChange={e =>
+                                                        patch(a.id, {
+                                                            hiredFulltime: e.target.value === "true",
+                                                        })
+                                                    }
+                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                                >
+                                                    <option value="">Select</option>
+                                                    <option value="true">Yes</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </td>
+
+                                            {/* ATTTACHMENT PLACED */}
+                                            <td className="px-4 py-3 border-b border-gray-100">
+                                                <select
+                                                    value={
+                                                        a.attachment_placed === null
+                                                            ? ""
+                                                            : String(a.attachment_placed)
+                                                    }
+                                                    disabled={a.attachment_placed !== null}
+                                                    onChange={e =>
+                                                        patch(a.id, {
+                                                            attachmentPlaced: e.target.value === "true",
+                                                        })
+                                                    }
+                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                                >
+                                                    <option value="">Select</option>
+                                                    <option value="true">Yes</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </td>
+
+                                            {/* ATTACHMENT PERIOD */}
+                                            <td className="px-4 py-3 border-b border-gray-100">
+                                                <select
+                                                    value={a.attachment_period ?? ""}
+                                                    onChange={e =>
+                                                        patch(a.id, {
+                                                            attachmentPeriod: e.target.value || null,
+                                                        })
+                                                    }
+                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+                                                >
+                                                    <option value="">Select period</option>
+                                                    <option value="60 days">60 days</option>
+                                                    <option value="80 days">80 days</option>
+                                                </select>
+                                            </td>
+
+                                            {/* ATTACHMENT RETENTION */}
+                                            <td className="px-4 py-3 border-b border-gray-100">
+                                                <select
+                                                    value={a.attachment_retention ?? ""}
+                                                    onChange={e =>
+                                                        patch(a.id, {
+                                                            attachmentRetention: e.target.value || null,
+                                                        })
+                                                    }
+                                                    className="border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+                                                >
+                                                    <option value="">Select retention</option>
+                                                    <option value="TBC">To be confirmed</option>
+                                                    <option value="Pending confirmation">Pending confirmation</option>
+                                                </select>
+                                            </td>
                                             {/* REJECTION REASON */}
                                             <td className="px-4 py-3 border-b border-gray-100 text-gray-500 max-w-[200px]">
                                                 <span className="block truncate">
@@ -589,26 +676,26 @@ export default function ViewApplicantsModal({
                 </div>
             )}
             {showHeadshot && (
-    <div
-        className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4"
-        onClick={() => setShowHeadshot(null)}
-    >
-        <div className="relative bg-white rounded-2xl p-4">
-            <button
-                onClick={() => setShowHeadshot(null)}
-                className="absolute top-2 right-2 text-gray-500 hover:text-black"
-            >
-                ✕
-            </button>
+                <div
+                    className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4"
+                    onClick={() => setShowHeadshot(null)}
+                >
+                    <div className="relative bg-white rounded-2xl p-4">
+                        <button
+                            onClick={() => setShowHeadshot(null)}
+                            className="absolute top-2 right-2 text-gray-500 hover:text-black"
+                        >
+                            ✕
+                        </button>
 
-            <img
-                src={showHeadshot}
-                alt="Applicant headshot"
-                className="max-h-[75vh] max-w-[75vw] object-contain rounded-xl"
-            />
-        </div>
-    </div>
-)}
+                        <img
+                            src={showHeadshot}
+                            alt="Applicant headshot"
+                            className="max-h-[75vh] max-w-[75vw] object-contain rounded-xl"
+                        />
+                    </div>
+                </div>
+            )}
             {scheduling && (
                 <BookInterviewModal
                     applicant={scheduling}
