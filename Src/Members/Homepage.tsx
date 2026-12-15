@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-import NotificationsModal from "./NotificationsModal";
+import NotificationsModal from "../shared/NotificationsModal";
 
 
 

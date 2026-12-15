@@ -133,23 +133,49 @@ async function getEmailByPostingId(sql, id) {
 async function createAnApplication(sql, candidateId, postingId) {
   const pid = parseId(postingId);
 
-  const [cand] = await sql`SELECT verification_status FROM candidates WHERE id = ${candidateId}`;
+  const [cand] = await sql`
+      SELECT verification_status
+      FROM candidates
+      WHERE id = ${candidateId}
+  `;
+
   if (cand?.verification_status !== VERIFIED) {
-    throw httpError(403, "Your account must be verified before you can apply");
+      throw httpError(403, "Your account must be verified before you can apply");
   }
 
   const [row] = await sql`
-    INSERT INTO applications_made (candidate_id, posting_id, company_id)
-    SELECT ${candidateId}, j.id, j.company_id
-    FROM job_postings j
-    WHERE j.id = ${pid} AND j.posting_status = 'Open' AND j.closing_date > now()
-    RETURNING id`;
-  if (!row) throw httpError(404, "This posting doesn't exist or is closed");
+      INSERT INTO applications_made (candidate_id, posting_id, company_id)
+      SELECT ${candidateId}, j.id, j.company_id
+      FROM job_postings j
+      WHERE j.id = ${pid}
+        AND j.posting_status = 'Open'
+        AND j.closing_date > now()
+      RETURNING id, company_id
+  `;
+
+  if (!row) {
+      throw httpError(404, "This posting doesn't exist or is closed");
+  }
+
+  // Create notification for the company
+  await sql`
+  INSERT INTO notifications (
+      user_role,
+      company_id,
+      title,
+      message
+  )
+  VALUES (
+      'member_companies',
+      ${row.company_id},
+      'New Job Application',
+      'You have received a new application. Check your applications.'
+  )
+`;
 
   const [created] = await fetchApplications(sql, { id: row.id });
   return created;
 }
-
 // one application. Out-of-scope ids return 404, so ids can't be probed.
 async function getApplicantById(sql, actor, id, query) {
   const rows = await fetchApplications(sql, { id, ...scopeFor(actor, query) });
