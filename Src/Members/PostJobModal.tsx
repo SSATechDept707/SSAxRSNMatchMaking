@@ -45,7 +45,6 @@ function TagInput({ label, tags, onChange }: TagInputProps) {
             <label className={labelClass}>{label}</label>
 
             <div className="min-h-[48px] w-full border border-gray-200 bg-white rounded-xl px-3 py-2 flex flex-wrap gap-2 items-center focus-within:border-[#262261] focus-within:ring-2 focus-within:ring-[#262261]/10 transition-all">
-
                 {tags.map((tag) => (
                     <span
                         key={tag}
@@ -73,7 +72,9 @@ function TagInput({ label, tags, onChange }: TagInputProps) {
                     onKeyDown={handleKeyDown}
                     onBlur={addTag}
                     placeholder={
-                        tags.length ? "Add another..." : "Type a skill and press Enter"
+                        tags.length
+                            ? "Add another..."
+                            : "Type a skill and press Enter"
                     }
                     className="flex-1 min-w-[140px] outline-none text-sm text-gray-800 placeholder:text-gray-400 py-1 bg-transparent"
                 />
@@ -88,6 +89,8 @@ function TagInput({ label, tags, onChange }: TagInputProps) {
 
 type Posting = {
     id: number;
+    is_permanent: boolean | null;
+    is_prehire_attachment: boolean | null;
     title: string;
     description: string;
     pay_range: string;
@@ -110,13 +113,14 @@ export default function PostJobModal({
     onPosted,
     job,
 }: PostJobModalProps) {
-
     const [form, setForm] = useState({
         title: "",
         description: "",
         payRange: "",
         availOpening: "1",
         closingDate: "",
+        isPermanent: false,
+        isPrehireAttachment: false,
     });
 
     const [softSkills, setSoftSkills] = useState<string[]>([]);
@@ -124,9 +128,9 @@ export default function PostJobModal({
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
 
-
     const today = new Date().toLocaleDateString("en-CA");
 
+    // CLOSE MODAL WITH ESCAPE
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape" && !saving) onClose();
@@ -137,6 +141,7 @@ export default function PostJobModal({
         return () => window.removeEventListener("keydown", onKey);
     }, [onClose, saving]);
 
+    // UPDATE FORM FIELDS
     function update(field: keyof typeof form) {
         return (
             e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -147,6 +152,8 @@ export default function PostJobModal({
             }));
         };
     }
+
+    // LOAD EXISTING JOB WHEN EDITING
     useEffect(() => {
         if (job) {
             setForm({
@@ -157,7 +164,10 @@ export default function PostJobModal({
                 closingDate: job.closing_date
                     ? job.closing_date.slice(0, 10)
                     : "",
+                isPermanent: job.is_permanent ?? false,
+                isPrehireAttachment: job.is_prehire_attachment ?? false,
             });
+
             setTechSkills(job.tech_skills || []);
             setSoftSkills(job.soft_skills || []);
         } else {
@@ -167,12 +177,16 @@ export default function PostJobModal({
                 payRange: "",
                 availOpening: "1",
                 closingDate: "",
+                isPermanent: false,
+                isPrehireAttachment: false,
             });
-    
+
             setTechSkills([]);
             setSoftSkills([]);
         }
     }, [job]);
+
+    // SUBMIT FORM
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError("");
@@ -183,6 +197,8 @@ export default function PostJobModal({
             payRange,
             availOpening,
             closingDate,
+            isPermanent,
+            isPrehireAttachment,
         } = form;
 
         if (
@@ -192,6 +208,12 @@ export default function PostJobModal({
             !closingDate
         ) {
             setError("Please fill in all required fields.");
+            return;
+        }
+
+        // At least one position type must be selected
+        if (!isPermanent && !isPrehireAttachment) {
+            setError("Please select at least one position type.");
             return;
         }
 
@@ -215,6 +237,8 @@ export default function PostJobModal({
             techSkills,
             availOpening: openings,
             closingDate: `${closingDate}T23:59:59+08:00`,
+            isPermanent,
+            isPrehireAttachment,
         };
 
         setSaving(true);
@@ -246,9 +270,6 @@ export default function PostJobModal({
             setSaving(false);
         }
     }
-
-
-
 
     return (
         <div
@@ -306,6 +327,84 @@ export default function PostJobModal({
                         </div>
 
                         <div className="space-y-4">
+
+                            {/* POSITION TYPE */}
+                            <div>
+                                <label className={labelClass}>
+                                    What kind of position are you keen in?
+                                    <span className="text-red-500"> *</span>
+                                </label>
+
+                                <p className="text-xs text-gray-400 mb-3">
+                                    Select one or both options.
+                                </p>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                                    {/* PERMANENT POSITION */}
+                                    <label
+                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
+                                            form.isPermanent
+                                                ? "border-[#262261] bg-[#262261]/5"
+                                                : "border-gray-200 hover:border-gray-400"
+                                        }`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={form.isPermanent}
+                                            onChange={(e) =>
+                                                setForm(f => ({
+                                                    ...f,
+                                                    isPermanent: e.target.checked,
+                                                }))
+                                            }
+                                            className="h-4 w-4 accent-[#262261]"
+                                        />
+
+                                        <div>
+                                            <p className="text-sm font-semibold text-gray-800">
+                                                Permanent Position
+                                            </p>
+                                            <p className="text-xs text-gray-400 mt-0.5">
+                                                Full-time employment opportunity
+                                            </p>
+                                        </div>
+                                    </label>
+
+                                    {/* ATTACHMENT PLACEMENT */}
+                                    <label
+                                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
+                                            form.isPrehireAttachment
+                                                ? "border-[#262261] bg-[#262261]/5"
+                                                : "border-gray-200 hover:border-gray-400"
+                                        }`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={form.isPrehireAttachment}
+                                            onChange={(e) =>
+                                                setForm(f => ({
+                                                    ...f,
+                                                    isPrehireAttachment: e.target.checked,
+                                                }))
+                                            }
+                                            className="h-4 w-4 accent-[#262261]"
+                                        />
+
+                                        <div>
+                                            <p className="text-sm font-semibold text-gray-800">
+                                                Attachment Placement
+                                            </p>
+                                            <p className="text-xs text-gray-400 mt-0.5">
+                                                Pre-hire attachment opportunity
+                                            </p>
+                                        </div>
+                                    </label>
+
+                                </div>
+                            </div>
+
+                            {/* JOB TITLE */}
                             <div>
                                 <label className={labelClass}>
                                     Job title <span className="text-red-500">*</span>
@@ -320,6 +419,7 @@ export default function PostJobModal({
                                 />
                             </div>
 
+                            {/* JOB DESCRIPTION */}
                             <div>
                                 <label className={labelClass}>
                                     Job description <span className="text-red-500">*</span>
@@ -340,6 +440,7 @@ export default function PostJobModal({
                                 </p>
                             </div>
 
+                            {/* PAY RANGE */}
                             <div>
                                 <label className={labelClass}>
                                     Pay range <span className="text-red-500">*</span>
@@ -358,7 +459,7 @@ export default function PostJobModal({
 
                     <div className="border-t border-gray-100" />
 
-                    {/* OPENINGS */}
+                    {/* POSTING INFORMATION */}
                     <section>
                         <div className="mb-4">
                             <h2 className="text-sm font-bold text-gray-900">
@@ -411,8 +512,7 @@ export default function PostJobModal({
                             </h2>
 
                             <p className="text-xs text-gray-400 mt-1">
-                                Add relevant skills to help match candidates
-                                with your vacancy.
+                                Add relevant skills to help match candidates with your vacancy.
                             </p>
                         </div>
 
@@ -466,10 +566,9 @@ export default function PostJobModal({
                             disabled={saving}
                             className="flex-1 sm:flex-none px-6 py-2.5 bg-[#262261] hover:bg-[#393481] text-white text-sm font-semibold rounded-xl shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
-                            {saving 
-                            ? ( job ? "Saving Changes..." : "Publishing...")
-                            : ( job ? "Save Changes" : "Publish job")
-                        }
+                            {saving
+                                ? (job ? "Saving Changes..." : "Publishing...")
+                                : (job ? "Save Changes" : "Publish job")}
                         </button>
                     </div>
                 </div>
