@@ -130,7 +130,7 @@ export default function MemberRegister() {
                             />
 
                             <label htmlFor="isSSA">
-                                Are you an SSA Member?
+                                Are you an SSA member?
                             </label>
 
                         </div>
