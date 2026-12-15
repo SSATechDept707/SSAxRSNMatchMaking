@@ -269,12 +269,13 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center gap-5">
-                    <button
-                        type="button"
-                        className="text-gray-500 hover:text-[#262261]"
-                        aria-label="Notifications"
+                <button 
+                      type="button"
+                    onClick={() => setShowNotifications(true)}
+                    className="text-gray-500 hover:text-[#262261] transition-colors"
+                    aria-label="Notifications"
                     >
-                        <Bell size={14} />
+                        <BellDot size={14} />
                     </button>
                     <Link to="/Profile/Candidate" className="text-sm font-medium text-gray-700 hover:text-[#262261]">
                         hello, {firstName}!
