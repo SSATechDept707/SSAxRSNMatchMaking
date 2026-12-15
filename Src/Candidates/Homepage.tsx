@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
 import DOMPurify from "dompurify";
 import BestMatchPopUp from "./ShowSuitability";
+import NotificationsModal from "../shared/NotificationsModal";
 
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
 
@@ -48,8 +49,9 @@ export default function CandidateHome() {
     const [recipients, setRecipients] = useState<string[]>([]);
     const [savedId, setSavedId] = useState<Set<number>>(new Set());
     const [savingJob, setSavingJob] = useState(false);
-    const [showSaved, setShowSaved] = useState(false);
-    const [notifications, setNotifications] = useState([]);
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [showNotifications, setShowNotifications] = useState(false);
+
 
 
     useEffect(() => {
@@ -826,7 +828,16 @@ useEffect(() => {
                         )}
 
                     </section>
-
+                    {showNotifications && (
+                <NotificationsModal
+                    notifications={notifications}
+                    onClose={() => setShowNotifications(false)}
+                    onRead={(id) => {
+                        // We'll implement marking notifications as read next.
+                        console.log("Read notification:", id);
+                    }}
+                />
+            )}
                     {showBestMatch && (
                         <BestMatchPopUp
                             pastJob={pastJobRole}

@@ -623,11 +623,10 @@ export default function ViewApplicantsModal({
                                                     }
                                                     className="w-full min-w-[140px] rounded-lg border border-gray-200 bg-white px-2 py-2 text-xs text-gray-700"
                                                 >
-                                                    <option value="">Select retention</option>
-                                                    <option value="TBC">To be confirmed</option>
-                                                    <option value="Pending confirmation">
-                                                        Pending confirmation
-                                                    </option>
+                                                    <option value="">Select Option</option>
+                                                    <option value="Yes">Yes, </option>
+                                                    <option value="Yes, But">Yes</option>
+                                                    <option value="No">No</option>
                                                 </select>
                                             </td>
 
