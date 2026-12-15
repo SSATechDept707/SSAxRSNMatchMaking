@@ -1,26 +1,28 @@
 import {useState} from "react";
 
-type Notifications = {
+type Notification = {
     id: number;
-    user_id: number;
+    user_id: number | null;
     user_role: string;
-    company_id: number;
+    company_id: number | null;
     title: string;
-    message: string;
+    message: string | null;
     created_at: string;
-}
-
+};
 
 type Props = {
     notifications: Notification[];
     onClose: () => void;
-    onRead: () => void;
+    onRead: (id: number) => void;
 };
-
 type ROLE = "candidates" | "member_companies" | "admins";
 
 
-export default function NotificationsModal( {onClose, onRead}: Props) {
+export default function NotificationsModal({
+    notifications,
+    onClose,
+    onRead
+}: Props) {
 return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
 

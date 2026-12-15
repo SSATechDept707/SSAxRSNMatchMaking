@@ -33,7 +33,8 @@ export default function Homepage() {
     const [viewingPosting, setViewingPosting] = useState<Posting | null>(null);
     const [showPostModal, setShowPostModal] = useState(false);
     const [editingJob, setEditingJob] = useState<Posting | null>(null);
-    const [notifications, setNotifications] = useState([]);
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [showNotifications, setShowNotifications] = useState(false);
 
     const loadPostings = useCallback(async () => {
         try {
