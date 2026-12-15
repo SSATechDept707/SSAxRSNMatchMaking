@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { BadgeQuestionMark } from "lucide-react"
+import { BadgeQuestionMark, X} from "lucide-react"
 import RichTextEditor from "./RichTextEditor";
 
 const inputClass =
@@ -327,16 +327,15 @@ export default function PostJobModal({
                                 Basic information about the position.
                             </p>
                             <br />
-                            <p className="flex items-center gap-2">
+                            <p className="text-xs text-gray-400 flex items-center gap-2">
                                 A guide to assist with candidate criteria according to your available role
-
                                 <button
                                     type="button"
                                     onClick={() => setShowGuide(true)}
                                     className="text-purple-700 hover:text-purple-900"
                                     title="View candidate criteria guide"
                                 >
-                                    <BadgeQuestionMark size={20} />
+                                    <BadgeQuestionMark size={14} />
                                 </button>
                             </p>
                         </div>
