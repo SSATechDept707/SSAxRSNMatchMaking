@@ -49,6 +49,7 @@ export default function CandidateHome() {
     const [recipients, setRecipients] = useState<string[]>([]);
     const [savedId, setSavedId] = useState<Set<number>>(new Set());
     const [savingJob, setSavingJob] = useState(false);
+    const [showSaved, setShowSaved] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [showNotifications, setShowNotifications] = useState(false);
 
