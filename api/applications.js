@@ -67,7 +67,7 @@ export default async function handler(req, res) {
         if (actor.role !== "candidate") throw httpError(403, "UNAUTHORIZED ACCESS");
 
         const { postingId, selectedTypes } = req.body ?? {};
-        
+
         return res.status(201).json(
           await createAnApplication(
             sql,
@@ -109,7 +109,8 @@ async function fetchApplications(sql, { id = null, candidateId = null, companyId
            a.application_status, a.reason_for_rejection, a.have_interviewed, a.hired_fulltime,
            a.attachment_placed,
            a.attachment_period,
-           a.attachment_retention, 
+           a.attachment_retention,
+           a.attachment_retention_other,
            j.title AS job_title,
            co.company_name, co.logo_url,
            cand.full_name, cand.email, cand.number, cand.past_role, cand.headshot_url
@@ -147,7 +148,7 @@ async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   const pid = parseId(postingId);
 
   if (!Array.isArray(selectedTypes) || selectedTypes.length === 0) {
-      throw httpError(400, "Please select an employment type");
+    throw httpError(400, "Please select an employment type");
   }
 
   const [cand] = await sql`
@@ -157,7 +158,7 @@ async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   `;
 
   if (cand?.verification_status !== VERIFIED) {
-      throw httpError(403, "Your account must be verified before you can apply");
+    throw httpError(403, "Your account must be verified before you can apply");
   }
 
   const [row] = await sql`
@@ -180,7 +181,7 @@ async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   `;
 
   if (!row) {
-      throw httpError(404, "This posting doesn't exist or is closed");
+    throw httpError(404, "This posting doesn't exist or is closed");
   }
 
   await sql`
@@ -318,6 +319,20 @@ async function updateApplication(sql, actor, id, body) {
       : String(attachmentRetention).trim();
   }
 
+
+  let retentionOther = null;
+
+  if (attachmentRetentionOther !== undefined) {
+    retentionOther =
+      attachmentRetentionOther === null
+        ? null
+        : String(attachmentRetentionOther).trim();
+
+    if (retentionOther && retentionOther.length > 500) {
+      throw httpError(400, "Attachment retention explanation is too long");
+    }
+  }
+
   // Optional interview details (only valid when shortlisting)
   let interview = null;
 
@@ -337,7 +352,9 @@ async function updateApplication(sql, actor, id, body) {
     if (isNaN(when.getTime())) {
       throw httpError(400, "Invalid interview date");
     }
-
+    if (when <= new Date()) {
+      throw httpError(400, "Interview date must be in the future");
+    }
     if (!["in_person", "online"].includes(iv.mode)) {
       throw httpError(400, "Invalid interview mode");
     }
@@ -368,7 +385,8 @@ async function updateApplication(sql, actor, id, body) {
     fulltime !== null ||
     attachment !== null ||
     attachmentPeriod !== undefined ||
-    attachmentRetention !== undefined;
+    attachmentRetention !== undefined ||
+    attachmentRetentionOther !== undefined;
 
   if (!hasUpdate) {
     throw httpError(400, "Nothing to update");
@@ -419,10 +437,10 @@ async function updateApplication(sql, actor, id, body) {
       END,
 
       attachment_retention_other = CASE
-      WHEN ${attachmentRetentionOther === undefined}::boolean
-        THEN attachment_retention
-      ELSE ${attachmentRetentionOther}::text
-    END
+        WHEN ${attachmentRetentionOther === undefined}::boolean
+         THEN attachment_retention_other
+       ELSE ${retentionOther}::text
+      END
 
     WHERE
       id = ${id}

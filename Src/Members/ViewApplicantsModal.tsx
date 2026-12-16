@@ -182,17 +182,7 @@ export default function ViewApplicantsModal({
 
         // SHORTLIST
         if (applicationStatus === "shortlisted") {
-            const success = await patch(id, {
-                applicationStatus: "shortlisted",
-            });
-
-            if (success) {
-                setScheduling({
-                    ...applicant,
-                    application_status: "shortlisted",
-                });
-            }
-
+            setScheduling(applicant);
             return;
         }
 
@@ -401,8 +391,8 @@ export default function ViewApplicantsModal({
                                             key={s}
                                             onClick={() => setFilter(s)}
                                             className={`rounded-full px-3 sm:px-4 py-2 text-xs font-semibold transition ${filter === s
-                                                    ? "bg-[#262261] text-white"
-                                                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                                ? "bg-[#262261] text-white"
+                                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                                                 }`}
                                         >
                                             {s === "hired" ? "Selected" : s === "all" ? "All" : statusLabel(s as Status)}
@@ -541,8 +531,8 @@ export default function ViewApplicantsModal({
                                                         changeStatus(a.id, e.target.value as Status)
                                                     }
                                                     className={`rounded-full border-0 px-3 py-2 text-xs font-semibold outline-none ${statusStyle(a.application_status)} ${a.application_status !== "pending"
-                                                            ? "cursor-not-allowed opacity-70"
-                                                            : "cursor-pointer"
+                                                        ? "cursor-not-allowed opacity-70"
+                                                        : "cursor-pointer"
                                                         }`}
                                                 >
                                                     {STATUS_OPTIONS.map(option => (
@@ -735,7 +725,6 @@ export default function ViewApplicantsModal({
                         setApplicants(list =>
                             list.map(a => a.id === updated.id ? updated : a)
                         );
-                        setScheduling(null);
                     }}
                 />
             )}
