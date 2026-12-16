@@ -120,43 +120,40 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
                             Please review the employment options for this position.
                         </p>
 
-                        {jobType === "Pre-hire Attachment" && (
+                        {jobType.includes("Pre-hire Attachment") && (
                             <p className="mt-5 text-sm text-gray-700">
                                 This job is for a pre-hire attachment.
                             </p>
                         )}
 
-                        {jobType === "Permanent Position" && (
+                        {jobType.includes("Permanent Position") && (
                             <p className="mt-5 text-sm text-gray-700">
                                 This job is for a permanent position.
                             </p>
                         )}
 
-                        {jobType === "Both" && (
+                        {jobType.length === 2 && (
                             <div className="mt-5 space-y-3">
-
                                 <p className="text-sm text-gray-700">
                                     This position offers both pre-hire attachment
                                     and permanent employment. Select one or both.
                                 </p>
 
-                                {["Pre-hire Attachment", "Permanent Position"].map((type) => (
-                                    <label key={type} className="flex items-center gap-2 text-sm text-gray-700">
+                                {jobType.map((type) => (
+                                    <label
+                                        key={type}
+                                        className="flex items-center gap-2 text-sm text-gray-700"
+                                    >
                                         <input
                                             type="checkbox"
                                             checked={selectedTypes.includes(type)}
-                                            onChange={() => toggleType(type)}
+                                            onChange={() => toggleTypes(type)}
                                             className="accent-purple-600"
                                         />
                                         {type}
                                     </label>
                                 ))}
-
                             </div>
-                        )}
-
-                        {error && (
-                            <p className="mt-3 text-sm text-red-600">{error}</p>
                         )}
 
                         <button
