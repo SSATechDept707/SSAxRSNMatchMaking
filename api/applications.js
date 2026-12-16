@@ -133,7 +133,7 @@ async function getEmailByPostingId(sql, id) {
 }
 
 // candidate applies for a job. company_id comes from the posting, never from the client.
-async function createAnApplication(sql, candidateId, postingId) {
+async function createAnApplication(sql, candidateId, postingId, jobType) {
   const pid = parseId(postingId);
 
   const [cand] = await sql`
@@ -143,21 +143,25 @@ async function createAnApplication(sql, candidateId, postingId) {
   `;
 
   if (cand?.verification_status !== VERIFIED) {
-      throw httpError(403, "Your account must be verified before you can apply");
+    throw httpError(403, "Your account must be verified before you can apply");
   }
 
   const [row] = await sql`
-      INSERT INTO applications_made (candidate_id, posting_id, company_id)
-      SELECT ${candidateId}, j.id, j.company_id
-      FROM job_postings j
-      WHERE j.id = ${pid}
-        AND j.posting_status = 'Open'
-        AND j.closing_date > now()
-      RETURNING id, company_id
+      INSERT INTO applications_made (candidate_id, posting_id, company_id, type_applied_for)
+      SELECT
+      ${candidateId},
+      j.id,
+      j.company_id,
+      ${jobType.join(", ")}
+  FROM job_postings j
+  WHERE j.id = ${pid}
+    AND j.posting_status = 'Open'
+    AND j.closing_date > now()
+  RETURNING id, company_id
   `;
 
   if (!row) {
-      throw httpError(404, "This posting doesn't exist or is closed");
+    throw httpError(404, "This posting doesn't exist or is closed");
   }
 
   // Create notification for the company
