@@ -13,7 +13,6 @@ export default function PopUpModal({ jobId, recipients, onClose, onSubmitted }: 
     const [phase, setPhase] = useState<"jobType" | "redirecting" | "waiting">("jobType");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const [jobType, setJobType] = useState("");
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
     const mailto = `mailto:${recipients.join(",")}?subject=${encodeURIComponent("RSN X SSA Application – [Add Your Name]")}`;
