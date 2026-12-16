@@ -8,7 +8,7 @@ export default function LandingPage() {
         <div className="min-h-screen w-full flex flex-col">
 
             {/* White top navigation bar */}
-            <header className="h-[60px] shrink-0 bg-white flex items-center px-6 z-10">
+            <header className="h-[60px] shrink-0 bg-white flex items-center gap-1 px-6 z-10">
     <img
         src="/images/SSA-logo.png"
         alt="Singapore Shipping Association"
