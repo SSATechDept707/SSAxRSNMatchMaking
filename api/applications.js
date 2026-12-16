@@ -133,9 +133,11 @@ async function getEmailByPostingId(sql, id) {
 }
 
 // candidate applies for a job. company_id comes from the posting, never from the client.
-async function createAnApplication(sql, candidateId, postingId, jobType) {
+async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   const pid = parseId(postingId);
-
+  if (!Array.isArray(selectedTypes) || selectedTypes.length === 0) {
+    throw httpError(400, "Please select an employment type");
+}
   const [cand] = await sql`
       SELECT verification_status
       FROM candidates
@@ -152,7 +154,7 @@ async function createAnApplication(sql, candidateId, postingId, jobType) {
       ${candidateId},
       j.id,
       j.company_id,
-      ${jobType.join(", ")}
+      ${selectedTypes.join(", ")}
   FROM job_postings j
   WHERE j.id = ${postingId}
     AND j.posting_status = 'Open'
