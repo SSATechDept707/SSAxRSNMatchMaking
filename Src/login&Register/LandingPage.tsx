@@ -8,28 +8,28 @@ export default function LandingPage() {
         <div className="min-h-screen w-full flex flex-col">
 
             {/* White top navigation bar */}
-            <header className="h-[60px] pl-4 shrink-0 bg-white flex items-center px-6 z-10">
-                <img
-                    src="/images/SSA-logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
-                />
-                <img
-                    src="/images/MPA (logo).png"
-                    alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
-                />
-                <img
-                    src="/images/SMOU logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
-                />
-                <img
-                    src="/images/RSN logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
-                />
-            </header>
+            <header className="h-[60px] shrink-0 bg-white flex items-center gap-5 px-6 z-10">
+    <img
+        src="/images/SSA-logo.png"
+        alt="Singapore Shipping Association"
+        className="w-[90px] h-[40px] object-contain"
+    />
+    <img
+        src="/images/MPA (logo).png"
+        alt="MPA"
+        className="w-[90px] h-[40px] object-contain"
+    />
+    <img
+        src="/images/SMOU logo.png"
+        alt="SMOU"
+        className="w-[90px] h-[40px] object-contain"
+    />
+    <img
+        src="/images/RSN logo.png"
+        alt="RSN"
+        className="w-[90px] h-[40px] object-contain"
+    />
+</header>
 
             {/* Purple background with image overlay */}
             <main
