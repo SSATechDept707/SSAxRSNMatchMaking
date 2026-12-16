@@ -23,8 +23,6 @@ function validateNumber(value: string): string | null {
 }
 
 
-
-
 export default function CandidateRegister() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
