@@ -3,7 +3,7 @@ import { Loader2, Wand, X, MailOpen } from "lucide-react";
 
 type Props = {
     jobId: number;
-    jobType: string;
+    jobType: string[];
     recipients: string[];
     onClose: () => void;
     onSubmitted?: () => void;
@@ -44,7 +44,7 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
             window.removeEventListener("blur", goWaiting);
             document.removeEventListener("visibilitychange", onVisibility);
         };
-    }, [mailto]);
+    }, [mailto, phase]);
 
 
 
@@ -58,9 +58,10 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
             const res = await fetch("/api/applications", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({   
+                body: JSON.stringify({
                     postingId: jobId,
-                    selectedTypes }),
+                    selectedTypes
+                }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error ?? "Something went wrong");
@@ -75,14 +76,21 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
 
     function toggleTypes(type: string) {
         setSelectedTypes((prev) =>
-            prev.includes(type) ? prev.filter((item) => item !== type) : [...prev.type]
+            prev.includes(type)
+                ? prev.filter((item) => item !== type)
+                : [...prev, type]
         );
     }
-
-    async function handleContinue() {
-        if (selectedTypes.length === 0) {
+    function handleContinue() {
+        if (jobType === "Both" && selectedTypes.length === 0) {
             setError("Please select at least one employment option.");
             return;
+        }
+
+        if (jobType === "Pre-hire Attachment") {
+            setSelectedTypes(["Pre-hire Attachment"]);
+        } else if (jobType === "Permanent Position") {
+            setSelectedTypes(["Permanent Position"]);
         }
 
         setError("");
@@ -160,7 +168,7 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
                     </>
                 )}
 
-                {phase === "redirecting" ? (
+                {phase === "redirecting" && (
                     <>
                         <div className="flex items-center gap-3">
                             <Wand className="w-6 h-6 text-purple-600 animate-pulse" />
@@ -168,12 +176,17 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
                                 Please wait while we redirect you.
                             </p>
                         </div>
+
                         <div className="mt-6 flex items-center gap-3">
                             <Loader2 className="w-5 h-5 animate-spin text-purple-600" />
-                            <p className="text-sm text-gray-500">Preparing your application...</p>
+                            <p className="text-sm text-gray-500">
+                                Preparing your application...
+                            </p>
                         </div>
                     </>
-                ) : (
+                )}
+
+                {phase === "waiting" && (
                     <>
                         <div className="flex items-center gap-3">
                             <MailOpen className="w-6 h-6 text-purple-600" />
@@ -181,17 +194,19 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
                                 Please keep this window open until your application is sent.
                             </p>
                         </div>
+
                         <p className="mt-4 text-sm text-gray-500">
-                            Please email your CV to the addressed. Once completed, do confirm below.
+                            Please email your CV to the addressed recipients. Once completed, do confirm below.
                         </p>
                     </>
                 )}
-
-                <div className="mt-6 bg-purple-50 rounded-xl p-4">
-                    <p className="text-sm text-purple-800">
-                        Please get your CV Ready.
-                    </p>
-                </div>
+                {(phase === "redirecting" || phase === "waiting") && (
+                    <div className="mt-6 bg-purple-50 rounded-xl p-4">
+                        <p className="text-sm text-purple-800">
+                            Please get your CV ready.
+                        </p>
+                    </div>
+                )}
 
                 {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
