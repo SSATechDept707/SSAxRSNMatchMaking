@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import TermsAndConditions from "./TermsCondModal";
+import PasswordValidation from "../shared/PasswordValidation";
 
 // Mirrors the server-side check: optional leading +, digits/spaces/dashes/dots/brackets, 8-15 digits.
 function validateNumber(value: string): string | null {
@@ -38,9 +39,22 @@ export default function CandidateRegister() {
     const [showTerms, setShowTerms] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
 
+    const passwordChecks = PasswordValidation(password);
 
     async function handleRegister() {
         setError("");
+
+        if (!Object.values(passwordChecks).every(Boolean)) {
+            setError("Please meet all passwords requirements.");
+            return;
+        }
+
+        const passwordError = PasswordValidation(password)
+
+        if (passwordError) {
+            setError(passwordError);
+            return;
+        }
 
         const numberError = validateNumber(number);
         if (numberError) {
@@ -167,6 +181,46 @@ export default function CandidateRegister() {
                             onChange={(e) => setPassword(e.target.value)}
                             className="w-full border rounded-lg px-3 py-2"
                         />
+                        <div className="space-y-2 text-left">
+
+                            {[
+                                {
+                                    label: "At least 8 characters",
+                                    valid: passwordChecks.hasLength
+                                },
+                                {
+                                    label: "At least one uppercase letter",
+                                    valid: passwordChecks.hasUppercase
+                                },
+                                {
+                                    label: "At least one lowercase letter",
+                                    valid: passwordChecks.hasLowercase
+                                },
+                                {
+                                    label: "At least one number",
+                                    valid: passwordChecks.hasNumber
+                                },
+                                {
+                                    label: "At least one special character",
+                                    valid: passwordChecks.hasSpecial
+                                }
+                            ].map((item) => (
+
+                                <div key={item.label} className="flex items-center gap-2">
+
+                                    <span className={item.valid ? "text-emerald-600" : "text-gray-400"}>
+                                        {item.valid ? "✓" : "○"}
+                                    </span>
+
+                                    <span className={`text-xs ${item.valid ? "text-emerald-600" : "text-gray-500"}`}>
+                                        {item.label}
+                                    </span>
+
+                                </div>
+
+                            ))}
+
+                        </div>
 
                         {error && <p className="text-red-600 text-sm">{error}</p>}
 
