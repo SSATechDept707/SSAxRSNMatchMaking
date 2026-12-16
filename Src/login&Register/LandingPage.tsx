@@ -15,7 +15,7 @@ export default function LandingPage() {
                     className="h-[38px] w-auto object-contain"
                 />
                 <img
-                    src="/images/RSN logo.png"
+                    src="/images/MPA (logo).png"
                     alt="Singapore Shipping Association"
                     className="h-[38px] w-auto object-contain"
                 />
