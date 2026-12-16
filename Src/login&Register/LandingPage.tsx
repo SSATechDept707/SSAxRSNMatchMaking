@@ -12,22 +12,22 @@ export default function LandingPage() {
     <img
         src="/images/SSA-logo.png"
         alt="Singapore Shipping Association"
-        className="w-[90px] h-[40px] object-contain"
+        className="w-[110px] h-[45px] object-contain"
     />
     <img
         src="/images/MPA (logo).png"
         alt="MPA"
-        className="w-[90px] h-[40px] object-contain"
+        className="w-[110px] h-[45px] object-contain"
     />
     <img
         src="/images/SMOU logo.png"
         alt="SMOU"
-        className="w-[90px] h-[40px] object-contain"
+        className="w-[110px] h-[45px] object-contain"
     />
     <img
         src="/images/RSN logo.png"
         alt="RSN"
-        className="w-[90px] h-[40px] object-contain"
+        className="w-[110px] h-[45px] object-contain"
     />
 </header>
 
