@@ -14,6 +14,21 @@ export default function LandingPage() {
                     alt="Singapore Shipping Association"
                     className="h-[38px] w-auto object-contain"
                 />
+                <img
+                    src="/images/RSN logo.png"
+                    alt="Singapore Shipping Association"
+                    className="h-[38px] w-auto object-contain"
+                />
+                <img
+                    src="/images/SMOU logo.png"
+                    alt="Singapore Shipping Association"
+                    className="h-[38px] w-auto object-contain"
+                />
+                <img
+                    src="/images/RSN logo.png"
+                    alt="Singapore Shipping Association"
+                    className="h-[38px] w-auto object-contain"
+                />
             </header>
 
             {/* Purple background with image overlay */}
