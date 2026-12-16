@@ -22,7 +22,8 @@ export default function MemberRegister() {
     const [showTerms, setShowTerms] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
-    const passwordChecks = PasswordValidation(password);
+    const passwordChecks = PasswordValidation(form.password);
+    
 
 
     function update(field: keyof typeof form) {
@@ -36,17 +37,17 @@ export default function MemberRegister() {
 
         const { uen, companyName, location, repName, repEmail, password } = form;
 
-        if (!Object.values(passwordChecks).every(Boolean)) {
-            setError("Please meet all passwords requirements.");
-            return;
-        }
-        
+    
+
         const isMember = isChecked;
         if (!uen || !companyName || !location || !repName || !repEmail || !password) {
             setError("Please fill in all required fields");
             return;
         }
-
+        if (!Object.values(passwordChecks).every(Boolean)) {
+            setError("Please meet all passwords requirements.");
+            return;
+        }
         setLoading(true);
         try {
             const res = await fetch("/api/members", {
