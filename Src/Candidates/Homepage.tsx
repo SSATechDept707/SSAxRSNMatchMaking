@@ -21,6 +21,8 @@ type Job = {
     created_at: string;
     company_name: string;
     logo_url: string | null;
+    is_prehire_attachment: boolean;
+    is_permanent: boolean;
 };
 
 type Profile = {
@@ -52,6 +54,7 @@ export default function CandidateHome() {
     const [showSaved, setShowSaved] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [showNotifications, setShowNotifications] = useState(false);
+    const [jobType, setJobType] = useState<string[]>([]);
 
 
 
@@ -133,14 +136,14 @@ export default function CandidateHome() {
             return [];
         }
     }
-useEffect(() => {
-    async function loadNotifications() {
-        const data = await fetchNotifications();
-        setNotifications(data);
-    }
+    useEffect(() => {
+        async function loadNotifications() {
+            const data = await fetchNotifications();
+            setNotifications(data);
+        }
 
-    loadNotifications();
-}, []);
+        loadNotifications();
+    }, []);
 
 
     async function handleSubmitCv(job: Job) {
@@ -152,6 +155,10 @@ useEffect(() => {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error ?? "Something went Wrong")
 
+            setJobType([
+                ...(job.is_prehire_attachment ? ["Pre-hire Attachment"] : []),
+                ...Bell(job.is_permanent ? ["Permanengt Position"] : [],)
+            ])
             setSelectedJobId(job.id);
             setRecipients(data.recipients ?? []);
             setShowModal(true);
@@ -269,11 +276,11 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center gap-5">
-                <button 
-                      type="button"
-                    onClick={() => setShowNotifications(true)}
-                    className="text-gray-500 hover:text-[#262261] transition-colors"
-                    aria-label="Notifications"
+                    <button
+                        type="button"
+                        onClick={() => setShowNotifications(true)}
+                        className="text-gray-500 hover:text-[#262261] transition-colors"
+                        aria-label="Notifications"
                     >
                         <BellDot size={14} />
                     </button>
@@ -550,9 +557,23 @@ useEffect(() => {
                                     {/* STATUS AND DATE POSTED */}
                                     <div className="flex items-center justify-between gap-3 mb-5">
 
-                                        <span className="text-[10px] font-semibold tracking-wide text-green-700 bg-green-50 px-3 py-1 rounded-full">
-                                            JOB DETAILS
-                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] font-semibold tracking-wide text-green-700 bg-green-50 px-3 py-1 rounded-full">
+                                                JOB DETAILS
+                                            </span>
+
+                                            {selectedJob.is_prehire_attachment && (
+                                                <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
+                                                    Pre-hire Attachment
+                                                </span>
+                                            )}
+
+                                            {selectedJob.is_permanent && (
+                                                <span className="text-[10px] font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+                                                    Permanent Position
+                                                </span>
+                                            )}
+                                        </div>
 
                                         <span className="text-xs text-gray-400">
                                             Posted {formatDate(selectedJob.created_at)}
@@ -805,21 +826,22 @@ useEffect(() => {
 
                         )}
 
-{showNotifications && (
-    <NotificationsModal
-        notifications={notifications}
-        onClose={() => setShowNotifications(false)}
-        onRead={(id) => {
-            // We'll implement marking notifications as read next.
-            console.log("Read notification:", id);
-        }}
-    />
-)}
+                        {showNotifications && (
+                            <NotificationsModal
+                                notifications={notifications}
+                                onClose={() => setShowNotifications(false)}
+                                onRead={(id) => {
+                                    // We'll implement marking notifications as read next.
+                                    console.log("Read notification:", id);
+                                }}
+                            />
+                        )}
                         {/* APPLICATION MODAL */}
                         {showModal && selectedJobId !== null && (
 
                             <PopUpModal
                                 jobId={selectedJobId}
+                                jobType={jobType}
                                 recipients={recipients}
                                 onClose={() => setShowModal(false)}
                                 onSubmitted={() => {
@@ -831,15 +853,15 @@ useEffect(() => {
 
                     </section>
                     {showNotifications && (
-                <NotificationsModal
-                    notifications={notifications}
-                    onClose={() => setShowNotifications(false)}
-                    onRead={(id) => {
-                        // We'll implement marking notifications as read next.
-                        console.log("Read notification:", id);
-                    }}
-                />
-            )}
+                        <NotificationsModal
+                            notifications={notifications}
+                            onClose={() => setShowNotifications(false)}
+                            onRead={(id) => {
+                                // We'll implement marking notifications as read next.
+                                console.log("Read notification:", id);
+                            }}
+                        />
+                    )}
                     {/* {showBestMatch && (
                         <BestMatchPopUp
                             pastJob={pastJobRole}
