@@ -157,7 +157,7 @@ export default function CandidateHome() {
 
             setJobType([
                 ...(job.is_prehire_attachment ? ["Pre-hire Attachment"] : []),
-                ...Bell(job.is_permanent ? ["Permanengt Position"] : [],)
+                ...(job.is_permanent ? ["Permanengt Position"] : []),
             ])
             setSelectedJobId(job.id);
             setRecipients(data.recipients ?? []);
