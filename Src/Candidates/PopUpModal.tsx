@@ -9,7 +9,7 @@ type Props = {
     onSubmitted?: () => void;
 };
 
-export default function PopUpModal({ jobId, recipients, onClose, onSubmitted }: Props) {
+export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubmitted }: Props) {
     const [phase, setPhase] = useState<"jobType" | "redirecting" | "waiting">("jobType");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -58,7 +58,9 @@ export default function PopUpModal({ jobId, recipients, onClose, onSubmitted }: 
             const res = await fetch("/api/applications", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ postingId: jobId }),
+                body: JSON.stringify({   
+                    postingId: jobId,
+                    selectedTypes }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error ?? "Something went wrong");
