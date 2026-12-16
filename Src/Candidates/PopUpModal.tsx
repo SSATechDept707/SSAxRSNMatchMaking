@@ -82,17 +82,15 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
         );
     }
     function handleContinue() {
-        if (jobType === "Both" && selectedTypes.length === 0) {
+        if (jobType.length === 2 && selectedTypes.length === 0) {
             setError("Please select at least one employment option.");
             return;
         }
-
-        if (jobType === "Pre-hire Attachment") {
-            setSelectedTypes(["Pre-hire Attachment"]);
-        } else if (jobType === "Permanent Position") {
-            setSelectedTypes(["Permanent Position"]);
+    
+        if (jobType.length === 1) {
+            setSelectedTypes(jobType);
         }
-
+    
         setError("");
         setPhase("redirecting");
     }
@@ -120,13 +118,13 @@ export default function PopUpModal({ jobId, jobType, recipients, onClose, onSubm
                             Please review the employment options for this position.
                         </p>
 
-                        {jobType.includes("Pre-hire Attachment") && (
+                        {jobType.length === 1 && jobType.includes("Pre-hire Attachment") && (
                             <p className="mt-5 text-sm text-gray-700">
                                 This job is for a pre-hire attachment.
                             </p>
                         )}
 
-                        {jobType.includes("Permanent Position") && (
+                        {jobType.length === 1 && jobType.includes("Permanent Position") && (
                             <p className="mt-5 text-sm text-gray-700">
                                 This job is for a permanent position.
                             </p>
