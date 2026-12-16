@@ -155,7 +155,7 @@ export default function CandidateRegister() {
                             type="tel"
                             inputMode="tel"
                             autoComplete="tel"
-                            placeholder="+65 9123 4567"
+                            placeholder=""
                             maxLength={20}
                             value={number}
                             onChange={(e) => setNumber(e.target.value)}
@@ -181,7 +181,7 @@ export default function CandidateRegister() {
                             onChange={(e) => setPassword(e.target.value)}
                             className="w-full border rounded-lg px-3 py-2"
                         />
-                        <div className="space-y-2 text-left">
+                        <div className="space-y-0.5 text-left">
 
                             {[
                                 {
@@ -208,11 +208,11 @@ export default function CandidateRegister() {
 
                                 <div key={item.label} className="flex items-center gap-2">
 
-                                    <span className={item.valid ? "text-emerald-600" : "text-gray-400"}>
-                                        {item.valid ? "✓" : "○"}
+                                    <span className={item.valid ? "text-emerald-600" : "text-red-400"}>
+                                        {item.valid ? "✓" : "x"}
                                     </span>
 
-                                    <span className={`text-xs ${item.valid ? "text-emerald-600" : "text-gray-500"}`}>
+                                    <span className={`text-xs ${item.valid ? "text-emerald-600" : "text-red-500"}`}>
                                         {item.label}
                                     </span>
 

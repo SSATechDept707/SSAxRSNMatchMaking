@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TermsAndConditions from "./TermsCondModal";
+import PasswordValidation from "../shared/PasswordValidation";
 
 const inputClass = "w-full border rounded-lg px-3 py-2";
 const labelClass = "block text-xs font-semibold text-gray-600 text-left";
@@ -21,7 +22,7 @@ export default function MemberRegister() {
     const [showTerms, setShowTerms] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
-
+    const passwordChecks = PasswordValidation(password);
 
 
     function update(field: keyof typeof form) {
@@ -34,6 +35,12 @@ export default function MemberRegister() {
         setError("");
 
         const { uen, companyName, location, repName, repEmail, password } = form;
+
+        if (!Object.values(passwordChecks).every(Boolean)) {
+            setError("Please meet all passwords requirements.");
+            return;
+        }
+        
         const isMember = isChecked;
         if (!uen || !companyName || !location || !repName || !repEmail || !password) {
             setError("Please fill in all required fields");
@@ -115,7 +122,46 @@ export default function MemberRegister() {
 
                         <label className={labelClass}>Password</label>
                         <input type="password" value={form.password} onChange={update("password")} className={inputClass} />
+                        <div className="space-y-0.5 text-left">
 
+{[
+    {
+        label: "At least 8 characters",
+        valid: passwordChecks.hasLength
+    },
+    {
+        label: "At least one uppercase letter",
+        valid: passwordChecks.hasUppercase
+    },
+    {
+        label: "At least one lowercase letter",
+        valid: passwordChecks.hasLowercase
+    },
+    {
+        label: "At least one number",
+        valid: passwordChecks.hasNumber
+    },
+    {
+        label: "At least one special character",
+        valid: passwordChecks.hasSpecial
+    }
+].map((item) => (
+
+    <div key={item.label} className="flex items-center gap-2">
+
+        <span className={item.valid ? "text-emerald-600" : "text-red-400"}>
+            {item.valid ? "✓" : "x"}
+        </span>
+
+        <span className={`text-xs ${item.valid ? "text-emerald-600" : "text-red-500"}`}>
+            {item.label}
+        </span>
+
+    </div>
+
+))}
+
+</div>
                         {error && <p className="text-red-600 text-sm">{error}</p>}
 
 
