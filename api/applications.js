@@ -154,7 +154,7 @@ async function createAnApplication(sql, candidateId, postingId, jobType) {
       j.company_id,
       ${jobType.join(", ")}
   FROM job_postings j
-  WHERE j.id = ${pid}
+  WHERE j.id = ${postingId}
     AND j.posting_status = 'Open'
     AND j.closing_date > now()
   RETURNING id, company_id
