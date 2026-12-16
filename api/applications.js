@@ -449,7 +449,14 @@ async function updateApplication(sql, actor, id, body) {
       -- Status can only be changed from pending
       AND (
         ${status}::text IS NULL
-        OR application_status = 'pending'
+        OR (
+          application_status = 'pending'
+          AND ${status}::text IN ('shortlisted', 'hired', 'rejected')
+        )
+        OR (
+          application_status = 'shortlisted'
+          AND ${status}::text IN ('hired', 'rejected')
+        )
       )
 
       -- Interviewed can only change from false to true
