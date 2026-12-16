@@ -57,22 +57,6 @@ export default function CandidateHome() {
     const [jobType, setJobType] = useState<string[]>([]);
 
 
-
-    // useEffect(() => {
-    //     const shouldShow = sessionStorage.getItem("showBestMatch");
-
-    //     if (shouldShow === "true") {
-    //         const savedJob = sessionStorage.getItem("pastJobRole") || "";
-
-    //     //    setPastJobRole(savedJob);
-    //         setShowBestMatch(true);
-
-    //         sessionStorage.removeItem("showBestMatch");
-    //         sessionStorage.removeItem("pastJobRole");
-    //     }
-    // }, []);
-
-
     useEffect(() => {
         let cancelled = false;
 
@@ -147,21 +131,27 @@ export default function CandidateHome() {
 
 
     async function handleSubmitCv(job: Job) {
-
         try {
-            const res = await fetch(`/api/applications?id=${job.id}&action=apply`, {
-                method: "POST",
-            });
+            const res = await fetch(
+                `/api/applications?id=${job.id}&action=apply`,
+                { method: "POST" }
+            );
+    
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error ?? "Something went Wrong")
-
+    
+            if (!res.ok) {
+                throw new Error(data.error ?? "Something went wrong");
+            }
+    
             setJobType([
                 ...(job.is_prehire_attachment ? ["Pre-hire Attachment"] : []),
                 ...(job.is_permanent ? ["Permanent Position"] : []),
-            ])
+            ]);
+    
             setSelectedJobId(job.id);
             setRecipients(data.recipients ?? []);
             setShowModal(true);
+    
         } catch (e) {
             console.error(e);
         }

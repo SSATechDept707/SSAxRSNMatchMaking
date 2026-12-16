@@ -65,7 +65,17 @@ export default async function handler(req, res) {
           return res.status(200).json({ recipients });
         }
         if (actor.role !== "candidate") throw httpError(403, "UNAUTHORIZED ACCESS");
-        return res.status(201).json(await createAnApplication(sql, actor.candidateId, req.body?.postingId));
+
+        const { postingId, selectedTypes } = req.body ?? {};
+        
+        return res.status(201).json(
+          await createAnApplication(
+            sql,
+            actor.candidateId,
+            postingId,
+            selectedTypes
+          )
+        );
 
       case "GET": {
         if (req.query.id) {
@@ -135,9 +145,11 @@ async function getEmailByPostingId(sql, id) {
 // candidate applies for a job. company_id comes from the posting, never from the client.
 async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   const pid = parseId(postingId);
+
   if (!Array.isArray(selectedTypes) || selectedTypes.length === 0) {
-    throw httpError(400, "Please select an employment type");
-}
+      throw httpError(400, "Please select an employment type");
+  }
+
   const [cand] = await sql`
       SELECT verification_status
       FROM candidates
@@ -145,44 +157,49 @@ async function createAnApplication(sql, candidateId, postingId, selectedTypes) {
   `;
 
   if (cand?.verification_status !== VERIFIED) {
-    throw httpError(403, "Your account must be verified before you can apply");
+      throw httpError(403, "Your account must be verified before you can apply");
   }
 
   const [row] = await sql`
-      INSERT INTO applications_made (candidate_id, posting_id, company_id, type_applied_for)
+      INSERT INTO applications_made (
+          candidate_id,
+          posting_id,
+          company_id,
+          type_applied_for
+      )
       SELECT
-      ${candidateId},
-      j.id,
-      j.company_id,
-      ${selectedTypes.join(", ")}
-  FROM job_postings j
-  WHERE j.id = ${postingId}
-    AND j.posting_status = 'Open'
-    AND j.closing_date > now()
-  RETURNING id, company_id
+          ${candidateId},
+          j.id,
+          j.company_id,
+          ${selectedTypes.join(", ")}
+      FROM job_postings j
+      WHERE j.id = ${pid}
+        AND j.posting_status = 'Open'
+        AND j.closing_date > now()
+      RETURNING id, company_id
   `;
 
   if (!row) {
-    throw httpError(404, "This posting doesn't exist or is closed");
+      throw httpError(404, "This posting doesn't exist or is closed");
   }
 
-  // Create notification for the company
   await sql`
-  INSERT INTO notifications (
-      user_role,
-      company_id,
-      title,
-      message
-  )
-  VALUES (
-      'member_companies',
-      ${row.company_id},
-      'New Job Application',
-      'You have received a new application. Check your applications.'
-  )
-`;
+      INSERT INTO notifications (
+          user_role,
+          company_id,
+          title,
+          message
+      )
+      VALUES (
+          'member_companies',
+          ${row.company_id},
+          'New Job Application',
+          'You have received a new application. Check your applications.'
+      )
+  `;
 
   const [created] = await fetchApplications(sql, { id: row.id });
+
   return created;
 }
 // one application. Out-of-scope ids return 404, so ids can't be probed.
