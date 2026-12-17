@@ -10,11 +10,13 @@ function getRecipient(s) {
     const role = ROLE_MAP[s.role];
     if (!role) throw new Error(`Invalid user role: ${s.role}`);
 
-    const userId = Number(s.userId ?? s.id);
-   
+    // member sessions use accountId; the others are guesses until you check them
+    const rawId = s.accountId ?? s.userId ?? s.candidateId ?? s.adminId ?? s.id;
+    const userId = Number(rawId);
     if (!Number.isInteger(userId)) {
         throw new Error("User ID missing from session: " + JSON.stringify(s));
     }
+
     const companyId = s.companyId != null ? Number(s.companyId) : null;
 
     return { role, userId, companyId };
