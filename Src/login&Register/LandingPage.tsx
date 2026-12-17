@@ -12,7 +12,7 @@ export default function LandingPage() {
     <img
         src="/images/Header Logos.png"
         alt="header logos"
-        className="h-[55px] w-auto"
+        className="h-[65px] w-auto"
     />
 </header>
 
