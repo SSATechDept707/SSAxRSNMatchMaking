@@ -148,7 +148,6 @@ export default function Homepage() {
             </header>
 
             <main className="w-full min-w-0 px-[clamp(1rem,3vw,4.5rem)] mt-4">
-                <h1 className="text-2xl md:text-3xl font-semibold text-white">Company Dashboard</h1>
                 {viewingPosting ? (
     <div className="mt-6 w-full min-w-0">
         <ViewApplicantsModal
