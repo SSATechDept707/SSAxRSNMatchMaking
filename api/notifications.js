@@ -7,6 +7,53 @@ const ROLE_MAP = {
     member: "member_companies"
 };
 
+
+
+export default async function handler(req, res) {
+    const sql = neon(process.env.DATABASE_URL);
+    try {
+        const s = await getSession(req);
+
+        if (!s) {
+            return res.status(401).json({ error: "Not logged in" });
+        }
+
+        const recipient = getRecipient(s);
+
+        if (req.method === "GET") {
+            const rows = await getNotifications(sql, recipient);
+            return res.status(200).json(rows);
+        }
+
+        if (req.method === "POST") {
+            const notificationId = Number(req.body?.notificationId);
+
+            if (!Number.isInteger(notificationId)) {
+                return res.status(400).json({ error: "Valid notification ID is required" });
+            }
+
+            const ok = await markAsRead(sql, recipient, notificationId);
+
+            if (!ok) {
+                return res.status(404).json({ error: "Notification not found" });
+            }
+
+            return res.status(200).json({ success: true });
+        }
+
+        res.setHeader("Allow", "GET, POST");
+        return res.status(405).json({ error: "Method not allowed" });
+
+    } catch (err) {
+        console.error("Notifications error:", err);
+        // TEMPORARY: remove `message` once it works
+        return res.status(500).json({
+            error: "Notifications request failed",
+            message: err?.message
+        });
+    }
+}
+
 function getRecipient(s) {
     const role = ROLE_MAP[s.role];
     if (!role) throw new Error(`Invalid user role: ${s.role}`);
@@ -94,48 +141,4 @@ async function markAsRead(sql, r, notificationId) {
     `;
 
     return true;
-}
-
-export default async function handler(req, res) {
-    try {
-        const s = await getSession(req);
-
-        if (!s) {
-            return res.status(401).json({ error: "Not logged in" });
-        }
-
-        const recipient = getRecipient(s);
-
-        if (req.method === "GET") {
-            const rows = await getNotifications(sql, recipient);
-            return res.status(200).json(rows);
-        }
-
-        if (req.method === "POST") {
-            const notificationId = Number(req.body?.notificationId);
-
-            if (!Number.isInteger(notificationId)) {
-                return res.status(400).json({ error: "Valid notification ID is required" });
-            }
-
-            const ok = await markAsRead(sql, recipient, notificationId);
-
-            if (!ok) {
-                return res.status(404).json({ error: "Notification not found" });
-            }
-
-            return res.status(200).json({ success: true });
-        }
-
-        res.setHeader("Allow", "GET, POST");
-        return res.status(405).json({ error: "Method not allowed" });
-
-    } catch (err) {
-        console.error("Notifications error:", err);
-        // TEMPORARY: remove `message` once it works
-        return res.status(500).json({
-            error: "Notifications request failed",
-            message: err?.message
-        });
-    }
 }
