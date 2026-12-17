@@ -95,8 +95,6 @@ export default async function handler(req, res) {
     try {
         // Imported inside the try so a bad path or a crash on load returns JSON
         const { getSession } = await import("./lib/session.js");
-        const { sql } = await import("./lib/db.js");
-
         const s = await getSession(req);
 
         if (!s) {
