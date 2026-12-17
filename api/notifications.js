@@ -1,149 +1,140 @@
-import { getSession } from "./lib/session.js";
-import { sql } from "./lib/db.js";
+// api/notifications.js
+
+const ROLE_MAP = {
+    candidate: "candidates",
+    admin: "admins",
+    member: "member_companies"
+};
+
+function getRecipient(s) {
+    const role = ROLE_MAP[s.role];
+    if (!role) throw new Error(`Invalid user role: ${s.role}`);
+
+    const userId = Number(s.userId ?? s.id);
+    if (!Number.isInteger(userId)) throw new Error("User ID missing from session");
+
+    const companyId = s.companyId != null ? Number(s.companyId) : null;
+
+    return { role, userId, companyId };
+}
+
+async function getNotifications(sql, r) {
+    // Member companies share notifications by company_id
+    if (r.role === "member_companies") {
+        if (r.companyId === null) return [];
+
+        return await sql`
+            SELECT
+                n.id, n.user_id, n.user_role, n.company_id,
+                n.title, n.message, n.created_at,
+                EXISTS (
+                    SELECT 1 FROM notification_reads nr
+                    WHERE nr.notification_id = n.id
+                      AND nr.user_id = ${r.userId}
+                      AND nr.user_role = ${r.role}
+                ) AS is_read
+            FROM notifications n
+            WHERE n.user_role = 'member_companies'
+              AND n.company_id = ${r.companyId}
+            ORDER BY n.created_at DESC
+        `;
+    }
+
+    // Candidates and admins get their own notifications
+    return await sql`
+        SELECT
+            n.id, n.user_id, n.user_role, n.company_id,
+            n.title, n.message, n.created_at,
+            EXISTS (
+                SELECT 1 FROM notification_reads nr
+                WHERE nr.notification_id = n.id
+                  AND nr.user_id = ${r.userId}
+                  AND nr.user_role = ${r.role}
+            ) AS is_read
+        FROM notifications n
+        WHERE n.user_role = ${r.role}
+          AND n.user_id = ${r.userId}
+        ORDER BY n.created_at DESC
+    `;
+}
+
+async function markAsRead(sql, r, notificationId) {
+    // Make sure the notification belongs to this user / company
+    const owned =
+        r.role === "member_companies"
+            ? await sql`
+                SELECT id FROM notifications
+                WHERE id = ${notificationId}
+                  AND user_role = 'member_companies'
+                  AND company_id = ${r.companyId}
+            `
+            : await sql`
+                SELECT id FROM notifications
+                WHERE id = ${notificationId}
+                  AND user_role = ${r.role}
+                  AND user_id = ${r.userId}
+            `;
+
+    if (owned.length === 0) return false;
+
+    await sql`
+        INSERT INTO notification_reads (notification_id, user_id, user_role)
+        SELECT ${notificationId}, ${r.userId}, ${r.role}
+        WHERE NOT EXISTS (
+            SELECT 1 FROM notification_reads
+            WHERE notification_id = ${notificationId}
+              AND user_id = ${r.userId}
+              AND user_role = ${r.role}
+        )
+    `;
+
+    return true;
+}
 
 export default async function handler(req, res) {
     try {
-        const s = getSession(req);
+        // Imported inside the try so a bad path or a crash on load returns JSON
+        const { getSession } = await import("./lib/session.js");
+        const { sql } = await import("./lib/db.js");
 
-        // TEMPORARY: remove once the bug is found
-        if (req.query?.debug === "session") {
-            return res.status(200).json({ session: s });
-        }
+        const s = await getSession(req);
 
         if (!s) {
             return res.status(401).json({ error: "Not logged in" });
         }
 
-        // GET NOTIFICATIONS
+        const recipient = getRecipient(s);
+
         if (req.method === "GET") {
-            const notifications = await getNotifications(s);
-            return res.status(200).json(notifications);
+            const rows = await getNotifications(sql, recipient);
+            return res.status(200).json(rows);
         }
 
-        // MARK NOTIFICATION AS READ
         if (req.method === "POST") {
-            const { notificationId } = req.body ?? {};
+            const notificationId = Number(req.body?.notificationId);
 
-            if (!notificationId) {
-                return res.status(400).json({
-                    error: "Notification ID is required"
-                });
+            if (!Number.isInteger(notificationId)) {
+                return res.status(400).json({ error: "Valid notification ID is required" });
             }
 
-            const recipient = getRecipient(s);
+            const ok = await markAsRead(sql, recipient, notificationId);
 
-            // Check that this notification belongs to the user
-            const [notification] = await sql`
-                SELECT id
-                FROM notifications
-                WHERE id = ${notificationId}
-                AND (
-                    (
-                        user_role = ${recipient.role}
-                        AND user_id = ${recipient.userId}
-                    )
-                    OR
-                    (
-                        user_role = 'member_companies'
-                        AND company_id = ${recipient.companyId}
-                        AND ${recipient.role}::text = 'member_companies'
-                    )
-                )
-            `;
-
-            if (!notification) {
-                return res.status(404).json({
-                    error: "Notification not found"
-                });
+            if (!ok) {
+                return res.status(404).json({ error: "Notification not found" });
             }
-
-            await sql`
-                INSERT INTO notification_reads (
-                    notification_id,
-                    user_id,
-                    user_role
-                )
-                VALUES (
-                    ${notificationId},
-                    ${recipient.userId},
-                    ${recipient.role}
-                )
-                ON CONFLICT (notification_id, user_id, user_role)
-                DO NOTHING
-            `;
 
             return res.status(200).json({ success: true });
         }
 
+        res.setHeader("Allow", "GET, POST");
         return res.status(405).json({ error: "Method not allowed" });
 
     } catch (err) {
-        console.error("Notifications handler error:", err);
-        // TEMPORARY: return the real message while debugging.
-        // Remove `message` and `stack` before going to production.
+        console.error("Notifications error:", err);
+        // TEMPORARY: remove `message` once it works
         return res.status(500).json({
             error: "Notifications request failed",
-            message: err.message,
-            stack: err.stack
+            message: err?.message
         });
     }
-}
-
-
-// GET RECIPIENT INFORMATION
-function getRecipient(s) {
-
-    const roleMap = {
-        candidate: "candidates",
-        admin: "admins",
-        member: "member_companies"
-    };
-
-    const role = roleMap[s.role];
-
-    if (!role) {
-        throw new Error("Invalid user role");
-    }
-
-    return {
-        role,
-        userId: s.userId,
-        companyId: s.companyId ?? null
-    };
-}
-
-
-// FETCH NOTIFICATIONS
-async function getNotifications(s) {
-
-    const recipient = getRecipient(s);
-
-    if (!recipient.userId) {
-        throw new Error("User ID missing from session");
-    }
-
-    return await sql`
-        SELECT
-            n.*,
-            EXISTS (
-                SELECT 1
-                FROM notification_reads nr
-                WHERE nr.notification_id = n.id
-                  AND nr.user_id = ${recipient.userId}
-                  AND nr.user_role = ${recipient.role}
-            ) AS is_read
-        FROM notifications n
-        WHERE
-            (
-                n.user_role = ${recipient.role}
-                AND n.user_id = ${recipient.userId}
-            )
-            OR
-            (
-                n.user_role = 'member_companies'
-                AND ${recipient.role}::text = 'member_companies'
-                AND n.company_id = ${recipient.companyId}
-            )
-        ORDER BY n.created_at DESC
-    `;
 }
