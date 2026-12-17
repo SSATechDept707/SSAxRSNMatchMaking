@@ -98,16 +98,9 @@ export default function Homepage() {
                     className="h-[65px] w-auto"
                 />
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setEditingJob(null);
-                                setShowPostModal(true);
-                            }}
-                            className="text-[#262261] font-semibold"
-                        >
-                            Jobs posted
-                        </button>
+                        <p className="text-[#262261] font-semibold">
+                            Company Dashboard
+                        </p>
                     </nav>
                 </div>
 
