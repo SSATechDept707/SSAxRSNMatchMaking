@@ -95,24 +95,23 @@ export default function Homepage() {
                 <img
                     src="/images/SSA-logo.png"
                     alt="Singapore Shipping Association"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="w-[130px] h-[45px] object-contain"
                 />
                 <img
                     src="/images/MPA (logo).png"
                     alt="MPA"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="w-[130px] h-[45px] object-contain"
                 />
                 <img
                     src="/images/SMOU logo.png"
                     alt="SMOU"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="w-[130px] h-[45px] object-contain"
                 />
                 <img
                     src="/images/RSN logo.png"
                     alt="RSN"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="w-[130px] h-[45px] object-contain"
                 />
-
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
                         <button
                             type="button"
