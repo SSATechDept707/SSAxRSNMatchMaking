@@ -1,27 +1,31 @@
 import { getSession } from "./lib/session.js";
 
 export default async function handler(req, res) {
-    try {
-        const s = getSession(req);
 
-        // TEMPORARY: remove once the bug is found
-        if (req.query?.debug === "session") {
-            return res.status(200).json({ session: s });
-        }
+    const s = getSession(req);
 
-        if (!s) {
-            return res.status(401).json({ error: "Not logged in" });
-        }
+    if (!s) {
+        return res.status(401).json({ error: "Not logged in" });
+    }
 
-        // GET NOTIFICATIONS
-        if (req.method === "GET") {
+    // GET NOTIFICATIONS
+    if (req.method === "GET") {
+        try {
             const notifications = await getNotifications(s);
             return res.status(200).json(notifications);
-        }
 
-        // MARK NOTIFICATION AS READ
-        if (req.method === "POST") {
-            const { notificationId } = req.body ?? {};
+        } catch (err) {
+            console.error("Notification error:", err);
+            return res.status(500).json({
+                error: "Failed to load notifications"
+            });
+        }
+    }
+
+    // MARK NOTIFICATION AS READ
+    if (req.method === "POST") {
+        try {
+            const { notificationId } = req.body;
 
             if (!notificationId) {
                 return res.status(400).json({
@@ -45,7 +49,7 @@ export default async function handler(req, res) {
                     (
                         user_role = 'member_companies'
                         AND company_id = ${recipient.companyId}
-                        AND ${recipient.role}::text = 'member_companies'
+                        AND ${recipient.role} = 'member_companies'
                     )
                 )
             `;
@@ -63,7 +67,7 @@ export default async function handler(req, res) {
                     user_role
                 )
                 VALUES (
-                    ${notificationId},
+                    ${recipient.userId},
                     ${recipient.userId},
                     ${recipient.role}
                 )
@@ -72,20 +76,18 @@ export default async function handler(req, res) {
             `;
 
             return res.status(200).json({ success: true });
+
+        } catch (err) {
+            console.error("Mark read error:", err);
+            return res.status(500).json({
+                error: "Failed to mark notification as read"
+            });
         }
-
-        return res.status(405).json({ error: "Method not allowed" });
-
-    } catch (err) {
-        console.error("Notifications handler error:", err);
-        // TEMPORARY: return the real message while debugging.
-        // Remove `message` and `stack` before going to production.
-        return res.status(500).json({
-            error: "Notifications request failed",
-            message: err.message,
-            stack: err.stack
-        });
     }
+
+    return res.status(405).json({
+        error: "Method not allowed"
+    });
 }
 
 
@@ -122,27 +124,27 @@ async function getNotifications(s) {
     }
 
     return await sql`
-        SELECT
-            n.*,
-            EXISTS (
-                SELECT 1
-                FROM notification_reads nr
-                WHERE nr.notification_id = n.id
-                  AND nr.user_id = ${recipient.userId}
-                  AND nr.user_role = ${recipient.role}
-            ) AS is_read
-        FROM notifications n
-        WHERE
-            (
-                n.user_role = ${recipient.role}
-                AND n.user_id = ${recipient.userId}
-            )
-            OR
-            (
-                n.user_role = 'member_companies'
-                AND ${recipient.role}::text = 'member_companies'
-                AND n.company_id = ${recipient.companyId}
-            )
-        ORDER BY n.created_at DESC
-    `;
+    SELECT
+        n.*,
+        EXISTS (
+            SELECT 1
+            FROM notification_reads nr
+            WHERE nr.notification_id = n.id
+              AND nr.user_id = ${recipient.userId}
+              AND nr.user_role = ${recipient.role}
+        ) AS is_read
+    FROM notifications n
+    WHERE
+        (
+            n.user_role = ${recipient.role}
+            AND n.user_id = ${recipient.userId}
+        )
+        OR
+        (
+            n.user_role = 'member_companies'
+            AND ${recipient.role}::text = 'member_companies'
+            AND n.company_id = ${recipient.companyId}
+        )
+    ORDER BY n.created_at DESC
+`;
 }
