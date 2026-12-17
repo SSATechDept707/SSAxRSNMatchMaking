@@ -31,6 +31,7 @@ export default function CandidateRegister() {
     const [number, setNumber] = useState("");
     const [pastJobRole, setpastJobRole] = useState("");
     const [prefName, setPrefName] = useState("");
+    const [candCat, setCandCat] = useState<"retiree" | "referral" | "">("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const { setRole } = useAuth();
@@ -65,7 +66,7 @@ export default function CandidateRegister() {
             const res = await fetch("/api/candidates", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password, number: number.trim(), pastJobRole, prefName }),
+                body: JSON.stringify({ name, email, password, number: number.trim(), pastJobRole, prefName, candCat }),
             });
             const data = await res.json();
 
@@ -236,7 +237,35 @@ export default function CandidateRegister() {
                         </div>
 
                         {error && <p className="text-red-600 text-sm">{error}</p>}
+                        <div className="flex flex-col gap-2 text-sm text-gray-700">
+                            <span className="font-medium">Candidate Category</span>
 
+                            <label htmlFor="isRetiree" className="flex items-start gap-2.5 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    id="isRetiree"
+                                    name="candidateCategory"
+                                    value="retiree"
+                                    checked={candCat === "retiree"}
+                                    onChange={() => setCandCat("retiree")}
+                                    className="mt-1 accent-[#262261] cursor-pointer"
+                                />
+                                Senior Retirees Transition (Age 45–55)
+                            </label>
+
+                            <label htmlFor="isReferral" className="flex items-start gap-2.5 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    id="isReferral"
+                                    name="candidateCategory"
+                                    value="referral"
+                                    checked={candCat === "referral"}
+                                    onChange={() => setCandCat("referral")}
+                                    className="mt-1 accent-[#262261] cursor-pointer"
+                                />
+                                RSN Referrals (Age under 45)
+                            </label>
+                        </div>
 
 
                         <div className="flex items-start gap-2.5 text-sm text-gray-700">

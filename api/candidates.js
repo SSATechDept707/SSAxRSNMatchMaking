@@ -183,7 +183,7 @@ async function checkExisting(email) {
   return rows.length > 0;
 }
 
-async function createCandidate({ name, email, password, number, pastJobRole, prefName }) {
+async function createCandidate({ name, email, password, number, pastJobRole, prefName, candCat }) {
   if (!name?.trim() || !email?.trim() || !password || !prefName?.trim()) {
     throw httpError(400, "Name, email, password and preferred name are required");
   }
@@ -203,9 +203,9 @@ async function createCandidate({ name, email, password, number, pastJobRole, pre
   const emailLookup = hashEmail(normalizedEmail);
 
   const rows = await sql`
-      INSERT INTO candidates (full_name, email, passwd, email_lookup, number, past_role, preferred_name)
+      INSERT INTO candidates (full_name, email, passwd, email_lookup, number, past_role, preferred_name, category)
       VALUES (${name.trim()}, ${encryptedEmail}, ${passwordHash}, ${emailLookup},
-              ${parsedNumber}, ${parsedRole}, ${prefName.trim()})
+              ${parsedNumber}, ${parsedRole}, ${prefName.trim()}), ${candCat}
       RETURNING id, full_name`;
   return rows[0];
 }
