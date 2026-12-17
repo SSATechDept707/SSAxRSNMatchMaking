@@ -304,14 +304,24 @@ async function deleteCandidateById(id) {
 // admin only (enforced in the handler)
 async function updateCandidateStatus(id, status) {
   if (!STATUSES.includes(status)) throw httpError(400, "Invalid status");
+
   const [row] = await sql`
       UPDATE candidates SET verification_status = ${status}
       WHERE id = ${id}
       RETURNING *`;
   if (!row) throw httpError(404, "Candidate not found");
+
+  await sql`
+      INSERT INTO notifications (user_id, user_role, title, message)
+      VALUES (
+        ${row.id},
+        'candidates',
+        ${"Verification Status Update"},
+        ${`Your verification status has been updated to: ${status}`}
+      )`;
+
   return toPublic(row);
 }
-
 async function getApplicationsByCandidate(candidateId) {
   return await sql`
     SELECT a.id AS application_id, a.application_status, a.reason_for_rejection, a.have_interviewed,
