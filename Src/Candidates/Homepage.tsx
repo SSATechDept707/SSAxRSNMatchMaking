@@ -107,16 +107,26 @@ export default function CandidateHome() {
     async function fetchNotifications() {
 
         try {
+            // const res = await fetch("/api/notifications", {
+            //     credentials: "include"
+            // });
+
+            // if (!res.ok) {
+            //     throw new Error("Failed to fetch notifications");
+            // }
+
+            // const notifications = await res.json();
+            // return notifications;
             const res = await fetch("/api/notifications", {
                 credentials: "include"
             });
-
+    
             if (!res.ok) {
-                throw new Error("Failed to fetch notifications");
+                const body = await res.text();
+                throw new Error(`Failed to fetch notifications (${res.status}): ${body}`);
             }
-
-            const notifications = await res.json();
-            return notifications;
+    
+            return await res.json();
         } catch (error) {
             console.error("Notification error:", error);
             return [];
