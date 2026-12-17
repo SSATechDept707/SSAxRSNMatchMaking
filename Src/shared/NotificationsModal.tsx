@@ -8,6 +8,7 @@ type Notification = {
     title: string;
     message: string | null;
     created_at: string;
+    is_read: boolean;
 };
 
 type Props = {

@@ -4,8 +4,8 @@ import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
 import DOMPurify from "dompurify";
-// import BestMatchPopUp from "./ShowSuitability";
-import NotificationsModal from "../shared/NotificationsModal";
+import NotificationsModal, { type Notification } from "../shared/NotificationsModal";
+
 
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
 
