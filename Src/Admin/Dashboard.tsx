@@ -33,11 +33,12 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen w-full flex flex-col">
             <header className="h-[60px] pl-4 shrink-0 bg-white flex items-center justify-between px-6 z-10">
-                <img
-                    src="/images/SSA-logo.png"
-                    alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
+            <img
+                    src="/images/Header Logos.png"
+                    alt="header logos"
+                    className="h-[65px] w-auto"
                 />
+            
                 <button onClick={logout} className="text-sm text-[#262261] underline">
                     Log out
                 </button>
