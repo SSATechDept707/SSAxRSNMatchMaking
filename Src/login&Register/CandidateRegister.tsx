@@ -48,10 +48,8 @@ export default function CandidateRegister() {
             return;
         }
 
-        const passwordError = PasswordValidation(password)
-
-        if (passwordError) {
-            setError(passwordError);
+        if (!candCat) {
+            setError("Please select a candidate category.");
             return;
         }
 
