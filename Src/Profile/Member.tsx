@@ -263,7 +263,7 @@ export default function Member() {
       <img
                     src="/images/Header Logos.png"
                     alt="header logos"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="h-[55px] w-auto"
                 />
         <div className="flex flex-col text-black items-center gap-1">
           <span className="text-xs font-semibold">hello, {greetName ?? "there"}!</span>

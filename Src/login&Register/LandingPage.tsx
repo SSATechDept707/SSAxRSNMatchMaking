@@ -9,12 +9,12 @@ export default function LandingPage() {
 
             {/* White top navigation bar */}
             <header className="h-[60px] shrink-0 bg-white flex items-center px-6 z-10">
-            <img
-                    src="/images/Header Logos.png"
-                    alt="header logos"
-                    className="w-[150px] h-[55px] object-contain"
-                />
-            </header>
+    <img
+        src="/images/Header Logos.png"
+        alt="header logos"
+        className="h-[55px] w-auto"
+    />
+</header>
 
             {/* Purple background with image overlay */}
             <main
