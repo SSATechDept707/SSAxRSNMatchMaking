@@ -205,7 +205,7 @@ async function createCandidate({ name, email, password, number, pastJobRole, pre
   const rows = await sql`
       INSERT INTO candidates (full_name, email, passwd, email_lookup, number, past_role, preferred_name, category)
       VALUES (${name.trim()}, ${encryptedEmail}, ${passwordHash}, ${emailLookup},
-              ${parsedNumber}, ${parsedRole}, ${prefName.trim()}), ${candCat}
+              ${parsedNumber}, ${parsedRole}, ${prefName.trim()}, ${candCat})
       RETURNING id, full_name`;
   return rows[0];
 }
