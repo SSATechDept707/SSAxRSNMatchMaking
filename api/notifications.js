@@ -125,32 +125,27 @@ async function getNotifications(s) {
     }
 
     return await sql`
-        SELECT
-            n.*,
-            CASE
-                WHEN nr.id IS NOT NULL THEN TRUE
-                ELSE FALSE
-            END AS is_read
-
-        FROM notifications n
-
-        LEFT JOIN notification_reads nr
-            ON nr.notification_id = n.id
-            AND nr.user_id = ${recipient.userId}
-            AND nr.user_role = ${recipient.role}
-
-        WHERE
-            (
-                n.user_role = ${recipient.role}
-                AND n.user_id = ${recipient.userId}
-            )
-            OR
-            (
-                ${recipient.role} = 'member_companies'
-                AND n.user_role = 'member_companies'
-                AND n.company_id = ${recipient.companyId}
-            )
-
-        ORDER BY n.created_at DESC
-    `;
+    SELECT
+        n.*,
+        EXISTS (
+            SELECT 1
+            FROM notification_reads nr
+            WHERE nr.notification_id = n.id
+              AND nr.user_id = ${recipient.userId}
+              AND nr.user_role = ${recipient.role}
+        ) AS is_read
+    FROM notifications n
+    WHERE
+        (
+            n.user_role = ${recipient.role}
+            AND n.user_id = ${recipient.userId}
+        )
+        OR
+        (
+            n.user_role = 'member_companies'
+            AND ${recipient.role}::text = 'member_companies'
+            AND n.company_id = ${recipient.companyId}
+        )
+    ORDER BY n.created_at DESC
+`;
 }
