@@ -68,7 +68,7 @@ export default function MemberLogin() {
             <img
                     src="/images/Header Logos.png"
                     alt="header logos"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="h-[65px] w-auto"
                 />
             </header>
 

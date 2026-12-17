@@ -198,7 +198,7 @@ export default function Candidate() {
             <img
                     src="/images/Header Logos.png"
                     alt="header logos"
-                    className="h-[55px] w-auto"
+                    className="h-[65px] w-auto"
                 />
                 <div className="flex flex-col text-black items-center gap-1">
                     <span className="text-xs font-semibold">hello, {firstName}!</span>

@@ -95,7 +95,7 @@ export default function Homepage() {
                 <img
                     src="/images/Header Logos.png"
                     alt="header logos"
-                    className="w-[150px] h-[55px] object-contain"
+                    className="h-[65px] w-auto"
                 />
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
                         <button
