@@ -103,9 +103,12 @@ export default function VerifyUsers() {
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate font-semibold text-gray-900">{u.full_name}</p>
-                                    <p className="truncate text-sm text-gray-500">{u.email}</p>
-                                </div>
+    <p className="truncate font-semibold text-gray-900">{u.full_name}</p>
+    <p className="truncate text-sm text-gray-500">
+        {u.email}
+        {u.category && <span> · {u.category}</span>}
+    </p>
+</div>
 
                                 <div className="flex shrink-0 gap-2">
                                     <button
