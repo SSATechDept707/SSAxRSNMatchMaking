@@ -261,23 +261,8 @@ export default function Member() {
     <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
       <header className="h-[60px] shrink-0 bg-white flex items-center justify-between px-6 z-10">
       <img
-                    src="/images/SSA-logo.png"
-                    alt="Singapore Shipping Association"
-                    className="w-[150px] h-[55px] object-contain"
-                />
-                <img
-                    src="/images/MPA (logo).png"
-                    alt="MPA"
-                    className="w-[150px] h-[55px] object-contain"
-                />
-                <img
-                    src="/images/SMOU logo.png"
-                    alt="SMOU"
-                    className="w-[150px] h-[55px] object-contain"
-                />
-                <img
-                    src="/images/RSN logo.png"
-                    alt="RSN"
+                    src="/images/Header Logos.png"
+                    alt="header logos"
                     className="w-[150px] h-[55px] object-contain"
                 />
         <div className="flex flex-col text-black items-center gap-1">
