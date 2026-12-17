@@ -11,8 +11,10 @@ function getRecipient(s) {
     if (!role) throw new Error(`Invalid user role: ${s.role}`);
 
     const userId = Number(s.userId ?? s.id);
-    if (!Number.isInteger(userId)) throw new Error("User ID missing from session");
-
+   
+    if (!Number.isInteger(userId)) {
+        throw new Error("User ID missing from session: " + JSON.stringify(s));
+    }
     const companyId = s.companyId != null ? Number(s.companyId) : null;
 
     return { role, userId, companyId };
@@ -93,8 +95,6 @@ async function markAsRead(sql, r, notificationId) {
 
 export default async function handler(req, res) {
     try {
-        // Imported inside the try so a bad path or a crash on load returns JSON
-        const { getSession } = await import("./lib/session.js");
         const s = await getSession(req);
 
         if (!s) {
