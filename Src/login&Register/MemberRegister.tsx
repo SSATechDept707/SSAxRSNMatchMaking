@@ -76,11 +76,26 @@ export default function MemberRegister() {
 
     return (
         <div className="min-h-screen w-full flex flex-col">
-            <header className="h-[60px] pl-4 shrink-0 bg-white flex items-center px-6 z-10">
+             <header className="h-[60px] shrink-0 bg-white flex items-center px-6 z-10">
                 <img
                     src="/images/SSA-logo.png"
                     alt="Singapore Shipping Association"
-                    className="h-[38px] w-auto object-contain"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/MPA (logo).png"
+                    alt="MPA"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/SMOU logo.png"
+                    alt="SMOU"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/RSN logo.png"
+                    alt="RSN"
+                    className="w-[150px] h-[55px] object-contain"
                 />
             </header>
 

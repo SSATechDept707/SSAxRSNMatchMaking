@@ -92,11 +92,26 @@ export default function Homepage() {
             {/* header section */}
             <header className="h-[64px] bg-white border-b border-gray-200 flex items-center justify-between px-[clamp(1.5rem,5vw,4.5rem)]">
                 <div className="flex items-center gap-10">
-                    <img
-                        src="/images/SSA-logo.png"
-                        alt="Singapore Shipping Association"
-                        className="h-[42px] w-auto object-contain"
-                    />
+                <img
+                    src="/images/SSA-logo.png"
+                    alt="Singapore Shipping Association"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/MPA (logo).png"
+                    alt="MPA"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/SMOU logo.png"
+                    alt="SMOU"
+                    className="w-[150px] h-[55px] object-contain"
+                />
+                <img
+                    src="/images/RSN logo.png"
+                    alt="RSN"
+                    className="w-[150px] h-[55px] object-contain"
+                />
 
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
                         <button
