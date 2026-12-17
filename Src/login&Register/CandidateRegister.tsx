@@ -184,8 +184,8 @@ export default function CandidateRegister() {
                             onChange={(e) => setpastJobRole(e.target.value)}
                             className="w-full border rounded-lg px-3 py-2"
                         />
-                        <div className="flex flex-col gap-2 text-sm text-gray-700">
-                            <span className="font-medium">Candidate Category</span>
+                        <div className="flex flex-col gap-2 text-sm text-gray-600">
+                            <span  className="block text-xs font-semibold text-gray-600">Candidate Category</span>
 
                             <label htmlFor="isRetiree" className="flex items-start gap-2.5 cursor-pointer">
                                 <input
