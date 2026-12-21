@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { BadgeQuestionMark, X} from "lucide-react"
+import { BadgeQuestionMark, X } from "lucide-react"
 import RichTextEditor from "./RichTextEditor";
 
 const inputClass =
@@ -128,11 +128,12 @@ export default function PostJobModal({
     const [techSkills, setTechSkills] = useState<string[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
-    const [showGuide, setShowGuide] = useState(false)
+    const [showGuide, setShowGuide] = useState(false);
+    const [deleting, setDeleting] = useState(false)
 
     const today = new Date().toLocaleDateString("en-CA");
 
-    // CLOSE MODAL WITH ESCAPE
+
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape" && !saving) onClose();
@@ -143,21 +144,45 @@ export default function PostJobModal({
         return () => window.removeEventListener("keydown", onKey);
     }, [onClose, saving]);
 
-    // UPDATE FORM FIELDS
     function update(field: keyof typeof form) {
         return (
-            input: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>  | string
+            e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
         ) => {
-            const value = typeof input === "string" ? input : input.target.value;
-
             setForm((f) => ({
                 ...f,
-                [field]: value,
+                [field]: e.target.value,
             }));
         };
     }
 
-    // LOAD EXISTING JOB WHEN EDITING
+
+    async function handleDelete() {
+        if (!job) return;
+        if (!window.confirm(`Delete "${job.title}"? This action can't be undone.`)) return;
+
+        setError("");
+        setSaving(true); // reuses your existing disabled/close guards
+        setDeleting(true);
+
+        try {
+            const res = await fetch(`/api/jobPostings?id=${job.id}`, { method: "DELETE" });
+
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                setError(data.error || "Couldn't delete the posting.");
+                return;
+            }
+
+            onPosted();
+            onClose();
+        } catch {
+            setError("Network error. Please try again.");
+        } finally {
+            setSaving(false);
+            setDeleting(false);
+        }
+    }
+
     useEffect(() => {
         if (job) {
             setForm({
@@ -441,7 +466,12 @@ export default function PostJobModal({
 
                                 <RichTextEditor
                                     value={form.description}
-                                    onChange={update("description")}
+                                    onChange={(value) =>
+                                        setForm((f) => ({
+                                            ...f,
+                                            description: value,
+                                        }))
+                                    }
                                 />
 
                                 <p className="text-xs text-gray-400 mt-1.5">
@@ -556,11 +586,24 @@ export default function PostJobModal({
 
                 {/* FOOTER */}
                 <div className="px-6 sm:px-8 py-4 border-t border-gray-100 bg-gray-50 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <p className="text-xs text-gray-400">
-                        <span className="text-red-500">*</span> Required fields
-                    </p>
+                    <div className="flex items-center gap-4">
+                        {job && (
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                disabled={saving}
+                                className="text-sm font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                            >
+                                {deleting ? "Deleting..." : "Delete posting"}
+                            </button>
+                        )}
+                        <p className="text-xs text-gray-400">
+                            <span className="text-red-500">*</span> Required fields
+                        </p>
+                    </div>
 
                     <div className="flex gap-3">
+
                         <button
                             type="button"
                             onClick={onClose}
