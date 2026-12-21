@@ -5,7 +5,6 @@ import { HexColorPicker } from "react-colorful";
 
 export default function RichTextEditor({ value, onChange }) {
     const ref = useRef(null);
-    const init = useRef(false);
     const savedRange = useRef(null);
 
     const [showLinkModal, setShowLinkModal] = useState(false);
@@ -16,9 +15,8 @@ export default function RichTextEditor({ value, onChange }) {
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
-        if (ref.current && !init.current) {
+        if (ref.current) {
             ref.current.innerHTML = value || "";
-            init.current = true;
         }
     }, [value]);
 
