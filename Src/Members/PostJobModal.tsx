@@ -146,11 +146,13 @@ export default function PostJobModal({
     // UPDATE FORM FIELDS
     function update(field: keyof typeof form) {
         return (
-            e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+            input: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>  | string
         ) => {
+            const value = typeof input === "string" ? input : input.target.value;
+
             setForm((f) => ({
                 ...f,
-                [field]: e.target.value,
+                [field]: value,
             }));
         };
     }
@@ -439,12 +441,7 @@ export default function PostJobModal({
 
                                 <RichTextEditor
                                     value={form.description}
-                                    onChange={(value) =>
-                                        setForm((f) => ({
-                                            ...f,
-                                            description: value,
-                                        }))
-                                    }
+                                    onChange={update("description")}
                                 />
 
                                 <p className="text-xs text-gray-400 mt-1.5">
