@@ -357,8 +357,8 @@ export default function RichTextEditor({ value, onChange }) {
                     contentEditable
                     suppressContentEditableWarning
                     onInput={(e) => onChange(e.currentTarget.innerHTML)}
-                    className="p-3 text-sm focus:outline-none"
-                    style={{ minHeight: "90px" }}
+                    className="p-3 text-sm text-gray-800 bg-white focus:outline-none"
+                    style={{ minHeight: "90px",  color: "#1f2937", }}
                 />
             </div>
 
