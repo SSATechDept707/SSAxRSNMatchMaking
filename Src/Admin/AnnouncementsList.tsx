@@ -1,8 +1,6 @@
-
-
 import { useState, useEffect } from "react";
 import { Archive } from "lucide-react";
-
+//show lsit of past recccord + view
 type Record = {
   id: number;
   issue_label: string;

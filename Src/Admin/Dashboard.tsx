@@ -8,13 +8,13 @@ import CreateAdminModal from "./CreateAdminModal";
 import Analytics from "./Analytics";
 import PostAnnouncement from "./PostAnnouncement"
 
-type Section = "data" | "verify" | "manage";
+type Section = "data" | "verify" | "manage" | "announcements";
 
 const NAV: { key: Section; label: string; icon: LucideIcon }[] = [
     { key: "data", label: "Analytics", icon: ChartPie },
     { key: "verify", label: "Verify Users", icon: BadgeCheck },
     { key: "manage", label: "Manage Users", icon: UserCog },
-    {key: "upload", label: "Announcements", icon: Upload}
+    {key: "announcements", label: "Announcements", icon: Upload}
 ];
 const CAN_ADD_ADMIN = ["staff", "superadmin"];
 
@@ -69,6 +69,7 @@ export default function Dashboard() {
                     {section === "data" && <Analytics />}
                     {section === "verify" && <VerifyUsers />}
                     {section === "manage" && <ManageUsers />}
+                    {section === "announcements" && <PostAnnouncement />}
                 </main>
             </div>
 
