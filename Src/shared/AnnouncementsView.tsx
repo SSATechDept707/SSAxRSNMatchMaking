@@ -16,7 +16,6 @@ type RecordViewerProps = {
 export default function RecordViewer({ recordId, onBack }: RecordViewerProps) {
   const [record, setRecord] = useState<Record | null>(null);
   const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     (async () => {

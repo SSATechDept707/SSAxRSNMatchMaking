@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ChartPie, BadgeCheck, UserCog } from "lucide-react";
+import { ChartPie, BadgeCheck, UserCog, Upload } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import VerifyUsers from "./VerifyUsers";
 import ManageUsers from "./ManageUsers";
 import CreateAdminModal from "./CreateAdminModal";
 import Analytics from "./Analytics";
+import PostAnnouncement from "./PostAnnouncement"
 
 type Section = "data" | "verify" | "manage";
 
@@ -13,6 +14,7 @@ const NAV: { key: Section; label: string; icon: LucideIcon }[] = [
     { key: "data", label: "Analytics", icon: ChartPie },
     { key: "verify", label: "Verify Users", icon: BadgeCheck },
     { key: "manage", label: "Manage Users", icon: UserCog },
+    {key: "upload", label: "Announcements", icon: Upload}
 ];
 const CAN_ADD_ADMIN = ["staff", "superadmin"];
 
