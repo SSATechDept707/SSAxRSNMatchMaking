@@ -83,7 +83,7 @@ export default async function handler(req, res) {
         const applications = await getUsersSentApplications(sql);
         return res.status(200).json({ applications });
       }
-      
+
       return res.status(400).json({ error: "Unknown request" });
     }
 
@@ -96,7 +96,7 @@ export default async function handler(req, res) {
       return res.status(200).json(admin);
     }
     if (action === "createAdmin") {
-      requireSession(req, "admin");   
+      requireSession(req, "admin");
       return res.status(201).json(await createAdmin(sql, body));
     }
     const adminId = await requireAdmin(sql, req);
@@ -270,6 +270,49 @@ async function getSpecificApplicationByInterviewed(sql, body) {
   });
   if (!row) throw httpError(404, "Application not found");
   return row;
+}
+
+async function getUsersSentApplications(sql) {
+  const applications = await sql`
+  SELECT n_apps AS applications,
+  count(*)::int AS candidates
+  FROM (
+    SELECT c.id,
+      count(a.id)::int AS n_apps
+    FROM candidates c
+    LEFT JOIN applications_made a
+     ON a.candidate_id = c.id
+    GROUP BY c.id
+  )per_candidate
+  GROUP BY n_apps
+  ORDER BY n_apps
+  `
+
+  const [breakdown] = await sql`
+  SELECT
+    COUNT(*) FILTER (
+      WHERE type_applied_for IN ('prehire', 'both)
+    )::int AS prehire,
+    COUNT(*) FILTER (
+      WHERE type_applied_for IN ('permanent', 'both)
+    )::int AS permanent,
+    COUNT(*) FILTER (
+      WHERE type_applied_for = 'both'
+    )::int AS both,
+    COUNT(*) FILTER (
+      WHERE hired_fulltime = TRUE
+    )::int AS hired_fulltime,
+    COUNT(*) FILTER (
+      WHERE attachmenmt_placed = TRUE
+    )::int AS attachmenmt_placed,
+    COUNT(*) FILTER (
+      WHERE hired_fulltime = TRUE
+        AND attachment_placed = TRUE
+    )::int AS both_outcomes
+    FROM applications_made
+  `
+
+  return { applications, breakdown };
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
