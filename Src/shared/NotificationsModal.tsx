@@ -1,5 +1,6 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bell, Megaphone, Pin, X, CheckCheck } from "lucide-react";
 
 type Notification = {
@@ -13,10 +14,20 @@ type Notification = {
     is_read: boolean;
 };
 
+type LatestAnnouncements = {
+    id: string;
+    title: string;
+    date: string;
+    html: string;
+    receiver: string;
+    is_read: boolean;
+}
+
 type Props = {
     notifications: Notification[];
     onClose: () => void;
     onRead: (id: number) => void;
+    role: "candidate" | "member";
 };
 
 function timeAgo(dateString: string): string {
@@ -42,14 +53,35 @@ function timeAgo(dateString: string): string {
     });
 }
 
-export default function NotificationsModal({
-    notifications,
-    onClose,
-    onRead,
-}: Props) {
-    const unreadCount = notifications.filter(
-        (n) => !n.is_read
-    ).length;
+export default function NotificationsModal({ notifications, onClose, onRead, role}: Props) {
+    const navigate = useNavigate();
+
+    const [latestAnnouncement, setLatestAnnouncement] = useState<latestAnnouncement | null>(null);
+    const [announcementsLoading, setAnnouncementsLoading] = useState(true);
+    const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+
+    useEffect(() => {
+        const loadLatestAnnouncement = async () => {
+            try {
+                const res = await fetch("/api/announcements?latest=true");
+    
+                if (!res.ok) {
+                    throw new Error("Failed to load latest announcement");
+                }
+    
+                const data = await res.json();
+                setLatestAnnouncement(data);
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setAnnouncementLoading(false);
+            }
+        };
+    
+        loadLatestAnnouncement();
+    }, []);
+
 
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
@@ -59,6 +91,30 @@ export default function NotificationsModal({
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey);
     }, [onClose]);
+
+
+    const handleViewLatest = () => {
+        if (!latestAnnouncement) return;
+    
+        onClose();
+    
+        const basePath =
+            role === "candidate"
+                ? "/Candidates/Announcements"
+                : "/Members/Announcements";
+    
+        navigate(`${basePath}/${latestAnnouncement.id}`);
+    };
+    
+    const handleViewPastIssues = () => {
+        onClose();
+    
+        navigate(
+            role === "candidate"
+                ? "/Candidates/Announcements"
+                : "/Members/Announcements"
+        );
+    };
 
     return (
         <div
@@ -112,37 +168,74 @@ export default function NotificationsModal({
                 <div className="flex-1 overflow-y-auto px-6 py-5">
 
                     {/* Pinned announcements */}
-                    <section className="mb-8">
-                        <div className="mb-3 flex items-center gap-2">
-                            <Pin size={14} className="text-[#262261]" />
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                                Pinned
-                            </h3>
-                        </div>
+              <section className="mb-8">
+    <div className="mb-3 flex items-center gap-2">
+        <Pin size={14} className="text-[#262261]" />
+        <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">
+            Announcements
+        </h3>
+    </div>
 
-                        <div className="rounded-lg border border-gray-200 p-4 transition hover:border-[#262261]/30">
-                            <div className="flex items-start gap-3">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F0F9] text-[#262261]">
-                                    <Megaphone size={18} />
-                                </div>
+    <div className="rounded-lg border border-gray-200 p-4">
+        {announcementLoading ? (
+            <p className="text-sm text-gray-400">
+                Loading latest issue...
+            </p>
+        ) : latestAnnouncement && !latestAnnouncement.is_read ? (
+            <button
+                onClick={handleViewLatest}
+                className="w-full text-left"
+            >
+                <div className="flex items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F0F9] text-[#262261]">
+                        <Megaphone size={18} />
+                    </div>
 
-                                <div className="min-w-0">
-                                    <h4 className="text-sm font-semibold text-gray-900">
-                                        Announcements
-                                    </h4>
+                    <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-semibold text-gray-900">
+                            {latestAnnouncement.title}
+                        </h4>
 
-                                    <p className="mt-1 text-sm leading-relaxed text-gray-500">
-                                        Important updates and announcements from SSA will appear here.
-                                    </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            {new Date(latestAnnouncement.date).toLocaleDateString()}
+                        </p>
 
-                                    <span className="mt-3 inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-500">
-                                        Coming soon
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                        <span className="mt-3 inline-flex items-center rounded-md bg-[#F1F0F9] px-2 py-1 text-[11px] font-semibold text-[#262261]">
+                            New issue available
+                        </span>
+                    </div>
+                </div>
+            </button>
+        ) : (
+            <div>
+                <div className="flex items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+                        <CheckCheck size={18} />
+                    </div>
 
+                    <div>
+                        <h4 className="text-sm font-semibold text-gray-900">
+                            You're all caught up!
+                        </h4>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                            {latestAnnouncement
+                                ? "You've read the latest announcement."
+                                : "There are no published announcements yet."}
+                        </p>
+
+                        <button
+                            onClick={handleViewPastIssues}
+                            className="mt-3 text-xs font-semibold text-[#262261] hover:underline"
+                        >
+                            Read past announcements →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+    </div>
+</section>
                     {/* Recent notifications */}
                     <section>
                         <div className="mb-4 flex items-center justify-between">

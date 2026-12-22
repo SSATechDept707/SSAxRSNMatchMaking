@@ -6,7 +6,7 @@ import PopUpModal from "./PopUpModal";
 import DOMPurify from "dompurify";
 import NotificationsModal, { type Notification } from "../shared/NotificationsModal";
 
-
+const role = "candidate";
 const VERIFIED = "verified"; // the value your admin sets when approving a candidate
 
 type Job = {
@@ -847,10 +847,8 @@ export default function CandidateHome() {
                         <NotificationsModal
                             notifications={notifications}
                             onClose={() => setShowNotifications(false)}
-                            onRead={(id) => {
-                                // We'll implement marking notifications as read next.
-                                console.log("Read notification:", id);
-                            }}
+                            onRead={(id) => {console.log("Read notification:", id);}}
+                            role={role}
                         />
                     )}
                     {/* {showBestMatch && (

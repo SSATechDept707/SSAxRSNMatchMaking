@@ -7,7 +7,7 @@ import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
 import NotificationsModal from "../shared/NotificationsModal";
 
-
+const role = "member";
 
 type Posting = {
     id: number;
@@ -280,10 +280,8 @@ export default function Homepage() {
                 <NotificationsModal
                     notifications={notifications}
                     onClose={() => setShowNotifications(false)}
-                    onRead={(id) => {
-                        // We'll implement marking notifications as read next.
-                        console.log("Read notification:", id);
-                    }}
+                    onRead={(id) => {console.log("Read notification:", id);}}
+                    role={role}
                 />
             )}
             {/* Popups */}

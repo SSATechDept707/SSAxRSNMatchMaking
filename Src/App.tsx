@@ -27,19 +27,25 @@ export default function App() {
           <Route path="/MemberLogin" element={<MemberLogin />} />
           <Route path="/MemberRegister" element={<MemberRegister />} />
         </Route>
-        
+
         <Route element={<RequireRole role="candidate" />}>
           <Route path="/Candidates/Homepage" element={<CandidateHome />} />
           <Route path="/Profile/Candidate" element={<CandidateProfile />} />
+          <Route path="/Candidates/Announcements" element={<UserAnnouncements role="candidate" />} />
+          <Route path="/Candidates/Announcements/:id" element={<ViewAnnouncements role="candidate" />} />
         </Route>
 
         <Route element={<RequireRole role="member" />}>
           <Route path="/Members/Homepage" element={<MemberHome />} />
           <Route path="/Profile/Member" element={<MemberProfile />} />
+           <Route path="/Members/Announcements" element={<UserAnnouncements role="member" />}/>
+          <Route path="/Members/Announcements/:id" element={<ViewAnnouncements role="member" />}/>
         </Route>
         <Route element={<RequireRole role="admin" />}>
           <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
           <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
+          <Route path="/Admin/Announcements" element={<AdminAnnouncements />} />
+          <Route path="/Admin/Announcements/:id" element={<ViewAnnouncements role="admin" />} />
         </Route>
 
       </Routes>

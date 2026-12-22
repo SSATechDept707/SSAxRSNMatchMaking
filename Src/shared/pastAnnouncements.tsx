@@ -1,160 +1,119 @@
-
-import { useState, useEffect } from "react";
-import { ArrowLeft, Copy, Check } from "lucide-react";
+//This is that records list
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Archive } from "lucide-react";
 
 type Announcement = {
     id: number;
     title: string;
     date: string;
-    html: string;
     receiver: string;
+    is_read: boolean;
 };
 
-type AnnouncementViewerProps = {
-    announcementId: number;
-    onBack: () => void;
+type Props = {
+    role: "candidate" | "member";
 };
 
-export default function AnnouncementViewer({
-    announcementId,
-    onBack,
-}: AnnouncementViewerProps) {
-    const [announcement, setAnnouncement] =
-        useState<Announcement | null>(null);
-
+export default function PastAnnouncements({ role }: Props) {
+    const [records, setRecords] = useState<Announcement[]>([]);
     const [loading, setLoading] = useState(true);
-    const [copied, setCopied] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
-        let active = true;
-
-        const fetchAnnouncement = async () => {
-            setLoading(true);
-
+        const loadAnnouncements = async () => {
             try {
-                const res = await fetch(
-                    `/api/announcements?id=${announcementId}`
-                );
+                const res = await fetch("/api/announcements");
 
                 if (!res.ok) {
-                    throw new Error("Failed to load announcement.");
+                    throw new Error("Failed to load announcements");
                 }
 
                 const data = await res.json();
-
-                if (active) {
-                    setAnnouncement(data);
-                }
-
+                setRecords(data);
             } catch (error) {
-                console.error("Failed to load announcement:", error);
-
-                if (active) {
-                    setAnnouncement(null);
-                }
+                console.error(error);
             } finally {
-                if (active) {
-                    setLoading(false);
-                }
+                setLoading(false);
             }
         };
 
-        fetchAnnouncement();
+        loadAnnouncements();
+    }, []);
 
-        return () => {
-            active = false;
-        };
-    }, [announcementId]);
+    const handleSelect = (id: number) => {
+        const basePath =
+            role === "candidate"
+                ? "/Candidates/Announcements"
+                : "/Members/Announcements";
 
-    // Retrieve HTML
-    const retrieveHTMLCode = async () => {
-        if (!announcement) return;
-
-        try {
-            await navigator.clipboard.writeText(announcement.html);
-
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-
-        } catch (error) {
-            console.error("Failed to copy HTML:", error);
-        }
+        navigate(`${basePath}/${id}`);
     };
 
     return (
-        <div>
+        <div className="p-6">
+            <div className="max-w-6xl mx-auto">
 
-            {/* Back Button */}
-            <button
-                onClick={onBack}
-                className="flex items-center gap-1.5 text-sm text-indigo-700 font-medium hover:text-indigo-900 mb-3"
-            >
-                <ArrowLeft size={16} />
-                Back
-            </button>
+                <div className="mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                        Past Issues
+                    </h1>
 
-            {loading && (
-                <p className="text-xs text-gray-400">
-                    Loading announcement...
-                </p>
-            )}
+                    <p className="text-sm text-gray-500 mt-1">
+                        View previously published announcements.
+                    </p>
+                </div>
 
-            {!loading && !announcement && (
-                <p className="text-xs text-red-500">
-                    Couldn't load this announcement.
-                </p>
-            )}
+                <div className="bg-white border border-gray-200 rounded-lg p-5">
 
-            {announcement && (
-                <>
-                    {/* Announcement Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-2 mb-4">
+                        <Archive size={17} className="text-gray-500" />
 
-                        <div>
-                            <h2 className="text-lg font-semibold text-gray-900">
-                                {announcement.title}
-                            </h2>
-
-                            <p className="text-xs text-gray-500 mt-1">
-                                Published on{" "}
-                                {new Date(
-                                    announcement.date
-                                ).toLocaleDateString()}
-                            </p>
-                        </div>
-
-                        {/* Retrieve HTML */}
-                        <button
-                            type="button"
-                            onClick={retrieveHTMLCode}
-                            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors ${
-                                copied
-                                    ? "bg-green-600 hover:bg-green-700"
-                                    : "bg-indigo-700 hover:bg-indigo-800"
-                            }`}
-                        >
-                            {copied ? (
-                                <Check size={16} />
-                            ) : (
-                                <Copy size={16} />
-                            )}
-
-                            {copied ? "Copied!" : "Retrieve HTML"}
-                        </button>
-
+                        <h2 className="font-semibold text-gray-800">
+                            Published Issues
+                        </h2>
                     </div>
 
-                    {/* Announcement HTML */}
-                    <iframe
-                        title="announcement"
-                        srcDoc={announcement.html}
-                        sandbox=""
-                        className="w-full border border-gray-300 rounded bg-white"
-                        style={{ height: "600px" }}
-                    />
-                </>
-            )}
+                    {loading && (
+                        <p className="text-sm text-gray-400">
+                            Loading issues...
+                        </p>
+                    )}
 
+                    {!loading && records.length === 0 && (
+                        <p className="text-sm text-gray-400">
+                            No published issues yet.
+                        </p>
+                    )}
+
+                    <div className="space-y-2">
+                        {records.map((record) => (
+                            <button
+                                key={record.id}
+                                onClick={() => handleSelect(record.id)}
+                                className="w-full text-left px-3 py-3 rounded-md border border-gray-200 hover:bg-gray-50 hover:border-indigo-200"
+                            >
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="font-medium text-sm text-gray-800">
+                                        {record.title}
+                                    </span>
+
+                                    {!record.is_read && (
+                                        <span className="text-xs text-indigo-700 font-medium">
+                                            New
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="text-xs text-gray-400 mt-1">
+                                    {new Date(record.date).toLocaleDateString()}
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+
+                </div>
+            </div>
         </div>
     );
 }

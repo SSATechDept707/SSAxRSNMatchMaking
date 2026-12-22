@@ -29,15 +29,40 @@ export default async function handler(req, res) {
 
         // GET: Retrieve announcements for logged-in user
         if (req.method === "GET") {
-
-            // Admin retrieves all published announcements
+            if (req.query?.latest === "true") {
+                if (!["candidate", "member"].includes(s.role)) {
+                    return res.status(403).json({ error: "Not allowed" });
+                }
+            
+                const rows = await getAnnouncements(sql, s);
+            
+                const latest = rows.sort((a, b) =>
+                    new Date(b.date).getTime() - new Date(a.date).getTime()
+                )[0] ?? null;
+            
+                return res.status(200).json(latest);
+            }
             if (s.role === "admin") {
+                const id = req.query?.id;
+        
+                if (id) {
+                    const rows = await sql`
+                        SELECT id, title, date, html, receiver
+                        FROM announcements
+                        WHERE id = ${Number(id)}
+                    `;
+        
+                    if (rows.length === 0) {
+                        return res.status(404).json({
+                            error: "Announcement not found"
+                        });
+                    }
+        
+                    return res.status(200).json(rows);
+                }
+        
                 const rows = await sql`
-                    SELECT
-                        id,
-                        title,
-                        date,
-                        receiver
+                    SELECT id, title, date, receiver
                     FROM announcements
                     ORDER BY date DESC, id DESC
                 `;
@@ -45,11 +70,8 @@ export default async function handler(req, res) {
                 return res.status(200).json(rows);
             }
         
-            // Users retrieve announcements intended for them
             if (!["candidate", "member"].includes(s.role)) {
-                return res.status(403).json({
-                    error: "Not allowed"
-                });
+                return res.status(403).json({ error: "Not allowed" });
             }
         
             const id = req.query?.id;
