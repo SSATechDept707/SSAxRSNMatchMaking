@@ -273,83 +273,6 @@ async function getSpecificApplicationByInterviewed(sql, body) {
 }
 
 
-async function getUsersSentApplications(sql) {
-
-  const applications = await sql`
-    SELECT n_apps AS applications,
-           COUNT(*)::int AS candidates
-    FROM (
-      SELECT c.id,
-             COUNT(a.id)::int AS n_apps
-      FROM candidates c
-      LEFT JOIN applications_made a
-        ON a.candidate_id = c.id
-      GROUP BY c.id
-    ) per_candidate
-    GROUP BY n_apps
-    ORDER BY n_apps
-  `;
-
-
-  const [breakdown] = await sql`
-    SELECT
-
-      -- Application types
-      COUNT(*) FILTER (
-        WHERE type_applied_for ILIKE '%pre%hire%'
-          AND type_applied_for ILIKE '%permanent%'
-      )::int AS both_types,
-
-      COUNT(*) FILTER (
-        WHERE type_applied_for ILIKE '%pre%hire%'
-          AND type_applied_for NOT ILIKE '%permanent%'
-      )::int AS prehire_only,
-
-      COUNT(*) FILTER (
-        WHERE type_applied_for ILIKE '%permanent%'
-          AND type_applied_for NOT ILIKE '%pre%hire%'
-      )::int AS permanent_only,
-
-      COUNT(*) FILTER (
-        WHERE type_applied_for IS NULL
-           OR (
-             type_applied_for NOT ILIKE '%pre%hire%'
-             AND type_applied_for NOT ILIKE '%permanent%'
-           )
-      )::int AS unclassified,
-
-      -- Employment outcomes
-      COUNT(*) FILTER (
-        WHERE hired_fulltime = TRUE
-          AND attachment_placed = TRUE
-      )::int AS both_outcomes,
-
-      COUNT(*) FILTER (
-        WHERE hired_fulltime = TRUE
-          AND attachment_placed IS NOT TRUE
-      )::int AS fulltime_only,
-
-      COUNT(*) FILTER (
-        WHERE attachment_placed = TRUE
-          AND hired_fulltime IS NOT TRUE
-      )::int AS attachment_only,
-
-      COUNT(*) FILTER (
-        WHERE hired_fulltime = FALSE
-          AND attachment_placed = FALSE
-      )::int AS neither_outcome,
-
-      COUNT(*) FILTER (
-        WHERE hired_fulltime IS NULL
-           OR attachment_placed IS NULL
-      )::int AS outcome_not_recorded
-
-    FROM applications_made
-  `;
-
-  return { applications, breakdown };
-}
-
 /////////////////////////////////////////////////////////////////////////////////////////////
 // Manage Users tab
 // For one member or candidate (view/update/delete) use the existing APIs:
@@ -460,20 +383,83 @@ async function deleteAdmin(sql, body, myId) {
 /////////////////////////////////////////////////////////////////////////////////////////////
 
 // Applications made + count of how many // bar graph
+
 async function getUsersSentApplications(sql) {
-  return await sql`
-  SELECT n_apps AS applications, count(*)::int AS candidates
+
+  const applications = await sql`
+    SELECT n_apps AS applications,
+           COUNT(*)::int AS candidates
     FROM (
-      SELECT c.id, count(a.id)::int AS n_apps
+      SELECT c.id,
+             COUNT(a.id)::int AS n_apps
       FROM candidates c
-      LEFT JOIN applications_made a ON a.candidate_id = c.id
+      LEFT JOIN applications_made a
+        ON a.candidate_id = c.id
       GROUP BY c.id
     ) per_candidate
     GROUP BY n_apps
     ORDER BY n_apps
   `;
-}
 
+
+  const [breakdown] = await sql`
+    SELECT
+
+      -- Application types
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%pre%hire%'
+          AND type_applied_for ILIKE '%permanent%'
+      )::int AS both_types,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%pre%hire%'
+          AND type_applied_for NOT ILIKE '%permanent%'
+      )::int AS prehire_only,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%permanent%'
+          AND type_applied_for NOT ILIKE '%pre%hire%'
+      )::int AS permanent_only,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for IS NULL
+           OR (
+             type_applied_for NOT ILIKE '%pre%hire%'
+             AND type_applied_for NOT ILIKE '%permanent%'
+           )
+      )::int AS unclassified,
+
+      -- Employment outcomes
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = TRUE
+          AND attachment_placed = TRUE
+      )::int AS both_outcomes,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = TRUE
+          AND attachment_placed IS NOT TRUE
+      )::int AS fulltime_only,
+
+      COUNT(*) FILTER (
+        WHERE attachment_placed = TRUE
+          AND hired_fulltime IS NOT TRUE
+      )::int AS attachment_only,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = FALSE
+          AND attachment_placed = FALSE
+      )::int AS neither_outcome,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime IS NULL
+           OR attachment_placed IS NULL
+      )::int AS outcome_not_recorded
+
+    FROM applications_made
+  `;
+
+  return { applications, breakdown };
+}
 
 const ACTIONS = {
   getCandidatesByVerified,
