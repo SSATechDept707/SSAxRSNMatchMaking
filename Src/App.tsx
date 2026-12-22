@@ -14,41 +14,61 @@ import AdminDashboard from "./Admin/Dashboard";
 import CandidateProfile from "./Profile/Candidate";
 import MemberProfile from "./Profile/Member";
 import PostAnnouncements from "./Admin/PostAnnouncement";
+//announcements list is in the dashboard for admin so import not needed here
+import ViewAnnouncements from "./shared/ViewAnnouncements"; // to view individual one
+import PastAnnouncements from "./shared/PastAnnouncements"; //the member and candidate list views
 
 
 export default function App() {
   return (
     <AuthProvider>
-      <Routes>
+    <Routes>
+
+        {/* Public pages */}
         <Route element={<PublicOnly />}>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/CandidateLogin" element={<CandidateLogin />} />
-          <Route path="/CandidateRegister" element={<CandidateRegister />} />
-          <Route path="/MemberLogin" element={<MemberLogin />} />
-          <Route path="/MemberRegister" element={<MemberRegister />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/CandidateLogin" element={<CandidateLogin />} />
+            <Route path="/CandidateRegister" element={<CandidateRegister />} />
+            <Route path="/MemberLogin" element={<MemberLogin />} />
+            <Route path="/MemberRegister" element={<MemberRegister />} />
         </Route>
 
+        {/* Candidate pages */}
         <Route element={<RequireRole role="candidate" />}>
-          <Route path="/Candidates/Homepage" element={<CandidateHome />} />
-          <Route path="/Profile/Candidate" element={<CandidateProfile />} />
-          <Route path="/Candidates/Announcements" element={<UserAnnouncements role="candidate" />} />
-          <Route path="/Candidates/Announcements/:id" element={<ViewAnnouncements role="candidate" />} />
+            <Route path="/Candidates/Homepage" element={<CandidateHome />} />
+            <Route path="/Profile/Candidate" element={<CandidateProfile />} />
+
+            <Route
+                path="/Candidates/Announcements"
+                element={<PastAnnouncements role="candidate" />}
+            />
+
+            <Route
+                path="/Candidates/Announcements/:id"
+                element={<ViewAnnouncements role="candidate" />}
+            />
         </Route>
 
+        {/* Member pages */}
         <Route element={<RequireRole role="member" />}>
-          <Route path="/Members/Homepage" element={<MemberHome />} />
-          <Route path="/Profile/Member" element={<MemberProfile />} />
-           <Route path="/Members/Announcements" element={<UserAnnouncements role="member" />}/>
-          <Route path="/Members/Announcements/:id" element={<ViewAnnouncements role="member" />}/>
-        </Route>
-        <Route element={<RequireRole role="admin" />}>
-          <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
-          <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
-          <Route path="/Admin/Announcements" element={<AdminAnnouncements />} />
-          <Route path="/Admin/Announcements/:id" element={<ViewAnnouncements role="admin" />} />
+            <Route path="/Members/Homepage" element={<MemberHome />} />
+            <Route path="/Profile/Member" element={<MemberProfile />} />
+
+            <Route path="/Members/Announcements" element={<PastAnnouncements role="member" />}  />
+
+            <Route  path="/Members/Announcements/:id"  element={<ViewAnnouncements role="member" />}/>
         </Route>
 
-      </Routes>
-    </AuthProvider>
-  );
+        {/* Admin pages */}
+        <Route element={<RequireRole role="admin" />}>
+            <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
+
+            <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
+
+            <Route  path="/Admin/Announcements/:id" element={<ViewAnnouncements role="admin" />}/>
+        </Route>
+
+    </Routes>
+</AuthProvider>
+);
 }
