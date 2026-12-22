@@ -272,45 +272,80 @@ async function getSpecificApplicationByInterviewed(sql, body) {
   return row;
 }
 
+
 async function getUsersSentApplications(sql) {
+
   const applications = await sql`
-  SELECT n_apps AS applications,
-  count(*)::int AS candidates
-  FROM (
-    SELECT c.id,
-      count(a.id)::int AS n_apps
-    FROM candidates c
-    LEFT JOIN applications_made a
-     ON a.candidate_id = c.id
-    GROUP BY c.id
-  )per_candidate
-  GROUP BY n_apps
-  ORDER BY n_apps
-  `
+    SELECT n_apps AS applications,
+           COUNT(*)::int AS candidates
+    FROM (
+      SELECT c.id,
+             COUNT(a.id)::int AS n_apps
+      FROM candidates c
+      LEFT JOIN applications_made a
+        ON a.candidate_id = c.id
+      GROUP BY c.id
+    ) per_candidate
+    GROUP BY n_apps
+    ORDER BY n_apps
+  `;
+
 
   const [breakdown] = await sql`
-  SELECT
-    COUNT(*) FILTER (
-      WHERE type_applied_for IN ('prehire', 'both)
-    )::int AS prehire,
-    COUNT(*) FILTER (
-      WHERE type_applied_for IN ('permanent', 'both)
-    )::int AS permanent,
-    COUNT(*) FILTER (
-      WHERE type_applied_for = 'both'
-    )::int AS both,
-    COUNT(*) FILTER (
-      WHERE hired_fulltime = TRUE
-    )::int AS hired_fulltime,
-    COUNT(*) FILTER (
-      WHERE attachmenmt_placed = TRUE
-    )::int AS attachmenmt_placed,
-    COUNT(*) FILTER (
-      WHERE hired_fulltime = TRUE
-        AND attachment_placed = TRUE
-    )::int AS both_outcomes
+    SELECT
+
+      -- Application types
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%pre%hire%'
+          AND type_applied_for ILIKE '%permanent%'
+      )::int AS both_types,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%pre%hire%'
+          AND type_applied_for NOT ILIKE '%permanent%'
+      )::int AS prehire_only,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for ILIKE '%permanent%'
+          AND type_applied_for NOT ILIKE '%pre%hire%'
+      )::int AS permanent_only,
+
+      COUNT(*) FILTER (
+        WHERE type_applied_for IS NULL
+           OR (
+             type_applied_for NOT ILIKE '%pre%hire%'
+             AND type_applied_for NOT ILIKE '%permanent%'
+           )
+      )::int AS unclassified,
+
+      -- Employment outcomes
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = TRUE
+          AND attachment_placed = TRUE
+      )::int AS both_outcomes,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = TRUE
+          AND attachment_placed IS NOT TRUE
+      )::int AS fulltime_only,
+
+      COUNT(*) FILTER (
+        WHERE attachment_placed = TRUE
+          AND hired_fulltime IS NOT TRUE
+      )::int AS attachment_only,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime = FALSE
+          AND attachment_placed = FALSE
+      )::int AS neither_outcome,
+
+      COUNT(*) FILTER (
+        WHERE hired_fulltime IS NULL
+           OR attachment_placed IS NULL
+      )::int AS outcome_not_recorded
+
     FROM applications_made
-  `
+  `;
 
   return { applications, breakdown };
 }
