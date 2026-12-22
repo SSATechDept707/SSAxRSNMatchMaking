@@ -126,15 +126,15 @@ function AppTooltip({
 }
 
 function VennDiagram({
-    leftLabel, rightLabel, leftOnly, rightOnly, both, leftColor, rightColor
+    leftLabel, rightLabel, leftOnly, rightOnly, both, leftColour, rightColour
 }: {
     leftLabel: string;
     rightLabel: string;
     leftOnly: number;
     rightOnly: number;
     both: number;
-    leftColor: string;
-    rightColor: string;
+    leftColour: string;
+    rightColour: string;
 }) {
     return (
         <div className="w-full max-w-[360px] mx-auto">
