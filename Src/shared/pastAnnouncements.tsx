@@ -1,64 +1,160 @@
 
-
 import { useState, useEffect } from "react";
-import { Archive } from "lucide-react";
+import { ArrowLeft, Copy, Check } from "lucide-react";
 
-type Record = {
-  id: number;
-  issue_label: string;
-  archived_at: string;
+type Announcement = {
+    id: number;
+    title: string;
+    date: string;
+    html: string;
+    receiver: string;
 };
 
-type RecordsPanelProps = {
-  builderKey: string;
-  onSelect: (id: number) => void;
+type AnnouncementViewerProps = {
+    announcementId: number;
+    onBack: () => void;
 };
 
-export default function RecordsPanel({ builderKey, onSelect }: RecordsPanelProps) {
-  const [records, setRecords] = useState<Record[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function AnnouncementViewer({
+    announcementId,
+    onBack,
+}: AnnouncementViewerProps) {
+    const [announcement, setAnnouncement] =
+        useState<Announcement | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/recordsAndHistory?type=list&key=${builderKey}`);
-        if (res.ok) {
-          const data = await res.json();
-          setRecords(data);
+    const [loading, setLoading] = useState(true);
+    const [copied, setCopied] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+
+        const fetchAnnouncement = async () => {
+            setLoading(true);
+
+            try {
+                const res = await fetch(
+                    `/api/announcements?id=${announcementId}`
+                );
+
+                if (!res.ok) {
+                    throw new Error("Failed to load announcement.");
+                }
+
+                const data = await res.json();
+
+                if (active) {
+                    setAnnouncement(data);
+                }
+
+            } catch (error) {
+                console.error("Failed to load announcement:", error);
+
+                if (active) {
+                    setAnnouncement(null);
+                }
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        fetchAnnouncement();
+
+        return () => {
+            active = false;
+        };
+    }, [announcementId]);
+
+    // Retrieve HTML
+    const retrieveHTMLCode = async () => {
+        if (!announcement) return;
+
+        try {
+            await navigator.clipboard.writeText(announcement.html);
+
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+
+        } catch (error) {
+            console.error("Failed to copy HTML:", error);
         }
-      } catch (e) {
-        console.error("Failed to load records:", e);
-      }
-      setLoading(false);
-    })();
-  }, [builderKey]);
+    };
 
-  return (
-    <div className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-      <div className="flex items-center gap-1.5 mb-2">
-        <Archive size={14} className="text-gray-500" />
-        <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Past Issues (Auto saved)</span>
-      </div>
+    return (
+        <div>
 
-      {loading && <p className="text-xs text-gray-400">Loading…</p>}
+            {/* Back Button */}
+            <button
+                onClick={onBack}
+                className="flex items-center gap-1.5 text-sm text-indigo-700 font-medium hover:text-indigo-900 mb-3"
+            >
+                <ArrowLeft size={16} />
+                Back
+            </button>
 
-      {!loading && records.length === 0 && (
-        <p className="text-xs text-gray-400">No archived issues yet.</p>
-      )}
+            {loading && (
+                <p className="text-xs text-gray-400">
+                    Loading announcement...
+                </p>
+            )}
 
-      <div className="space-y-1">
-        {records.map((r) => (
-          <button
-            key={r.id}
-            onClick={() => onSelect(r.id)}
-            className="w-full text-left px-2 py-1.5 rounded text-xs text-gray-700 hover:bg-gray-100 border border-transparent hover:border-gray-200"
-          >
-            <div className="font-medium truncate">{r.issue_label}</div>
-            <div className="text-gray-400">{new Date(r.archived_at).toLocaleDateString()}</div>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+            {!loading && !announcement && (
+                <p className="text-xs text-red-500">
+                    Couldn't load this announcement.
+                </p>
+            )}
+
+            {announcement && (
+                <>
+                    {/* Announcement Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+
+                        <div>
+                            <h2 className="text-lg font-semibold text-gray-900">
+                                {announcement.title}
+                            </h2>
+
+                            <p className="text-xs text-gray-500 mt-1">
+                                Published on{" "}
+                                {new Date(
+                                    announcement.date
+                                ).toLocaleDateString()}
+                            </p>
+                        </div>
+
+                        {/* Retrieve HTML */}
+                        <button
+                            type="button"
+                            onClick={retrieveHTMLCode}
+                            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors ${
+                                copied
+                                    ? "bg-green-600 hover:bg-green-700"
+                                    : "bg-indigo-700 hover:bg-indigo-800"
+                            }`}
+                        >
+                            {copied ? (
+                                <Check size={16} />
+                            ) : (
+                                <Copy size={16} />
+                            )}
+
+                            {copied ? "Copied!" : "Retrieve HTML"}
+                        </button>
+
+                    </div>
+
+                    {/* Announcement HTML */}
+                    <iframe
+                        title="announcement"
+                        srcDoc={announcement.html}
+                        sandbox=""
+                        className="w-full border border-gray-300 rounded bg-white"
+                        style={{ height: "600px" }}
+                    />
+                </>
+            )}
+
+        </div>
+    );
 }

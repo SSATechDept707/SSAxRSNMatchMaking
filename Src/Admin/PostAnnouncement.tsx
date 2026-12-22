@@ -1,50 +1,74 @@
 
 import { useState, useRef } from "react";
 import {
-    ClipboardPaste,
-    Upload,
-    Eye,
-    Code2,
-    RotateCcw,
+    Copy,
+    Check,
     Save,
+    RotateCcw,
+    Code2,
+    Upload,
 } from "lucide-react";
 
+type Receiver = "candidates" | "member_companies" | "both";
+
 export default function PostAnnouncement() {
+    const [title, setTitle] = useState("");
+    const [date, setDate] = useState(
+        new Date().toISOString().split("T")[0]
+    );
+    const [receiver, setReceiver] = useState<Receiver>("both");
+
     const [html, setHtml] = useState("");
-    const [showPreview, setShowPreview] = useState(true);
-    const [message, setMessage] = useState("");
+    const [copied, setCopied] = useState(false);
+    const [isEdited, setIsEdited] = useState(false);
+    const [syncMessage, setSyncMessage] = useState<{
+        type: "success" | "error";
+        text: string;
+    } | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Paste HTML from clipboard
-    const handlePaste = async () => {
+    const handleCopy = async () => {
         try {
             const clipboardText = await navigator.clipboard.readText();
 
             if (!clipboardText.trim()) {
-                setMessage("Clipboard is empty.");
+                setSyncMessage({
+                    type: "error",
+                    text: "Your clipboard is empty.",
+                });
                 return;
             }
 
             setHtml(clipboardText);
-            setMessage("HTML pasted successfully.");
-        } catch {
-            setMessage("Unable to access clipboard. Please paste manually.");
+            setIsEdited(false);
+            setCopied(true);
+            setSyncMessage(null);
+
+            setTimeout(() => setCopied(false), 2000);
+        } catch (error) {
+            console.error("Failed to paste HTML:", error);
+
+            setSyncMessage({
+                type: "error",
+                text: "Unable to access clipboard. Please paste your HTML manually.",
+            });
         }
     };
 
-    // Upload an HTML file
+    // Upload HTML file
     const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
 
         if (!file) return;
 
-        const validFile =
-            file.name.endsWith(".html") ||
-            file.name.endsWith(".htm");
-
-        if (!validFile) {
-            setMessage("Please upload an HTML file.");
+        if (!/\.(html|htm)$/i.test(file.name)) {
+            setSyncMessage({
+                type: "error",
+                text: "Please upload a valid HTML file.",
+            });
+            e.target.value = "";
             return;
         }
 
@@ -52,38 +76,85 @@ export default function PostAnnouncement() {
 
         reader.onload = () => {
             setHtml(String(reader.result || ""));
-            setMessage(`${file.name} uploaded successfully.`);
+            setIsEdited(false);
+            setSyncMessage({
+                type: "success",
+                text: `${file.name} uploaded successfully.`,
+            });
         };
 
         reader.onerror = () => {
-            setMessage("Unable to read this file.");
+            setSyncMessage({
+                type: "error",
+                text: "Unable to read the uploaded file.",
+            });
         };
 
         reader.readAsText(file);
-
-        // Allow uploading the same file again
         e.target.value = "";
     };
 
-    const handleReset = () => {
+    // Reset HTML
+    const handleResetHtml = () => {
         setHtml("");
-        setMessage("");
+        setIsEdited(false);
+        setSyncMessage(null);
     };
 
-    const handlePublish = () => {
-        if (!html.trim()) {
-            setMessage("Please add your announcement HTML first.");
+    // Publish announcement
+    const handlePublish = async () => {
+        if (!title.trim() || !html.trim()) {
+            setSyncMessage({
+                type: "error",
+                text: "Please enter an announcement title and HTML content.",
+            });
             return;
         }
 
-        // Connect this to your announcement API later
-        console.log("Announcement HTML:", html);
+        try {
+            const res = await fetch("/api/announcements", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    title,
+                    date,
+                    html,
+                    receiver,
+                }),
+            });
 
-        setMessage("HTML is ready to publish.");
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to publish announcement.");
+            }
+
+            setSyncMessage({
+                type: "success",
+                text: "Announcement published successfully!",
+            });
+
+            setTitle("");
+            setHtml("");
+            setIsEdited(false);
+
+        } catch (error) {
+            console.error("Failed to publish announcement:", error);
+
+            setSyncMessage({
+                type: "error",
+                text:
+                    error instanceof Error
+                        ? error.message
+                        : "Something went wrong.",
+            });
+        }
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="p-6">
             <div className="max-w-6xl mx-auto">
 
                 {/* Header */}
@@ -92,29 +163,87 @@ export default function PostAnnouncement() {
                         Post Announcement
                     </h1>
                     <p className="text-sm text-gray-500 mt-1">
-                        Create an announcement by pasting or uploading HTML.
+                        Create and publish announcements to portal users.
                     </p>
                 </div>
 
-                {/* Editor */}
-                <div className="bg-white border border-gray-200 rounded-xl p-5">
+                {/* Announcement Details */}
+                <div className="bg-white border border-gray-200 rounded-lg p-5 mb-5">
+                    <h2 className="font-semibold text-gray-800 mb-4">
+                        Announcement Details
+                    </h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Announcement Title
+                            </label>
+                            <input
+                                type="text"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                placeholder="Enter announcement title"
+                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Announcement Date
+                            </label>
+                            <input
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Recipients
+                            </label>
+                            <select
+                                value={receiver}
+                                onChange={(e) =>
+                                    setReceiver(e.target.value as Receiver)
+                                }
+                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                            >
+                                <option value="both">All Users</option>
+                                <option value="candidates">Candidates</option>
+                                <option value="member_companies">Member Companies</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {/* HTML Builder */}
+                <div className="bg-white border border-gray-200 rounded-lg p-5">
+
+                    <h2 className="font-semibold text-gray-800 mb-4">
+                        Announcement Content
+                    </h2>
 
                     {/* Toolbar */}
-                    <div className="flex flex-wrap gap-2 mb-4">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
 
                         <button
-                            onClick={handlePaste}
-                            className="flex items-center gap-2 px-3 py-2 bg-indigo-800 text-white text-sm rounded-lg hover:bg-indigo-900"
+                            type="button"
+                            onClick={handleCopy}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-800 text-white text-sm rounded font-medium hover:bg-indigo-900"
                         >
-                            <ClipboardPaste size={16} />
-                            Paste HTML
+                            {copied ? <Check size={15} /> : <Copy size={15} />}
+                            {copied ? "Pasted!" : "Paste HTML"}
                         </button>
 
                         <button
+                            type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded font-medium hover:bg-gray-50"
                         >
-                            <Upload size={16} />
+                            <Upload size={15} />
                             Upload HTML
                         </button>
 
@@ -127,67 +256,72 @@ export default function PostAnnouncement() {
                         />
 
                         <button
-                            onClick={() => setShowPreview(!showPreview)}
-                            className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
+                            type="button"
+                            onClick={handleResetHtml}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded font-medium hover:bg-gray-50"
                         >
-                            <Eye size={16} />
-                            {showPreview ? "Hide Preview" : "Show Preview"}
+                            <RotateCcw size={15} />
+                            Clear HTML
                         </button>
 
-                        <button
-                            onClick={handleReset}
-                            className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
-                        >
-                            <RotateCcw size={16} />
-                            Clear
-                        </button>
                     </div>
 
-                    {/* Message */}
-                    {message && (
-                        <p className="text-sm text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-4">
-                            {message}
+                    {isEdited && (
+                        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mb-3">
+                            You have manually edited the HTML.
                         </p>
                     )}
 
-                    {/* HTML Editor */}
-                    <div className="mb-5">
-                        <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                            <Code2 size={16} />
-                            Raw HTML
-                        </label>
-
-                        <textarea
-                            value={html}
-                            onChange={(e) => setHtml(e.target.value)}
-                            placeholder="Paste your HTML code here..."
-                            spellCheck={false}
-                            className="w-full h-80 border border-gray-300 rounded-lg p-4 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                    </div>
+                    {syncMessage && (
+                        <p
+                            className={`text-xs rounded px-2 py-1.5 mb-3 border ${
+                                syncMessage.type === "success"
+                                    ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                                    : "text-red-700 bg-red-50 border-red-200"
+                            }`}
+                        >
+                            {syncMessage.text}
+                        </p>
+                    )}
 
                     {/* Preview */}
-                    {showPreview && (
-                        <div>
-                            <h2 className="text-sm font-semibold text-gray-700 mb-2">
-                                Live Preview
-                            </h2>
+                    <p className="text-xs text-gray-500 mb-2">
+                        Live Preview:
+                    </p>
 
-                            <iframe
-                                title="Announcement Preview"
-                                srcDoc={html}
-                                sandbox=""
-                                className="w-full h-[500px] border border-gray-300 rounded-lg bg-white"
-                            />
-                        </div>
-                    )}
+                    <iframe
+                        title="Announcement Preview"
+                        srcDoc={html}
+                        sandbox=""
+                        className="w-full border border-gray-300 rounded"
+                        style={{ height: "500px" }}
+                    />
+
+                    {/* Raw HTML */}
+                    <p className="text-xs text-gray-500 mt-4 mb-2 flex items-center gap-1">
+                        <Code2 size={13} />
+                        Raw HTML (editable — changes update the preview):
+                    </p>
+
+                    <textarea
+                        className="w-full border border-gray-300 rounded p-2 text-xs font-mono"
+                        style={{ height: "220px" }}
+                        value={html}
+                        onChange={(e) => {
+                            setHtml(e.target.value);
+                            setIsEdited(true);
+                            setSyncMessage(null);
+                        }}
+                        spellCheck={false}
+                        placeholder="Paste or upload your HTML here..."
+                    />
 
                     {/* Publish */}
                     <div className="flex justify-end mt-5">
                         <button
+                            type="button"
                             onClick={handlePublish}
-                            disabled={!html.trim()}
-                            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-800 text-white text-sm font-medium rounded-lg hover:bg-indigo-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-5 py-2 bg-indigo-800 text-white text-sm rounded font-medium hover:bg-indigo-900"
                         >
                             <Save size={16} />
                             Publish Announcement
