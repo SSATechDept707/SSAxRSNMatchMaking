@@ -437,12 +437,12 @@ async function getUsersSentApplications(sql) {
 
       COUNT(*) FILTER (
         WHERE hired_fulltime = TRUE
-          AND attachment_placed IS NOT TRUE
+          AND attachment_placed = FALSE
       )::int AS fulltime_only,
 
       COUNT(*) FILTER (
         WHERE attachment_placed = TRUE
-          AND hired_fulltime IS NOT TRUE
+          AND hired_fulltime = FALSE
       )::int AS attachment_only,
 
       COUNT(*) FILTER (
