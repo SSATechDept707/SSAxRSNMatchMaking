@@ -6,15 +6,15 @@ type AppRow = {
     candidates: number
 };
 
-type breakdown = {
+type Breakdown = {
     both_type: number;
     prehire_only: number;
     permanent_only: number;
     unclassified: number;
 
     both_outcomes: number;
-    fulltime_onky: number;
-    attachement_only: number;
+    fulltime_only: number;
+    attachment_only: number;
     neither_outcome: number;
     //basically applicants not yet accepted
     outcome_not_recorded: number;
