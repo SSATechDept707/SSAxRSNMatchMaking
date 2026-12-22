@@ -80,9 +80,9 @@ export default async function handler(req, res) {
       }
 
       if (req.query.analytics) {
-        const applications = await getUsersSentApplications(sql);
-        return res.status(200).json({ applications });
-      }
+        const data = await getUsersSentApplications(sql);
+        return res.status(200).json(data);
+    }
 
       return res.status(400).json({ error: "Unknown request" });
     }
