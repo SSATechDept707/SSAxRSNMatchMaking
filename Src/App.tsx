@@ -13,6 +13,7 @@ import CandidateHome from "./Candidates/Homepage";
 import AdminDashboard from "./Admin/Dashboard";
 import CandidateProfile from "./Profile/Candidate";
 import MemberProfile from "./Profile/Member";
+import PostAnnouncements from "./Admin/PostAnnouncement";
 
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
         </Route>
         <Route element={<RequireRole role="admin" />}>
           <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
+          <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
         </Route>
 
       </Routes>
