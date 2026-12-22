@@ -57,7 +57,7 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
     const navigate = useNavigate();
 
     const [latestAnnouncement, setLatestAnnouncement] = useState<latestAnnouncement | null>(null);
-    const [announcementsLoading, setAnnouncementsLoading] = useState(true);
+    const [announcementLoading, setAnnouncementLoading] = useState(true);
     const unreadCount = notifications.filter((n) => !n.is_read).length;
 
 
