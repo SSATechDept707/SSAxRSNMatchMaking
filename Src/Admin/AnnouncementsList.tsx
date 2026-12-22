@@ -1,8 +1,7 @@
-
 import { useState, useEffect } from "react";
-import { Archive, Plus, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Archive, Plus } from "lucide-react";
 
-// Announcement type
 type Announcement = {
     id: number;
     title: string;
@@ -17,9 +16,9 @@ type Props = {
 export default function AdminAnnouncements({ onSelect }: Props) {
     const [records, setRecords] = useState<Announcement[]>([]);
     const [loading, setLoading] = useState(true);
-    const [showPostForm, setShowPostForm] = useState(false);
 
-    // Load published announcements
+    const navigate = useNavigate();
+
     const loadAnnouncements = async () => {
         setLoading(true);
 
@@ -44,23 +43,6 @@ export default function AdminAnnouncements({ onSelect }: Props) {
         loadAnnouncements();
     }, []);
 
-    // Show posting form
-    if (showPostForm) {
-        return (
-            <div className="p-6">
-                <button
-                    onClick={() => setShowPostForm(false)}
-                    className="flex items-center gap-2 text-sm text-gray-600 mb-5 hover:text-indigo-800"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Past Issues
-                </button>
-
-                {/* Put your existing PostAnnouncement form JSX here */}
-            </div>
-        );
-    }
-
     return (
         <div className="p-6">
             <div className="max-w-6xl mx-auto">
@@ -77,7 +59,7 @@ export default function AdminAnnouncements({ onSelect }: Props) {
                     </div>
 
                     <button
-                        onClick={() => setShowPostForm(true)}
+                        onClick={() => navigate("/Admin/PostAnnouncement")}
                         className="flex items-center gap-2 px-4 py-2 bg-indigo-800 text-white text-sm rounded-md hover:bg-indigo-900"
                     >
                         <Plus size={16} />
