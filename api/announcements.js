@@ -29,19 +29,34 @@ export default async function handler(req, res) {
 
         // GET: Retrieve announcements for logged-in user
         if (req.method === "GET") {
+
+            // Admin retrieves all published announcements
+            if (s.role === "admin") {
+                const rows = await sql`
+                    SELECT
+                        id,
+                        title,
+                        date,
+                        receiver
+                    FROM announcements
+                    ORDER BY date DESC, id DESC
+                `;
+        
+                return res.status(200).json(rows);
+            }
+        
+            // Users retrieve announcements intended for them
             if (!["candidate", "member"].includes(s.role)) {
                 return res.status(403).json({
                     error: "Not allowed"
                 });
             }
-
+        
             const id = req.query?.id;
-
             const rows = await getAnnouncements(sql, s, id);
-
+        
             return res.status(200).json(rows);
         }
-
         // PATCH: Mark announcement as read
         if (req.method === "PATCH") {
             if (!["candidate", "member"].includes(s.role)) {

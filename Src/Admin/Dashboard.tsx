@@ -6,7 +6,7 @@ import VerifyUsers from "./VerifyUsers";
 import ManageUsers from "./ManageUsers";
 import CreateAdminModal from "./CreateAdminModal";
 import Analytics from "./Analytics";
-import PostAnnouncement from "./PostAnnouncement"
+import AnnouncementsList from "./AnnouncementsList"
 
 type Section = "data" | "verify" | "manage" | "announcements";
 
@@ -69,7 +69,7 @@ export default function Dashboard() {
                     {section === "data" && <Analytics />}
                     {section === "verify" && <VerifyUsers />}
                     {section === "manage" && <ManageUsers />}
-                    {section === "announcements" && <PostAnnouncement />}
+                    {section === "announcements" && <AnnouncementsList />}
                 </main>
             </div>
 

@@ -118,10 +118,10 @@ export default function PostAnnouncement() {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    title,
-                    date,
+                    issueTitle: title,
+                    issueDate: date,
                     html,
-                    receiver,
+                    receiverRole: receiver,
                 }),
             });
 
