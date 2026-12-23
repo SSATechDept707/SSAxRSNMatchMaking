@@ -110,6 +110,8 @@ async function getNotifications(sql, r) {
     `;
 }
 
+
+// mark
 async function markAsRead(sql, r, notificationId) {
     // Make sure the notification belongs to this user / company
     const owned =
