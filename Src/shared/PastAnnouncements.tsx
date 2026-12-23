@@ -1,7 +1,7 @@
 //This is that records list
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Archive, ArrowLeft, ArrowRight } from "lucide-react";
+import { Archive, ArrowLeft } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 
 type Announcement = {
@@ -89,7 +89,7 @@ export default function PastAnnouncements({ role }: Props) {
                 hover:bg-white hover:text-[#262261] hover:border-white
                 hover:shadow-md"
                                 >
-                                    <ArrowRight
+                                    <ArrowLeft
                                         size={16}
                                         className="transition-transform group-hover:translate-x-1"
                                     />

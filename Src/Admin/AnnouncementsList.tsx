@@ -69,7 +69,7 @@ shadow-sm backdrop-blur-sm transition-all duration-200
 hover:bg-white hover:text-[#262261] hover:border-white
 hover:shadow-md"
                         >
-                            <ArrowRight
+                            <ArrowLeft
                                 size={16}
                                 className="transition-transform group-hover:translate-x-1"
                             />
