@@ -1,7 +1,7 @@
 //this is to view a singular issue
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Copy, Check } from "lucide-react";
+import { ArrowRight, ArrowLeft, Copy, Check } from "lucide-react";
 
 type Announcement = {
     id: number;
@@ -69,6 +69,16 @@ export default function ViewAnnouncements({ role }: Props) {
         }
     };
 
+    const handleBacktoHome = () => {
+        if (role === "admin") {
+            navigate("/Admin/Dashboard");
+        } else if (role === "candidate") {
+            navigate("/Candidates/Homepage");
+        } else {
+            navigate("/Members/Homepage");
+        }
+    }
+
     if (loading) {
         return <div className="p-6 text-sm text-gray-500">Loading announcement...</div>;
     }
@@ -76,9 +86,13 @@ export default function ViewAnnouncements({ role }: Props) {
     if (!announcement) {
         return (
             <div className="p-6">
-                <p className="text-gray-500 mb-4">Announcement not found.</p>
-                <button onClick={handleBack} className="text-indigo-700">
+                <p className="text-white mb-4">Announcement not found.</p>
+                <button onClick={handleBack} className="text-white">
                     Back to Past Issues
+                </button>
+
+                <button onClick={handleBacktoHome} className="text-white">
+                    Back to Homepage
                 </button>
             </div>
         );
@@ -92,13 +106,20 @@ export default function ViewAnnouncements({ role }: Props) {
                     <div>
                         <button
                             onClick={handleBack}
-                            className="flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-700 mb-3"
+                            className="flex items-center gap-2 text-sm text-white hover:text-indigo-700 mb-3"
                         >
                             <ArrowLeft size={16} />
                             Back to Past Issues
                         </button>
+                        <button
+                            onClick={handleBacktoHome}
+                            className="flex items-center gap-2 text-sm text-white hover:text-indigo-700 mb-3"
+                        >
+                            <ArrowRight size={16} />
+                            Back to Homepage
+                        </button>
 
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-bold text-White">
                             {announcement.title}
                         </h1>
 
