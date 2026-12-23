@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, ArrowLeft, Copy, Check } from "lucide-react";
+import { useAuth } from "../auth/AuthContext";
 
 type Announcement = {
     id: number;
@@ -22,6 +23,7 @@ export default function ViewAnnouncements({ role }: Props) {
     const [announcement, setAnnouncement] = useState<Announcement | null>(null);
     const [loading, setLoading] = useState(true);
     const [copied, setCopied] = useState(false);
+    const { setRole, logout } = useAuth();
 
     useEffect(() => {
         const loadAnnouncement = async () => {
