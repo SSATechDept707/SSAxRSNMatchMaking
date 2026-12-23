@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PostJobModal from "./PostJobModal";
 import DOMPurify from "dompurify";
 import ViewApplicantsModal from "./ViewApplicantsModal";
-import NotificationsModal from "../shared/NotificationsModal";
+import NotificationsModal, {type Notification} from "../shared/NotificationsModal";
 
 const role = "member";
 
@@ -64,7 +64,7 @@ export default function Homepage() {
 
 const handleReadNotification = async (id: number) => {
     try {
-        const res = await fetch("/api/notification", {
+        const res = await fetch("/api/notifications", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -78,7 +78,7 @@ const handleReadNotification = async (id: number) => {
             throw new Error("Failed to mark notifications as read");    
         }
 
-        setNotifications((prev) => prev.map((notification) => notification.id === id ? {...notification, is_Read: true} : notification));
+        setNotifications((prev) => prev.map((notification) => notification.id === id ? {...notification, is_read: true} : notification));
     
     } catch(error) {
         console.error(error);
@@ -103,13 +103,15 @@ const handleReadNotification = async (id: number) => {
     }
 
     useEffect(() => {
+        if (!showNotifications) return;
+    
         async function loadNotifications() {
             const data = await fetchNotifications();
             setNotifications(data);
         }
-
+    
         loadNotifications();
-    }, []);
+    }, [showNotifications]);
 
 
 
@@ -135,7 +137,6 @@ const handleReadNotification = async (id: number) => {
                     <button 
                       type="button"
                     onClick={() => setShowNotifications(true)}
-                    onRead={handleReadNotification}
                     className="text-gray-500 hover:text-[#262261] transition-colors"
                     aria-label="Notifications"
                     >
@@ -308,6 +309,7 @@ const handleReadNotification = async (id: number) => {
                 <NotificationsModal
                     notifications={notifications}
                     onClose={() => setShowNotifications(false)}
+                    onRead={handleReadNotification}
                     role={role}
                 />
             )}
