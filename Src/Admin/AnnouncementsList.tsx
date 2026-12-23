@@ -89,12 +89,12 @@ hover:shadow-md"
                         </div>
 
                         <button
-                            onClick={() => navigate("/Admin/PostAnnouncement")}
+                            onClick={    <PostAnnouncement />}
                             className="flex items-center gap-2 px-4 py-2 bg-indigo-800 text-white text-sm rounded-md hover:bg-indigo-900"
                         >
                             <Plus size={16} />
                             Post New Announcement
-                            <PostAnnouncement /> </button>
+                         </button>
                     </div>
 
                     <div className="bg-white border border-gray-200 rounded-lg p-5">
