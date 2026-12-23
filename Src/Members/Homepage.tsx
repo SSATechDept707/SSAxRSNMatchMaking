@@ -135,6 +135,7 @@ const handleReadNotification = async (id: number) => {
                     <button 
                       type="button"
                     onClick={() => setShowNotifications(true)}
+                    onRead={handleReadNotification}
                     className="text-gray-500 hover:text-[#262261] transition-colors"
                     aria-label="Notifications"
                     >
@@ -307,7 +308,6 @@ const handleReadNotification = async (id: number) => {
                 <NotificationsModal
                     notifications={notifications}
                     onClose={() => setShowNotifications(false)}
-                    onRead={handleReadNotification}
                     role={role}
                 />
             )}
