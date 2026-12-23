@@ -168,7 +168,7 @@ async function getListOfCompanyNames(sql) {
     ORDER BY company_name`;
 }
 
-async function createAdmin(sql, { email, password, companyId, role, username }) {
+async function createAdmin(sql, { email, password, role, username }) {
   if (!email || !password || !username) throw httpError(400, "Missing fields");
   checkPassword(password);
 
@@ -176,18 +176,17 @@ async function createAdmin(sql, { email, password, companyId, role, username }) 
   if (!normalized.includes("@")) throw httpError(400, "Invalid email");
 
   const hash = await bcrypt.hash(password, 10);
-  const cid = companyId ? parseId(companyId) : null; // "" or null → null
+ 
 
   const [row] = await sql`
-    INSERT INTO admins (email, passwd, company_id, role, username)
+    INSERT INTO admins (email, passwd, role, username)
     VALUES (
       ${normalized},
       ${hash},
-      ${cid ?? null},
       'Admin',
       ${username.trim()}
     )
-    RETURNING id, email, company_id, role, username`;
+    RETURNING id, email, role, username`;
   return row;
 }
 
