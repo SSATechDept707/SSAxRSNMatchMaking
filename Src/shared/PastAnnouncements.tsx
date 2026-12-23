@@ -1,7 +1,7 @@
 //This is that records list
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Archive } from "lucide-react";
+import { Archive, ArrowLeft, ArrowRight } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 
 type Announcement = {
