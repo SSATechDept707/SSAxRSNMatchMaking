@@ -53,16 +53,6 @@ export default function PastAnnouncements({ role }: Props) {
     };
 
 
-    const handleBack = () => {
-        if (role === "admin") {
-            navigate("/Admin/Announcements");
-        } else if (role === "candidate") {
-            navigate("/Candidates/Announcements");
-        } else {
-            navigate("/Members/Announcements");
-        }
-    };
-
     const handleBacktoHome = () => {
         if (role === "admin") {
             navigate("/Admin/Dashboard");
@@ -90,20 +80,6 @@ export default function PastAnnouncements({ role }: Props) {
         <div className="p-6">
             <div className="max-w-6xl mx-auto">
             <div className="flex flex-wrap items-center gap-3 mb-5">
-                                <button
-                                    onClick={handleBack}
-                                    className="group flex items-center gap-2 px-3.5 py-2 rounded-lg
-                border border-white/30 bg-white/10 text-white text-sm font-medium
-                shadow-sm backdrop-blur-sm transition-all duration-200
-                hover:bg-white hover:text-[#262261] hover:border-white
-                hover:shadow-md"
-                                >
-                                    <ArrowLeft
-                                        size={16}
-                                        className="transition-transform group-hover:-translate-x-1"
-                                    />
-                                    Past Issues
-                                </button>
 
                                 <button
                                     onClick={handleBacktoHome}
