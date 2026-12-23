@@ -99,55 +99,92 @@ export default function ViewAnnouncements({ role }: Props) {
     }
 
     return (
-        <div className="p-6">
-            <div className="max-w-6xl mx-auto">
+        <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
+            {/* header: logo left, greeting right */}
+            <header className="h-[60px] shrink-0 bg-white flex items-center justify-between px-6 z-10">
+                <img
+                    src="/images/Header Logos.png"
+                    alt="header logos"
+                    className="h-[65px] w-auto"
+                />
+                <div className="flex flex-col text-black items-center gap-1">
+                    <span className="text-xs font-semibold">hello, {firstName}!</span>
+                    <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
+                        Log out
+                    </button>
+                </div>
+            </header>
+            <div className="p-6">
+                <div className="max-w-6xl mx-auto">
 
-                <div className="flex items-center justify-between mb-6">
-                    <div>
-                        <button
-                            onClick={handleBack}
-                            className="flex items-center gap-2 text-sm text-white hover:text-indigo-700 mb-3"
-                        >
-                            <ArrowLeft size={16} />
-                            Back to Past Issues
-                        </button>
-                        <button
-                            onClick={handleBacktoHome}
-                            className="flex items-center gap-2 text-sm text-white hover:text-indigo-700 mb-3"
-                        >
-                            <ArrowRight size={16} />
-                            Back to Homepage
-                        </button>
+                    <div className="flex items-start justify-between mb-6">
+                        <div>
+                            {/* Navigation buttons */}
+                            <div className="flex flex-wrap items-center gap-3 mb-5">
+                                <button
+                                    onClick={handleBack}
+                                    className="group flex items-center gap-2 px-3.5 py-2 rounded-lg
+                border border-white/30 bg-white/10 text-white text-sm font-medium
+                shadow-sm backdrop-blur-sm transition-all duration-200
+                hover:bg-white hover:text-[#262261] hover:border-white
+                hover:shadow-md"
+                                >
+                                    <ArrowLeft
+                                        size={16}
+                                        className="transition-transform group-hover:-translate-x-1"
+                                    />
+                                    Past Issues
+                                </button>
 
-                        <h1 className="text-2xl font-bold text-White">
-                            {announcement.title}
-                        </h1>
+                                <button
+                                    onClick={handleBacktoHome}
+                                    className="group flex items-center gap-2 px-3.5 py-2 rounded-lg
+                border border-white/30 bg-white/10 text-white text-sm font-medium
+                shadow-sm backdrop-blur-sm transition-all duration-200
+                hover:bg-white hover:text-[#262261] hover:border-white
+                hover:shadow-md"
+                                >
+                                    <ArrowRight
+                                        size={16}
+                                        className="transition-transform group-hover:translate-x-1"
+                                    />
+                                    Homepage
+                                </button>
+                            </div>
 
-                        <p className="text-sm text-gray-500 mt-1">
-                            {new Date(announcement.date).toLocaleDateString()}
-                        </p>
+                            <h1 className="text-2xl font-bold text-white">
+                                {announcement.title}
+                            </h1>
+
+                            <p className="text-sm text-white/60 mt-1">
+                                {new Date(announcement.date).toLocaleDateString()}
+                            </p>
+                        </div>
+
+                        {role === "admin" && (
+                            <button
+                                onClick={handleCopyHTML}
+                                className="flex items-center gap-2 px-4 py-2.5
+            bg-white text-[#262261] text-sm font-semibold rounded-lg
+            shadow-md transition-all duration-200
+            hover:bg-indigo-50 hover:shadow-lg active:scale-95"
+                            >
+                                {copied ? <Check size={16} /> : <Copy size={16} />}
+                                {copied ? "Copied!" : "Copy HTML"}
+                            </button>
+                        )}
                     </div>
 
-                    {role === "admin" && (
-                        <button
-                            onClick={handleCopyHTML}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-800 text-white text-sm rounded-md hover:bg-indigo-900"
-                        >
-                            {copied ? <Check size={16} /> : <Copy size={16} />}
-                            {copied ? "Copied!" : "Copy HTML"}
-                        </button>
-                    )}
-                </div>
+                    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                        <iframe
+                            title="Announcement Preview"
+                            srcDoc={announcement.html}
+                            sandbox=""
+                            className="w-full min-h-[800px] border-0"
+                        />
+                    </div>
 
-                <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                    <iframe
-                        title="Announcement Preview"
-                        srcDoc={announcement.html}
-                        sandbox=""
-                        className="w-full min-h-[800px] border-0"
-                    />
                 </div>
-
             </div>
         </div>
     );
