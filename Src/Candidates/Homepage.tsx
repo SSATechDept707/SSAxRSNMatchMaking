@@ -103,7 +103,28 @@ export default function CandidateHome() {
         };
     }, [setRole]);
 
-
+    const handleReadNotification = async (id: number) => {
+        try {
+            const res = await fetch("/api/notifications", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    notificationId: id,
+                }),
+            });
+    
+            if (!res.ok) {
+                throw new Error("Failed to mark notifications as read");    
+            }
+    
+            setNotifications((prev) => prev.map((notification) => notification.id === id ? {...notification, is_read: true} : notification));
+        
+        } catch(error) {
+            console.error(error);
+        }
+    }
     async function fetchNotifications() {
 
         try {
@@ -123,14 +144,15 @@ export default function CandidateHome() {
         }
     }
     useEffect(() => {
+        if (!showNotifications) return;
+    
         async function loadNotifications() {
             const data = await fetchNotifications();
             setNotifications(data);
         }
-
+    
         loadNotifications();
-    }, []);
-
+    }, [showNotifications]);
 
     async function handleSubmitCv(job: Job) {
         try {
@@ -847,7 +869,7 @@ export default function CandidateHome() {
                         <NotificationsModal
                             notifications={notifications}
                             onClose={() => setShowNotifications(false)}
-                            onRead={(id) => {console.log("Read notification:", id);}}
+                            onRead={handleReadNotification}
                             role={role}
                         />
                     )}
