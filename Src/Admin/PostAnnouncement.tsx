@@ -11,7 +11,13 @@ import {
 
 type Receiver = "candidates" | "member_companies" | "both";
 
-export default function PostAnnouncement() {
+type Props = {
+    onBack: () => void;
+    onSuccess: () => void;
+}
+
+
+export default function PostAnnouncement({onBack, onSuccess}: Props) {
     const [title, setTitle] = useState("");
     const [date, setDate] = useState(
         new Date().toISOString().split("T")[0]
