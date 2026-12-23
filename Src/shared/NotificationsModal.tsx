@@ -319,13 +319,6 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
                         )}
                     </section>
                 </div>
-
-                {/* Footer */}
-                <footer className="border-t border-gray-100 px-6 py-4">
-                    <p className="text-center text-xs text-gray-400">
-                        SSA Member Portal
-                    </p>
-                </footer>
             </aside>
         </div>
     );
