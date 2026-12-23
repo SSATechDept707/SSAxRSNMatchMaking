@@ -44,22 +44,19 @@ export default function AdminAnnouncements({ onSelect }: Props) {
     useEffect(() => {
         loadAnnouncements();
     }, []);
+ 
 
+    const handleBacktoHome = () => {
+        if (role === "admin") {
+            navigate("/Admin/Dashboard");
+        } else if (role === "candidate") {
+            navigate("/Candidates/Homepage");
+        } else {
+            navigate("/Members/Homepage");
+        }
+    }
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
-            {/* header: logo left, greeting right */}
-            <header className="h-[60px] shrink-0 bg-white flex items-center justify-between px-6 z-10">
-                <img
-                    src="/images/Header Logos.png"
-                    alt="header logos"
-                    className="h-[65px] w-auto"
-                />
-                <div className="flex flex-col text-black items-center gap-1">
-                    <button type="button" onClick={logout} className="text-[11px] underline text-gray-500">
-                        Log out
-                    </button>
-                </div>
-            </header>
             <div className="p-6">
                 <div className="max-w-6xl mx-auto">
                     <div className="flex flex-wrap items-center gap-3 mb-5">
