@@ -1,4 +1,3 @@
-import { neon } from "@neondatabase/serverless";
 import { getSession, clearSession } from "./lib/session.js";
 
 export default function handler(req, res) {
