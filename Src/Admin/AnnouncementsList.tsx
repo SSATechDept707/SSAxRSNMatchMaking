@@ -1,8 +1,8 @@
 
 import { useState, useEffect } from "react";
 import PostAnnouncement from "./PostAnnouncement";
-import ViewAnnouncements from "./ViewAnnouncements";
-import { Archive, Plus, ArrowLeft } from "lucide-react";
+import ViewAnnouncements from "../shared/ViewAnnouncements";
+import { Archive, Plus, ArrowLeft } from "lucide-react"; 
 
 type Announcement = {
     id: number;
