@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import PostAnnouncement from "./PostAnnouncement";
+import ViewAnnouncements from "./ViewAnnouncements";
 import { Archive, Plus, ArrowLeft } from "lucide-react";
 
 type Announcement = {
@@ -14,10 +15,11 @@ type Props = {
     onSelect: (id: number) => void;
 };
 
-export default function AnnouncementsList({ onSelect }: Props) {
+export default function AnnouncementsList() {
     const [records, setRecords] = useState<Announcement[]>([]);
     const [loading, setLoading] = useState(true);
     const [showPostPage, setShowPostPage] = useState(false);
+    const [selectedId, setSelectedIs] = useState<number | null>(null);
 
     const loadAnnouncements = async () => {
         setLoading(true);
@@ -43,6 +45,16 @@ export default function AnnouncementsList({ onSelect }: Props) {
         loadAnnouncements();
     }, []);
 
+    if (selectedId !== null) {
+        return (
+            <ViewAnnouncements
+                role="admin"
+                onBack={() => setSelectedId(null)}
+                id={selectedId}
+            />
+        );
+    }
+
     // Show Post Announcement page
     if (showPostPage) {
         return (
@@ -63,7 +75,7 @@ export default function AnnouncementsList({ onSelect }: Props) {
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-2xl font-bold  text-[#262261]">
+                        <h1 className="text-2xl font-bold text-gray-900">
                             Announcements
                         </h1>
 
@@ -123,7 +135,7 @@ export default function AnnouncementsList({ onSelect }: Props) {
                         {records.map((record) => (
                             <button
                                 key={record.id}
-                                onClick={() => onSelect(record.id)}
+                                onClick={() => setSelectedId(record.id)}
                                 className="w-full text-left px-4 py-4 rounded-lg
                                 border border-gray-200 transition-all
                                 hover:bg-indigo-50/50 hover:border-indigo-200"

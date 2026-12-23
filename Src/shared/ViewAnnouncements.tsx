@@ -14,9 +14,12 @@ type Announcement = {
 
 type Props = {
     role: "admin" | "candidate" | "member";
+    id?: number;
+    onBack?: () => void
 };
 
-export default function ViewAnnouncements({ role }: Props) {
+export default function ViewAnnouncements({ role, id: propId, onBack }: Props) {
+    const { id: routeId } = useParams<{ id: string }>();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
@@ -62,6 +65,10 @@ export default function ViewAnnouncements({ role }: Props) {
     };
 
     const handleBack = () => {
+        if (role === "admin" && onBack) {
+            onBack();
+            return;
+        }
         if (role === "admin") {
             navigate("/Admin/Announcements");
         } else if (role === "candidate") {
