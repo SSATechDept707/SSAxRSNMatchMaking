@@ -62,7 +62,7 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
 
 
     useEffect(() => {
-        const loadLatestAnnouncement = () => {
+        const loadLatestAnnouncement = async () => {
             try {
                 const res = await fetch("/api/announcements?latest=true");
     
@@ -70,7 +70,7 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
                     throw new Error("Failed to load latest announcement");
                 }
     
-                const data = await res.json();
+                const data = res.json();
                 setLatestAnnouncement(data);
             } catch (error) {
                 console.error(error);
