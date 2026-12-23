@@ -56,13 +56,13 @@ function timeAgo(dateString: string): string {
 export default function NotificationsModal({ notifications, onClose, onRead, role}: Props) {
     const navigate = useNavigate();
 
-    const [latestAnnouncement, setLatestAnnouncement] = useState<latestAnnouncement | null>(null);
+    const [latestAnnouncement, setLatestAnnouncement] = useState<LatestAnnouncements  | null>(null);
     const [announcementLoading, setAnnouncementLoading] = useState(true);
     const unreadCount = notifications.filter((n) => !n.is_read).length;
 
 
     useEffect(() => {
-        const loadLatestAnnouncement = async () => {
+        const loadLatestAnnouncement = () => {
             try {
                 const res = await fetch("/api/announcements?latest=true");
     
