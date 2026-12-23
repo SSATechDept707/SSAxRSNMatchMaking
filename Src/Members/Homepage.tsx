@@ -59,7 +59,31 @@ export default function Homepage() {
         loadPostings();
     }, [loadPostings]);
 
+////////////////////////////////////////////////////////
 
+
+const handleReadNotification = async (id: number) => {
+    try {
+        const res = await fetch("/api/notification", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                notificationId: id,
+            }),
+        });
+
+        if (!res.ok) {
+            throw new Error("Failed to mark notifications as read");    
+        }
+
+        setNotifications((prev) => prev.map((notification) => notification.id === id ? {...notification, is_Read: true} : notification));
+    
+    } catch(error) {
+        console.error(error);
+    }
+}
 
     async function fetchNotifications() {
 
@@ -77,6 +101,7 @@ export default function Homepage() {
             return [];
         }
     }
+
     useEffect(() => {
         async function loadNotifications() {
             const data = await fetchNotifications();
@@ -87,6 +112,8 @@ export default function Homepage() {
     }, []);
 
 
+
+    
     return (
         <div className="min-h-screen w-full bg-[#262261] text-white pb-12">
             {/* header section */}
@@ -280,7 +307,7 @@ export default function Homepage() {
                 <NotificationsModal
                     notifications={notifications}
                     onClose={() => setShowNotifications(false)}
-                    onRead={(id) => {console.log("Read notification:", id);}}
+                    onRead={handleReadNotification}
                     role={role}
                 />
             )}
