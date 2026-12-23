@@ -63,7 +63,7 @@ export default function AnnouncementsList({ onSelect }: Props) {
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-bold  text-[#262261]">
                             Announcements
                         </h1>
 
