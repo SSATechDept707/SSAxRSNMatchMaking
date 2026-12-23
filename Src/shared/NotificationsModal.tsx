@@ -62,6 +62,8 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
 
 
     useEffect(() => {
+        let cancelled = false;
+    
         const loadLatestAnnouncement = async () => {
             try {
                 const res = await fetch("/api/announcements?latest=true");
@@ -70,16 +72,28 @@ export default function NotificationsModal({ notifications, onClose, onRead, rol
                     throw new Error("Failed to load latest announcement");
                 }
     
-                const data = res.json();
-                setLatestAnnouncement(data);
+                const data = await res.json();
+    
+                if (!cancelled) {
+                    setLatestAnnouncement(data);
+                }
+    
             } catch (error) {
-                console.error(error);
+                if (!cancelled) {
+                    console.error(error);
+                }
             } finally {
-                setAnnouncementLoading(false);
+                if (!cancelled) {
+                    setAnnouncementLoading(false);
+                }
             }
         };
     
         loadLatestAnnouncement();
+    
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
 

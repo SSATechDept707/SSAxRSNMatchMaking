@@ -34,13 +34,37 @@ export default async function handler(req, res) {
                     return res.status(403).json({ error: "Not allowed" });
                 }
             
-                const rows = await getAnnouncements(sql, s);
+                const userId =
+                    s.role === "candidate"
+                        ? s.candidateId
+                        : s.accountId;
             
-                const latest = rows.sort((a, b) =>
-                    new Date(b.date).getTime() - new Date(a.date).getTime()
-                )[0] ?? null;
+                if (!userId) {
+                    return res.status(401).json({ error: "Invalid session" });
+                }
             
-                return res.status(200).json(latest);
+                const [latest] = await sql`
+                    SELECT
+                        a.id,
+                        a.title,
+                        a.date,
+                        ar.is_read
+            
+                    FROM announcement_reads ar
+            
+                    INNER JOIN announcements a
+                        ON a.id = ar.announcement_id
+            
+                    WHERE
+                        ar.user_id = ${userId}
+                        AND ar.user_role = ${s.role}
+            
+                    ORDER BY a.date DESC, a.id DESC
+            
+                    LIMIT 1
+                `;
+            
+                return res.status(200).json(latest ?? null);
             }
             if (s.role === "admin") {
                 const id = req.query?.id;
