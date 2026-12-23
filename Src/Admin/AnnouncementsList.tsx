@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../auth/AuthContext";
-import { useNavigate } from "react-router-dom";
+import PostAnnouncement from "./PostAnnouncement";
 import { Archive, Plus, ArrowLeft } from "lucide-react";
 
 type Announcement = {
@@ -93,7 +93,7 @@ hover:shadow-md"
                         >
                             <Plus size={16} />
                             Post New Announcement
-                        </button>
+                            <PostAnnouncement /> </button>
                     </div>
 
                     <div className="bg-white border border-gray-200 rounded-lg p-5">

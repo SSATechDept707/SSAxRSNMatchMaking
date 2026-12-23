@@ -162,14 +162,14 @@ export default function PostAnnouncement() {
                     <h1 className="text-2xl font-bold text-gray-900">
                         Post Announcement
                     </h1>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-gray-300 mt-1">
                         Create and publish announcements to portal users.
                     </p>
                 </div>
 
                 {/* Announcement Details */}
                 <div className="bg-white border border-gray-200 rounded-lg p-5 mb-5">
-                    <h2 className="font-semibold text-gray-800 mb-4">
+                    <h2 className="font-semibold text-white mb-4">
                         Announcement Details
                     </h2>
 
