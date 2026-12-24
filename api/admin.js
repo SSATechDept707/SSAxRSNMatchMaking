@@ -398,27 +398,60 @@ function resetPasswordRequest(sql, requestId) {
   return { success: true };
 }
 
-function resetPassword(sql, me) {
-  const [row] = await sql`
-        INSERT INTO requests (
-            candidate_id,
-            member_id,
-            request_type,
-            status
-        )
-        VALUES (
-            ${me.role === "candidate" ? me.id : null},
-            ${me.role === "member" ? me.id : null},
-            'reset_password',
-            'pending'
-        )
-        RETURNING *
-    `;
+async function resetPassword(sql, requestId) {
 
-  return row;
+  const [request] = await sql`
+      SELECT *
+      FROM requests
+      WHERE id = ${requestId}
+      AND request_type = 'reset_password'
+      AND status = 'pending'
+  `;
 
+  if (!request) {
+      throw new Error("Invalid or already processed request.");
+  }
+
+  // Generate temporary password
+  const temporaryPassword = randomBytes(12).toString("base64url");
+
+  // Hash password
+  const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
+
+  // Update candidate account
+  if (request.candidate_id) {
+
+      await sql`
+          UPDATE candidates
+          SET passwd = ${hashedPassword}
+          WHERE id = ${request.candidate_id}
+          AND is_deregistered = FALSE
+      `;
+
+  } 
+  // Update member account
+  else if (request.member_id) {
+
+      await sql`
+          UPDATE company_accounts
+          SET passwd = ${hashedPassword}
+          WHERE id = ${request.member_id}
+          AND is_deregistered = FALSE
+      `;
+  }
+
+  // Mark request as approved
+  await sql`
+      UPDATE requests
+      SET status = 'approved'
+      WHERE id = ${requestId}
+  `;
+
+  return {
+      success: true,
+      temporaryPassword
+  };
 }
-
 
 /////////////////////////////////////////////////////////////////////////////////////////////
 // Verify user tab
