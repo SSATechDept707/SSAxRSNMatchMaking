@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { timingSafeEqual } from "node:crypto";
 import { setSession, requireSession } from "./lib/session.js";
 import { encrypt, decrypt, hashEmail } from "./lib/crypto.js";
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 
 const VERIFIED = "verified";
@@ -82,7 +83,7 @@ export default async function handler(req, res) {
       if (req.query.analytics) {
         const data = await getUsersSentApplications(sql);
         return res.status(200).json(data);
-    }
+      }
 
       return res.status(400).json({ error: "Unknown request" });
     }
@@ -176,7 +177,7 @@ async function createAdmin(sql, { email, password, role, username }) {
   if (!normalized.includes("@")) throw httpError(400, "Invalid email");
 
   const hash = await bcrypt.hash(password, 10);
- 
+
 
   const [row] = await sql`
     INSERT INTO admins (email, passwd, role, username)
@@ -301,16 +302,121 @@ async function getCandidates(sql, body) {
 
 
 ///////////////////////////////
-//deregistration request 
+//Account management request 
 //////////////////////////////
 //for member companies and candidates
-function applyForDergistration() {
 
+function applyForDergistration(sql, me, reason) {
+  //to give request 
+  const [row] = await sql`
+INSERT INTO requests (candidate_id, member_id, reason_to_deregister, status, request_type)
+VALUES (  
+${me.role === "candidate" ? me.id : null},
+${me.role === "member" ? me.id : null},
+${reason || null},
+'pending',
+'deregister'
+)
+RETURNING 8
+`;
+
+  return row
 }
 
-function validateDeregister() {
+async function validateDeregister(sql, requestId) {
 
-    
+  const [request] = await sql`
+      SELECT *
+      FROM requests
+      WHERE id = ${requestId}
+      AND request_type = 'deregister'
+      AND status = 'pending'
+  `;
+
+  if (!request) {
+    throw new Error("Invalid or already processed request.");
+  }
+
+  if (request.candidate_id) {
+    await sql`
+          UPDATE candidates
+          SET is_deregistered = TRUE
+          WHERE id = ${request.candidate_id}
+      `;
+  }
+  else if (request.member_id) {
+    await sql`
+          UPDATE company_accounts
+          SET is_deregistered = TRUE
+          WHERE id = ${request.member_id}
+      `;
+  }
+
+  await sql`
+      UPDATE requests
+      SET status = 'approved'
+      WHERE id = ${requestId}
+  `;
+
+  return { success: true };
+}
+
+function resetPasswordRequest(sql, requestId) {
+  const [request] = await sql`
+  SELECT *
+  FROM requests
+  WHERE id = ${requestId}
+  AND request_type = 'deregister'
+  AND status = 'pending'
+`;
+
+  if (!request) {
+    throw new Error("Invalid or already processed request.");
+  }
+
+  if (request.candidate_id) {
+    await sql`
+      UPDATE candidates
+      SET is_deregistered = TRUE
+      WHERE id = ${request.candidate_id}
+  `;
+  }
+  else if (request.member_id) {
+    await sql`
+      UPDATE company_accounts
+      SET is_deregistered = TRUE
+      WHERE id = ${request.member_id}
+  `;
+  }
+
+  await sql`
+  UPDATE requests
+  SET status = 'approved'
+  WHERE id = ${requestId}
+`;
+
+  return { success: true };
+}
+
+function resetPassword(sql, me) {
+  const [row] = await sql`
+        INSERT INTO requests (
+            candidate_id,
+            member_id,
+            request_type,
+            status
+        )
+        VALUES (
+            ${me.role === "candidate" ? me.id : null},
+            ${me.role === "member" ? me.id : null},
+            'reset_password',
+            'pending'
+        )
+        RETURNING *
+    `;
+
+  return row;
+
 }
 
 
