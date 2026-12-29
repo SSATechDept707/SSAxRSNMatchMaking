@@ -70,7 +70,7 @@ export default function ViewAnnouncements({ role, id: propId, onBack }: Props) {
             return;
         }
         if (role === "admin") {
-            navigate("/Admin/Announcements");
+            navigate("/Admin/Dashboard");
         } else if (role === "candidate") {
             navigate("/Candidates/Announcements");
         } else {
