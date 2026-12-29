@@ -221,15 +221,13 @@ export default function ViewApplicantsModal({
             ...(reason ? { reason } : {}),
         });
     }
-
+    const selectedApplicants = applicants.filter(a =>
+        selectedIds.has(a.id)
+    );
     // BULK ACTIONS
     async function updateSelected(applicationStatus: Status) {
         if (selectedIds.size === 0 || updating) return;
         if (applicationStatus === "pending") return;
-
-        const selectedApplicants = applicants.filter(a =>
-            selectedIds.has(a.id)
-        );
 
         if (applicationStatus === "shortlisted") {
             if (selectedIds.size !== 1) {
@@ -442,7 +440,7 @@ export default function ViewApplicantsModal({
                                         disabled={
                                             !selectedIds.size ||
                                             updating ||
-                                            selectedIds.some(a => a.application_status !== "pending") ||
+                                            selectedApplicants.some(a => a.application_status !== "pending") ||
                                             selectedIds.size !== 1
                                         }
                                         onClick={() => updateSelected("shortlisted")}
