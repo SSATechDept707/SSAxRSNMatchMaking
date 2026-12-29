@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import PostAnnouncement from "./PostAnnouncement";
+import { useNavigate } from "react-router-dom";
 import ViewAnnouncements from "../shared/ViewAnnouncements";
 import { Archive, Plus, ArrowLeft } from "lucide-react"; 
 
@@ -20,7 +21,7 @@ export default function AnnouncementsList() {
     const [loading, setLoading] = useState(true);
     const [showPostPage, setShowPostPage] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
-
+    const navigate = useNavigate();
     const loadAnnouncements = async () => {
         setLoading(true);
 
