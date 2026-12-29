@@ -45,11 +45,19 @@ export default function AnnouncementsList() {
         loadAnnouncements();
     }, []);
 
+    const handleSelect = (id: number) => {
+        const basePath = "/Candidates/Announcements"
+         
+
+        navigate(`${basePath}/${id}`);
+    };
+
+
     if (selectedId !== null) {
         return (
             <ViewAnnouncements
                 role="admin"
-                id={selectedId}
+                id={handleSelect(selectedId)}
                 onBack={() => setSelectedId(null)}
             />
         );
