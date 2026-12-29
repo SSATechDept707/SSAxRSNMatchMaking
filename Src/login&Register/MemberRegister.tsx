@@ -66,7 +66,7 @@ export default function MemberRegister() {
                 setError(data.error || "Registration failed");
                 return;
             }
-            navigate("/MemberLogin");
+            navigate("/Member/login");
         } catch {
             setError("Network error, please try again");
         } finally {
