@@ -359,7 +359,6 @@ export default function PostJobModal({
                                 <button
                                     type="button"
                                     onClick={() => setShowGuide(true)}
-                                    onClose={() => setShowGuide(false)}
                                     className="text-purple-700 hover:text-purple-900"
                                     title="View candidate criteria guide"
                                 >
@@ -629,7 +628,8 @@ export default function PostJobModal({
             {showGuide && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
 
-                    <div className="relative max-w-4xl w-full bg-white rounded-xl p-4 shadow-xl">
+                    <div className="relative max-w-4xl w-full bg-white rounded-xl p-4 shadow-xl"
+                      onClick={(e) => e.stopPropagation()}>
 
                         {/* Close button */}
                         <button

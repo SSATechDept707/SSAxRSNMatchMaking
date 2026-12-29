@@ -31,6 +31,7 @@ export default function Homepage() {
     const [postings, setPostings] = useState<Posting[]>([]);
     const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
     const [viewingPosting, setViewingPosting] = useState<Posting | null>(null);
+    const [viewFullJob, setViewFullJob] = useState<Posting | null>(null);
     const [showPostModal, setShowPostModal] = useState(false);
     const [editingJob, setEditingJob] = useState<Posting | null>(null);
     const [notifications, setNotifications] = useState<Notification[]>([]);
