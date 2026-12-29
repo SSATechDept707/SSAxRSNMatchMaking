@@ -306,7 +306,7 @@ async function getCandidates(sql, body) {
 //////////////////////////////
 //for member companies and candidates
 
-function applyForDergistration(sql, me, reason) {
+async function applyForDergistration(sql, me, reason) {
   //to give request 
   const [row] = await sql`
 INSERT INTO requests (candidate_id, member_id, reason_to_deregister, status, request_type)
@@ -317,7 +317,7 @@ ${reason || null},
 'pending',
 'deregister'
 )
-RETURNING 8
+RETURNING *
 `;
 
   return row
@@ -361,7 +361,7 @@ async function validateDeregister(sql, requestId) {
   return { success: true };
 }
 
-function resetPasswordRequest(sql, requestId) {
+async function resetPasswordRequest(sql, requestId) {
   const [request] = await sql`
   SELECT *
   FROM requests
