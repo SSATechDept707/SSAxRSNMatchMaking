@@ -65,7 +65,7 @@ export default function App() {
                     <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
 
                     <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
-                    <Route path="/Admin/Announcements" element={<AnnouncementsList role="admin" />} />
+                    <Route path="/Admin/Dashboard" element={<AnnouncementsList role="admin" />} />
                     <Route path="/Admin/Announcements/:id" element={<ViewAnnouncements role="admin" />} />
                 </Route>
 
