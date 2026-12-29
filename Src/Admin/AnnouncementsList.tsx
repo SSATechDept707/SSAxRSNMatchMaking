@@ -19,7 +19,7 @@ export default function AnnouncementsList() {
     const [records, setRecords] = useState<Announcement[]>([]);
     const [loading, setLoading] = useState(true);
     const [showPostPage, setShowPostPage] = useState(false);
-    const [selectedId, setSelectedIs] = useState<number | null>(null);
+    const [selectedId, setSelectedId] = useState<number | null>(null);
 
     const loadAnnouncements = async () => {
         setLoading(true);
