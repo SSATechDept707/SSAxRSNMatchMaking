@@ -47,7 +47,7 @@ export default function AnnouncementsList() {
     }, []);
 
     const handleSelect = (id: number) => {
-        const basePath = "/Candidates/Announcements"
+        const basePath = "/Admin/Announcements"
          
 
         navigate(`${basePath}/${id}`);
