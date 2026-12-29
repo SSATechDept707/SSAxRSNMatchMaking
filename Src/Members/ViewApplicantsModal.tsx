@@ -442,7 +442,7 @@ export default function ViewApplicantsModal({
                                         disabled={
                                             !selectedIds.size ||
                                             updating ||
-                                            selectedApplicants.some(a => a.application_status !== "pending") ||
+                                            selectedIds.some(a => a.application_status !== "pending") ||
                                             selectedIds.size !== 1
                                         }
                                         onClick={() => updateSelected("shortlisted")}
@@ -482,8 +482,8 @@ export default function ViewApplicantsModal({
                                         <th className="min-w-[150px] px-3 py-4 text-left">Current Designation</th>
                                         <th className="min-w-[130px] px-3 py-4 text-left">Status</th>
                                         <th className="min-w-[120px] px-3 py-4 text-left">Interviewed</th>
-                                        <th className="min-w-[120px] px-3 py-4 text-left">Full-time</th>
-                                        <th className="min-w-[140px] px-3 py-4 text-left">Attachment Placed</th>
+                                        <th className="min-w-[120px] px-3 py-4 text-left">Permanent?</th>
+                                        <th className="min-w-[140px] px-3 py-4 text-left">Attachment Placed?</th>
                                         <th className="min-w-[130px] px-3 py-4 text-left">Placement Period</th>
                                         <th className="min-w-[160px] px-3 py-4 text-left">Attachment Retention</th>
                                         <th className="min-w-[180px] px-3 py-4 text-left">Rejection Reason</th>
