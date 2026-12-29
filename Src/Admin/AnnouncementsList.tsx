@@ -49,8 +49,8 @@ export default function AnnouncementsList() {
         return (
             <ViewAnnouncements
                 role="admin"
-                onBack={() => setSelectedId(null)}
                 id={selectedId}
+                onBack={() => setSelectedId(null)}
             />
         );
     }
