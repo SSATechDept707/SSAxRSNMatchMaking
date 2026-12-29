@@ -14,6 +14,7 @@ import AdminDashboard from "./Admin/Dashboard";
 import CandidateProfile from "./Profile/Candidate";
 import MemberProfile from "./Profile/Member";
 import PostAnnouncements from "./Admin/PostAnnouncement";
+import AnnouncementsList from "./Admin/AnnouncementsList";
 //announcements list is in the dashboard for admin so import not needed here
 import ViewAnnouncements from "./shared/ViewAnnouncements"; // to view individual one
 import PastAnnouncements from "./shared/PastAnnouncements"; //the member and candidate list views
@@ -64,7 +65,7 @@ export default function App() {
                     <Route path="/Admin/Dashboard" element={<AdminDashboard />} />
 
                     <Route path="/Admin/PostAnnouncement" element={<PostAnnouncements />} />
-
+                    <Route path="/Admin/Announcements" element={<AnnouncementsList role="admin" />} />
                     <Route path="/Admin/Announcements/:id" element={<ViewAnnouncements role="admin" />} />
                 </Route>
 
