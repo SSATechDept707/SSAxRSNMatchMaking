@@ -9,3 +9,26 @@ body,
 body {
     background-color: #262261;
   }
+/* Custom job listing scrollbar */
+.job-list-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #7770a9 transparent;
+}
+
+/* Chrome, Edge, Safari */
+.job-list-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.job-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.job-list-scroll::-webkit-scrollbar-thumb {
+  background: #7770a9;
+  border-radius: 999px;
+}
+
+.job-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: #aaa2d6;
+}
