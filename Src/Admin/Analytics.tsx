@@ -371,11 +371,11 @@ export default function Analytics() {
             {/* EMPLOYMENT OUTCOMES */}
             <FadeCard
                 title="Employment outcomes"
-                subtitle="Full-time employment and attachment placements"
+                subtitle="Permanent placement and attachment placements"
                 delay={300}
             >
                 <VennDiagram
-                    leftLabel="Full-time"
+                    leftLabel="Permanent "
                     rightLabel="Attachment"
                     leftOnly={breakdown.fulltime_only}
                     both={breakdown.both_outcomes}
