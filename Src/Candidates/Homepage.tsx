@@ -307,7 +307,7 @@ export default function CandidateHome() {
                 </div>
             </header>
 
-            <main className="px-[clamp(1.5rem,5vw,4.5rem)] mt-4">
+            <main className="max-w-[1700px] mx-auto px-6 lg:px-10 py-6">
                 <div className="mb-6">
 
                     <h1 className="text-2xl md:text-3xl font-semibold text-white">
@@ -408,7 +408,7 @@ export default function CandidateHome() {
                 )}
 
                 {/*    jobs display */}
-                <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-5 mt-6">
+                <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 mt-6 items-start">
 
 
                     <section className="min-w-0">
