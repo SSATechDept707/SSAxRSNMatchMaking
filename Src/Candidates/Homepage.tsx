@@ -420,7 +420,7 @@ export default function CandidateHome() {
                                 Available positions
                             </h2>
 
-                        
+
 
                         </div>
 
@@ -533,24 +533,26 @@ export default function CandidateHome() {
 
                         </div>
                         {/* BEFORE YOU APPLY */}
-                        <div className="mt-6 px-2">
-                            <h3 className="text-sm font-semibold text-indigo-50 mb-3">
-                                Before you apply
-                            </h3>
+                        <div className="sticky bottom-4 mt-6 z-10">
+                            <div className="bg-[#393575] border border-indigo-400/30 rounded-xl p-4 shadow-lg">
+                                <h3 className="text-sm font-semibold text-indigo-50 mb-3">
+                                    Before you apply
+                                </h3>
 
-                            <div className="space-y-3">
-                                {[
-                                    "Check the role requirements",
-                                    "Have your latest CV ready",
-                                    "Note the application closing date",
-                                ].map((item) => (
-                                    <div key={item} className="flex items-center gap-2">
-                                        <span className="text-emerald-600 text-sm">✓</span>
-                                        <span className="text-xs text-indigo-30">
-                                            {item}
-                                        </span>
-                                    </div>
-                                ))}
+                                <div className="space-y-3">
+                                    {[
+                                        "Check the role requirements",
+                                        "Have your latest CV ready",
+                                        "Note the application closing date",
+                                    ].map((item) => (
+                                        <div key={item} className="flex items-center gap-2">
+                                            <span className="text-emerald-600 text-sm">✓</span>
+                                            <span className="text-xs text-indigo-30">
+                                                {item}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -837,7 +839,7 @@ export default function CandidateHome() {
 
                         )}
 
-                       
+
                         {/* APPLICATION MODAL */}
                         {showModal && selectedJobId !== null && (
 
