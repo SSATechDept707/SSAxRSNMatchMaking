@@ -539,9 +539,9 @@ export default function CandidateHome() {
 
                             {/* Scrollable job list */}
                             <div
-                                className={`flex flex-col gap-3 ${visibleJobCount > 2
-                                    ? "max-h-[520px] overflow-y-auto pr-2"
-                                    : ""
+                                className={`job-list-scroll flex flex-col gap-3 ${visibleJobCount > 2
+                                        ? "max-h-[520px] overflow-y-auto pr-2"
+                                        : ""
                                     }`}
                             >
 
@@ -644,7 +644,7 @@ export default function CandidateHome() {
 
                             {visibleJobCount === 5 && shown.length > 5 && (
                                 <p className="text-[10px] text-indigo-200 mt-2 text-center">
-                                 Scroll to explore.
+                                    Scroll to explore.
                                 </p>
                             )}
 
