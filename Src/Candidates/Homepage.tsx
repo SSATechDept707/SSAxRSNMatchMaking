@@ -520,7 +520,7 @@ export default function CandidateHome() {
                 <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 mt-6 items-stretch">
 
 
-                    <section className="min-w-0 flex flex-col">
+                    <section className="min-w-0 flex flex-col h-full">
 
 
                         <div className="flex items-center justify-between mb-3">
@@ -633,7 +633,6 @@ export default function CandidateHome() {
                             {loadState === "ready" &&
                                 visibleJobCount === 2 &&
                                 shown.length > 2 && (
-
                                     <button
                                         type="button"
                                         onClick={() => setVisibleJobCount(5)}
@@ -645,7 +644,7 @@ export default function CandidateHome() {
 
                             {visibleJobCount === 5 && shown.length > 5 && (
                                 <p className="text-[10px] text-indigo-200 mt-2 text-center">
-                                    text
+                                 Scroll to explore.
                                 </p>
                             )}
 
@@ -653,8 +652,8 @@ export default function CandidateHome() {
 
 
                         {/* BEFORE YOU APPLY */}
-                        <div className="sticky top-20 mt-5 z-10">
-                            <div className="p-4 shadow-lg">
+                        <div className="sticky top-20 self-start w-full mt-5 z-10">
+                            <div className="rounded-xl p-4 shadow-lg">
 
                                 <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                     Before you apply
