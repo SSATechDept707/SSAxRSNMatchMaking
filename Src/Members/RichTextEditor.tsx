@@ -15,10 +15,8 @@ export default function RichTextEditor({ value, onChange }) {
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
-        if (ref.current) {
+        if (ref.current && ref.current.innerHTML !== (value || "")) {
             ref.current.innerHTML = value || "";
-            ref.current.setAttribute("dir", "ltr");
-            ref.current.style.direction = "ltr";
         }
     }, [value]);
 
