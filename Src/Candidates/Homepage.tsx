@@ -420,9 +420,7 @@ export default function CandidateHome() {
                                 Available positions
                             </h2>
 
-                            <span className="text-xs text-white">
-                                Newest first
-                            </span>
+                        
 
                         </div>
 
