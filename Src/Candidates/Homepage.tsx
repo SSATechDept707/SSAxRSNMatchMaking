@@ -56,6 +56,7 @@ export default function CandidateHome() {
     const [showFilters, setShowFilters] = useState(false);
     const [careerArea, setCareerArea] = useState("all");
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+    const [visibleJobCount, setVisibleJobCount] = useState(2);
 
 
     useEffect(() => {
@@ -154,6 +155,12 @@ export default function CandidateHome() {
 
         loadNotifications();
     }, [showNotifications]);
+
+
+    useEffect(() => {
+        setVisibleJobCount(2);
+    }, [search, careerArea, selectedTypes, showSaved]);
+
 
     async function handleSubmitCv(job: Job) {
         try {
@@ -527,111 +534,120 @@ export default function CandidateHome() {
                         </div>
 
 
-                        {/* Job item */}
-                        <div className="flex flex-col gap-3">
+                        {/* JOB LISTINGS */}
+                        <div className="flex flex-col">
 
-                            {loadState === "loading" && (
-                                <p className="text-sm text-indigo-50">
-                                    Loading positions...
-                                </p>
-                            )}
+                            {/* Scrollable job list */}
+                            <div
+                                className={`flex flex-col gap-3 ${visibleJobCount > 2
+                                        ? "max-h-[520px] overflow-y-auto pr-2"
+                                        : ""
+                                    }`}
+                            >
 
-                            {loadState === "error" && (
-                                <p className="text-sm text-red-600">
-                                    Couldn't load positions. Please refresh the page.
-                                </p>
-                            )}
+                                {loadState === "loading" && (
+                                    <p className="text-sm text-indigo-50">
+                                        Loading positions...
+                                    </p>
+                                )}
 
-                            {loadState === "ready" && shown.length === 0 && (
-                                <p className="text-sm text-white">
-                                    {jobs.length === 0
-                                        ? "No open positions right now."
-                                        : "No positions match your search."}
-                                </p>
-                            )}
+                                {loadState === "error" && (
+                                    <p className="text-sm text-red-300">
+                                        Couldn't load positions. Please refresh the page.
+                                    </p>
+                                )}
 
-                            {shown.map((job) => {
+                                {loadState === "ready" && shown.length === 0 && (
+                                    <p className="text-sm text-white">
+                                        {jobs.length === 0
+                                            ? "No open positions right now."
+                                            : "No positions match your search."}
+                                    </p>
+                                )}
 
-                                const selected = selectedJob?.id === job.id;
-                                const applied = appliedIds.has(job.id);
+                                {shown.slice(0, visibleJobCount).map((job) => {
 
-                                return (
+                                    const selected = selectedJob?.id === job.id;
+                                    const applied = appliedIds.has(job.id);
 
-                                    <button
-                                        key={job.id}
-                                        type="button"
-                                        onClick={() => setSelectedJobId(job.id)}
-                                        className={`w-full text-left rounded-xl border p-3.5 transition-all ${selected
-                                            ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
-                                            : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
-                                            }`}
-                                    >
+                                    return (
+                                        <button
+                                            key={job.id}
+                                            type="button"
+                                            onClick={() => setSelectedJobId(job.id)}
+                                            className={`w-full shrink-0 text-left rounded-xl border p-3.5 transition-all ${selected
+                                                    ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
+                                                    : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
+                                                }`}
+                                        >
 
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="text-xs text-gray-500">
+                                                    {job.company_name}
+                                                </p>
+                                            </div>
 
-                                        <div className="flex items-start justify-between gap-2">
+                                            <h3 className="text-sm font-semibold text-gray-800 mt-2">
+                                                {job.title}
+                                            </h3>
 
-                                            <p className="text-xs text-gray-500">
-                                                {job.company_name}
+                                            <p className="text-sm font-semibold text-[#262261] mt-2">
+                                                {job.pay_range}
+                                                <span className="text-xs text-gray-500 font-normal">
+                                                    {" "} / month
+                                                </span>
                                             </p>
 
-                                            <span className="text-gray-400 text-sm">
-                                                ♧
-                                            </span>
+                                            <p className="text-xs text-gray-500 mt-2">
+                                                {job.avail_opening} opening
+                                                {job.avail_opening === 1 ? "" : "s"}
+                                            </p>
 
-                                        </div>
+                                            <p className="text-xs text-gray-500 mt-1">
+                                                Closes {formatDate(job.closing_date)}
+                                            </p>
 
+                                            <div className="flex items-center justify-between mt-4">
+                                                {applied ? (
+                                                    <span className="text-xs text-green-700 font-medium">
+                                                        Applied
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-[#262261]">
+                                                        View position
+                                                    </span>
+                                                )}
 
-
-                                        <h3 className="text-sm font-semibold text-gray-800 mt-2">
-                                            {job.title}
-                                        </h3>
-
-
-
-                                        <p className="text-sm font-semibold text-[#262261] mt-2">
-                                            {job.pay_range}
-                                            <span className="text-xs text-gray-500 font-normal">
-                                                {" "} / month
-                                            </span>
-                                        </p>
-
-
-                                        <p className="text-xs text-gray-500 mt-2">
-                                            {job.avail_opening} opening
-                                            {job.avail_opening === 1 ? "" : "s"}
-                                        </p>
-
-
-
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            Closes {formatDate(job.closing_date)}
-                                        </p>
-
-
-
-                                        <div className="flex items-center justify-between mt-4">
-
-                                            {applied ? (
-                                                <span className="text-xs text-green-700 font-medium">
-                                                    Applied
+                                                <span className="text-xs text-gray-400">
+                                                    →
                                                 </span>
-                                            ) : (
-                                                <span className="text-xs text-[#262261]">
-                                                    View position
-                                                </span>
-                                            )}
+                                            </div>
 
-                                            <span className="text-xs text-gray-400">
-                                                →
-                                            </span>
+                                        </button>
+                                    );
+                                })}
 
-                                        </div>
+                            </div>
 
+                            {/* LOAD MORE */}
+                            {loadState === "ready" &&
+                                visibleJobCount === 2 &&
+                                shown.length > 2 && (
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setVisibleJobCount(5)}
+                                        className="mt-3 w-full py-2.5 rounded-lg border border-indigo-300/40 bg-indigo-400/10 text-indigo-100 text-xs font-medium hover:bg-indigo-400/20 transition-colors"
+                                    >
+                                        Load 3 more positions ↓
                                     </button>
+                                )}
 
-                                );
-
-                            })}
+                            {visibleJobCount === 5 && shown.length > 5 && (
+                                <p className="text-[10px] text-indigo-200 mt-2 text-center">
+                                    Showing the first 5 matching positions
+                                </p>
+                            )}
 
                         </div>
                         {/* BEFORE YOU APPLY */}
