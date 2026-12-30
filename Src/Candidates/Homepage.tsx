@@ -190,7 +190,7 @@ export default function CandidateHome() {
 
         // Saved jobs
         if (showSaved && !savedId.has(j.id)) return false;
-    
+
         // Search
         if (
             q &&
@@ -203,16 +203,16 @@ export default function CandidateHome() {
         ) {
             return false;
         }
-    
+
         // Position type
         if (selectedTypes.length > 0) {
             const matchesType =
                 (selectedTypes.includes("prehire") && j.is_prehire_attachment) ||
                 (selectedTypes.includes("permanent") && j.is_permanent);
-    
+
             if (!matchesType) return false;
         }
-    
+
         return true;
     });
     const selectedJob =
@@ -374,8 +374,8 @@ export default function CandidateHome() {
                             type="button"
                             onClick={() => setShowFilters((prev) => !prev)}
                             className={`h-11 px-5 bg-white border rounded-lg text-sm flex items-center justify-center gap-2 transition-colors ${showFilters
-                                    ? "border-[#262261] text-[#262261]"
-                                    : "border-gray-200 text-gray-700 hover:bg-gray-50"
+                                ? "border-[#262261] text-[#262261]"
+                                : "border-gray-200 text-gray-700 hover:bg-gray-50"
                                 }`}
                         >
                             <SlidersHorizontal size={15} />
@@ -510,10 +510,10 @@ export default function CandidateHome() {
                 )}
 
                 {/*    jobs display */}
-                <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 mt-6 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 mt-6 items-stretch">
 
 
-                    <section className="min-w-0">
+                    <section className="min-w-0 flex flex-col">
 
 
                         <div className="flex items-center justify-between mb-3">
@@ -635,8 +635,8 @@ export default function CandidateHome() {
 
                         </div>
                         {/* BEFORE YOU APPLY */}
-                        <div className="sticky bottom-4 mt-6 z-10">
-                            <div className="border border-indigo-400/30 rounded-xl p-4 shadow-lg">
+                        <div className="sticky bottom-4 mt-auto pt-6 z-10">
+                            <div className="shadow-lg">
                                 <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                     Before you apply
                                 </h3>
@@ -648,8 +648,8 @@ export default function CandidateHome() {
                                         "Note the application closing date",
                                     ].map((item) => (
                                         <div key={item} className="flex items-center gap-2">
-                                            <span className="text-emerald-600 text-sm">✓</span>
-                                            <span className="text-xs text-indigo-30">
+                                            <span className="text-emerald-400 text-sm">✓</span>
+                                            <span className="text-xs text-indigo-100">
                                                 {item}
                                             </span>
                                         </div>
