@@ -306,7 +306,7 @@ export default function ManageUsers() {
                                                             title="Delete candidate"
                                                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
                                                         >
-                                                            <Trash2 size={16} />
+                                                            <Trash size={16} />
                                                         </button>
                                                     </div>
                                                 </td>
@@ -342,7 +342,7 @@ export default function ManageUsers() {
                                                             title="Delete candidate"
                                                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
                                                         >
-                                                            <Trash2 size={16} />
+                                                            <Trash size={16} />
                                                         </button>
                                                     </div>
                                                 </td>
