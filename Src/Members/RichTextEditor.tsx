@@ -17,6 +17,8 @@ export default function RichTextEditor({ value, onChange }) {
     useEffect(() => {
         if (ref.current) {
             ref.current.innerHTML = value || "";
+            ref.current.setAttribute("dir", "ltr");
+            ref.current.style.direction = "ltr";
         }
     }, [value]);
 
@@ -354,9 +356,16 @@ export default function RichTextEditor({ value, onChange }) {
                     ref={ref}
                     contentEditable
                     suppressContentEditableWarning
+                    dir="ltr"
                     onInput={(e) => onChange(e.currentTarget.innerHTML)}
-                    className="p-3 text-sm text-gray-800 bg-white focus:outline-none"
-                    style={{ minHeight: "90px",  color: "#1f2937", }}
+                    className="p-3 text-sm text-gray-800 bg-white focus:outline-none text-left"
+                    style={{
+                        minHeight: "90px",
+                        color: "#1f2937",
+                        direction: "ltr",
+                        unicodeBidi: "normal",
+                        textAlign: "left",
+                    }}
                 />
             </div>
 
@@ -416,25 +425,25 @@ export default function RichTextEditor({ value, onChange }) {
                             </button>
                         </div>
                     </div>
-    
+
                 </div>
-            )} 
-<div> <br/>
-<button
-                                type="button"
-                                onClick={handleAttachFile}
-                                className="px-3 py-1.5 text-sm rounded bg-indigo-700 text-white hover:bg-indigo-800"
-                            >
-                                Attach file (max 10MB)
-                            </button>
-<input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".pdf,.doc,.docx,.xlsx"
-                        className="hidden"
-                        onChange={handleFileChange}
-                    />
-        </div>
+            )}
+            <div> <br />
+                <button
+                    type="button"
+                    onClick={handleAttachFile}
+                    className="px-3 py-1.5 text-sm rounded bg-indigo-700 text-white hover:bg-indigo-800"
+                >
+                    Attach file (max 10MB)
+                </button>
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.doc,.docx,.xlsx"
+                    className="hidden"
+                    onChange={handleFileChange}
+                />
+            </div>
         </>
     );
 }
