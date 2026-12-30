@@ -639,13 +639,13 @@ export default function CandidateHome() {
                                         onClick={() => setVisibleJobCount(5)}
                                         className="mt-3 w-full py-2.5 rounded-lg border border-indigo-300/40 bg-indigo-400/10 text-indigo-100 text-xs font-medium hover:bg-indigo-400/20 transition-colors"
                                     >
-                                        Load 3 more positions ↓
+                                        Load more ↓
                                     </button>
                                 )}
 
                             {visibleJobCount === 5 && shown.length > 5 && (
                                 <p className="text-[10px] text-indigo-200 mt-2 text-center">
-                                    Showing the first 5 matching positions
+                                    
                                 </p>
                             )}
 
