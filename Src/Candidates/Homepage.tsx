@@ -645,7 +645,7 @@ export default function CandidateHome() {
 
                             {visibleJobCount === 5 && shown.length > 5 && (
                                 <p className="text-[10px] text-indigo-200 mt-2 text-center">
-
+                                    text
                                 </p>
                             )}
 
@@ -654,7 +654,7 @@ export default function CandidateHome() {
 
                         {/* BEFORE YOU APPLY */}
                         <div className="sticky top-20 mt-5 z-10">
-                            <div className="bg-[#302C70] border border-indigo-400/30 rounded-xl p-4 shadow-lg">
+                            <div className="p-4 shadow-lg">
 
                                 <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                     Before you apply
