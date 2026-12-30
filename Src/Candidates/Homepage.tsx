@@ -540,8 +540,8 @@ export default function CandidateHome() {
                             {/* Scrollable job list */}
                             <div
                                 className={`flex flex-col gap-3 ${visibleJobCount > 2
-                                        ? "max-h-[520px] overflow-y-auto pr-2"
-                                        : ""
+                                    ? "max-h-[520px] overflow-y-auto pr-2"
+                                    : ""
                                     }`}
                             >
 
@@ -576,8 +576,8 @@ export default function CandidateHome() {
                                             type="button"
                                             onClick={() => setSelectedJobId(job.id)}
                                             className={`w-full shrink-0 text-left rounded-xl border p-3.5 transition-all ${selected
-                                                    ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
-                                                    : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
+                                                ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
+                                                : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
                                                 }`}
                                         >
 
@@ -645,14 +645,17 @@ export default function CandidateHome() {
 
                             {visibleJobCount === 5 && shown.length > 5 && (
                                 <p className="text-[10px] text-indigo-200 mt-2 text-center">
-                                    
+
                                 </p>
                             )}
 
                         </div>
+
+
                         {/* BEFORE YOU APPLY */}
-                        <div className="sticky bottom-4 mt-auto pt-6 z-10">
-                            <div className="shadow-lg">
+                        <div className="sticky top-20 mt-5 z-10">
+                            <div className="bg-[#302C70] border border-indigo-400/30 rounded-xl p-4 shadow-lg">
+
                                 <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                     Before you apply
                                 </h3>
@@ -671,6 +674,7 @@ export default function CandidateHome() {
                                         </div>
                                     ))}
                                 </div>
+
                             </div>
                         </div>
                     </section>
