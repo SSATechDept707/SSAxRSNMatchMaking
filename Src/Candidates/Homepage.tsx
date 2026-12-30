@@ -114,14 +114,14 @@ export default function CandidateHome() {
                     notificationId: id,
                 }),
             });
-    
+
             if (!res.ok) {
-                throw new Error("Failed to mark notifications as read");    
+                throw new Error("Failed to mark notifications as read");
             }
-    
-            setNotifications((prev) => prev.map((notification) => notification.id === id ? {...notification, is_read: true} : notification));
-        
-        } catch(error) {
+
+            setNotifications((prev) => prev.map((notification) => notification.id === id ? { ...notification, is_read: true } : notification));
+
+        } catch (error) {
             console.error(error);
         }
     }
@@ -145,12 +145,12 @@ export default function CandidateHome() {
     }
     useEffect(() => {
         if (!showNotifications) return;
-    
+
         async function loadNotifications() {
             const data = await fetchNotifications();
             setNotifications(data);
         }
-    
+
         loadNotifications();
     }, [showNotifications]);
 
@@ -160,22 +160,22 @@ export default function CandidateHome() {
                 `/api/applications?id=${job.id}&action=apply`,
                 { method: "POST" }
             );
-    
+
             const data = await res.json();
-    
+
             if (!res.ok) {
                 throw new Error(data.error ?? "Something went wrong");
             }
-    
+
             setJobType([
                 ...(job.is_prehire_attachment ? ["Pre-hire Attachment"] : []),
                 ...(job.is_permanent ? ["Permanent Position"] : []),
             ]);
-    
+
             setSelectedJobId(job.id);
             setRecipients(data.recipients ?? []);
             setShowModal(true);
-    
+
         } catch (e) {
             console.error(e);
         }
@@ -256,11 +256,11 @@ export default function CandidateHome() {
 
                 {/* left side ish? let + center */}
                 <div className="flex items-center gap-10">
-                <img
-                    src="/images/Header Logos.png"
-                    alt="header logos"
-                    className="h-[65px] w-auto"
-                />
+                    <img
+                        src="/images/Header Logos.png"
+                        alt="header logos"
+                        className="h-[65px] w-auto"
+                    />
                     <nav className="hidden sm:flex items-center gap-6 text-sm">
 
                         <button
@@ -461,7 +461,7 @@ export default function CandidateHome() {
                                         key={job.id}
                                         type="button"
                                         onClick={() => setSelectedJobId(job.id)}
-                                        className={`w-full text-left rounded-xl border p-4 transition-all ${selected
+                                        className={`w-full text-left rounded-xl border p-3.5 transition-all ${selected
                                             ? "bg-[#F1EFFB] border-[#BDB1E4] shadow-sm"
                                             : "bg-white border-gray-200 hover:border-[#BDB1E4] hover:shadow-sm"
                                             }`}
@@ -535,7 +535,7 @@ export default function CandidateHome() {
 
                         </div>
                         {/* BEFORE YOU APPLY */}
-                        <div className="mt-8 px-2">
+                        <div className="mt-6 px-2">
                             <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                 Before you apply
                             </h3>
@@ -565,7 +565,7 @@ export default function CandidateHome() {
                             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
                                 {/* JOB HEADER */}
-                                <div className="p-6">
+                                <div className="p-5 lg:p-6">
 
                                     {/* STATUS AND DATE POSTED */}
                                     <div className="flex items-center justify-between gap-3 mb-5">
@@ -603,7 +603,7 @@ export default function CandidateHome() {
                                             <img
                                                 src={selectedJob.logo_url}
                                                 alt={`${selectedJob.company_name} logo`}
-                                                className="h-24 w-24 rounded-lg object-contain border border-gray-100 p-1"
+                                                className="h-16 w-16 rounded-lg object-contain border border-gray-100 p-2 shrink-0"
                                             />
 
                                         ) : (
@@ -618,7 +618,7 @@ export default function CandidateHome() {
 
                                         <div className="min-w-0">
 
-                                            <h2 className="text-xl font-semibold text-gray-900">
+                                            <h2 className="text-lg font-semibold text-gray-900">
                                                 {selectedJob.title}
                                             </h2>
 
@@ -634,14 +634,14 @@ export default function CandidateHome() {
                                     {/* SALARY AND OPENINGS */}
                                     <div className="mt-5">
 
-                                        <p className="text-xl font-bold text-[#262261]">
+                                        <p className="text-xl font-bold text-[#262261] mt-1.5">
                                             {selectedJob.pay_range}
                                             <span className="text-xs text-gray-500 font-normal">
                                                 {" "} / month
                                             </span>
                                         </p>
 
-                                        <p className="text-xs text-gray-500 mt-2">
+                                        <p className="text-xs text-gray-500 mt-1">
                                             {selectedJob.avail_opening} opening
                                             {selectedJob.avail_opening === 1 ? "" : "s"}
                                         </p>
@@ -839,16 +839,7 @@ export default function CandidateHome() {
 
                         )}
 
-                        {showNotifications && (
-                            <NotificationsModal
-                                notifications={notifications}
-                                onClose={() => setShowNotifications(false)}
-                                onRead={(id) => {
-                                    // We'll implement marking notifications as read next.
-                                    console.log("Read notification:", id);
-                                }}
-                            />
-                        )}
+                       
                         {/* APPLICATION MODAL */}
                         {showModal && selectedJobId !== null && (
 
