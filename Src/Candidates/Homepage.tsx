@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BellDot, Bell } from "lucide-react";
+import { BellDot, Bell, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import PopUpModal from "./PopUpModal";
@@ -45,8 +45,6 @@ export default function CandidateHome() {
     const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
     const [appliedIds, setAppliedIds] = useState<Set<number>>(new Set());
     const [applicationStatus, setApplicationStatus] = useState<Map<Number, string>>(new Map())
-    // const [showBestMatch, setShowBestMatch] = useState(false);
-    // const [pastJobRole, setPastJobRole] = useState("");
     const [showModal, setShowModal] = useState(false);
     const [recipients, setRecipients] = useState<string[]>([]);
     const [savedId, setSavedId] = useState<Set<number>>(new Set());
@@ -55,6 +53,9 @@ export default function CandidateHome() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [showNotifications, setShowNotifications] = useState(false);
     const [jobType, setJobType] = useState<string[]>([]);
+    const [showFilters, setShowFilters] = useState(false);
+    const [careerArea, setCareerArea] = useState("all");
+    const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
 
     useEffect(() => {
@@ -185,16 +186,35 @@ export default function CandidateHome() {
     const firstName = profile?.preferred_name?.split(" ")[0] ?? "there";
 
     const q = search.trim().toLowerCase();
-    const shown = jobs.filter(
-        (j) =>
-            (!showSaved || savedId.has(j.id)) &&
-            (
-                !q ||
-                [j.title, j.company_name, ...(j.tech_skills ?? []), ...(j.soft_skills ?? [])]
-                    .some((s) => s.toLowerCase().includes(q))
-            )
-    );
+    const shown = jobs.filter((j) => {
 
+        // Saved jobs
+        if (showSaved && !savedId.has(j.id)) return false;
+    
+        // Search
+        if (
+            q &&
+            ![
+                j.title,
+                j.company_name,
+                ...(j.tech_skills ?? []),
+                ...(j.soft_skills ?? []),
+            ].some((s) => s.toLowerCase().includes(q))
+        ) {
+            return false;
+        }
+    
+        // Position type
+        if (selectedTypes.length > 0) {
+            const matchesType =
+                (selectedTypes.includes("prehire") && j.is_prehire_attachment) ||
+                (selectedTypes.includes("permanent") && j.is_permanent);
+    
+            if (!matchesType) return false;
+        }
+    
+        return true;
+    });
     const selectedJob =
         shown.find((job) => job.id === selectedJobId) ?? shown[0] ?? null;
 
@@ -347,43 +367,125 @@ export default function CandidateHome() {
                     </div>
 
 
-                    {/* career role dropdown */}
-                    <select
-                        className="h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 outline-none focus:border-[#262261]"
-                        defaultValue="all"
-                    >
-                        <option value="all">All career areas</option>
-                        <option value="ship">Ship Mangement</option>
-                        <option value="operator">Shipping Operators</option>
-                        <option value="services">Marine Services</option>
-                        <option value="commercial">Commercial Mangement</option>
-                        <option value="societies">Classification Societies</option>
-                        <option value="insurance">Brokerage & Insurance</option>
-                        <option value="risk">HSSEQ & Risk Management</option>
-                        <option value="support">Technical & Engineering Support</option>
-                        <option value="training">Training and Development</option>
-                        <option value="corporate">Corporate Support Function</option>
-                    </select>
+                    {/* FILTER BUTTON */}
+                    <div className="relative">
 
-
-                    <button
-                        type="button"
-                        className="h-11 px-5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2"
-                    >
-
-                        <svg
-                            className="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
+                        <button
+                            type="button"
+                            onClick={() => setShowFilters((prev) => !prev)}
+                            className={`h-11 px-5 bg-white border rounded-lg text-sm flex items-center justify-center gap-2 transition-colors ${showFilters
+                                    ? "border-[#262261] text-[#262261]"
+                                    : "border-gray-200 text-gray-700 hover:bg-gray-50"
+                                }`}
                         >
-                            <path d="M4 7h16M7 12h10M10 17h4" />
-                        </svg>
+                            <SlidersHorizontal size={15} />
+                            Filters
 
-                        Filters
+                            {(careerArea !== "all" || selectedTypes.length > 0) && (
+                                <span className="bg-[#262261] text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">
+                                    {(careerArea !== "all" ? 1 : 0) + selectedTypes.length}
+                                </span>
+                            )}
 
-                    </button>
+                            <ChevronDown
+                                size={14}
+                                className={`transition-transform ${showFilters ? "rotate-180" : ""}`}
+                            />
+                        </button>
+
+                        {showFilters && (
+                            <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-xl p-4 z-30">
+
+                                {/* CAREER AREA */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-700 mb-2">
+                                        Career area
+                                    </label>
+
+                                    <select
+                                        value={careerArea}
+                                        onChange={(e) => setCareerArea(e.target.value)}
+                                        className="w-full h-10 px-3 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 outline-none focus:border-[#262261]"
+                                    >
+                                        <option value="all">All career areas</option>
+                                        <option value="ship">Ship Management</option>
+                                        <option value="operator">Shipping Operators</option>
+                                        <option value="services">Marine Services</option>
+                                        <option value="commercial">Commercial Management</option>
+                                        <option value="societies">Classification Societies</option>
+                                        <option value="insurance">Brokerage & Insurance</option>
+                                        <option value="risk">HSSEQ & Risk Management</option>
+                                        <option value="support">Technical & Engineering Support</option>
+                                        <option value="training">Training and Development</option>
+                                        <option value="corporate">Corporate Support Function</option>
+                                    </select>
+                                </div>
+
+                                <div className="border-t border-gray-100 my-4" />
+
+                                {/* POSITION TYPE */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-700 mb-3">
+                                        Position type
+                                    </label>
+
+                                    <div className="space-y-3">
+
+                                        {[
+                                            { value: "prehire", label: "Pre-hire Attachment" },
+                                            { value: "permanent", label: "Permanent Position" },
+                                        ].map((type) => (
+                                            <label
+                                                key={type.value}
+                                                className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedTypes.includes(type.value)}
+                                                    onChange={(e) => {
+                                                        setSelectedTypes((prev) =>
+                                                            e.target.checked
+                                                                ? [...prev, type.value]
+                                                                : prev.filter((v) => v !== type.value)
+                                                        );
+                                                    }}
+                                                    className="accent-[#262261] h-4 w-4"
+                                                />
+
+                                                {type.label}
+                                            </label>
+                                        ))}
+
+                                    </div>
+                                </div>
+
+                                <div className="border-t border-gray-100 mt-4 pt-3 flex justify-between">
+
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCareerArea("all");
+                                            setSelectedTypes([]);
+                                        }}
+                                        className="text-xs text-gray-500 hover:text-[#262261]"
+                                    >
+                                        Clear filters
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowFilters(false)}
+                                        className="px-4 py-2 bg-[#262261] text-white text-xs rounded-lg"
+                                    >
+                                        Apply filters
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                    </div>
 
 
                     <button
@@ -534,7 +636,7 @@ export default function CandidateHome() {
                         </div>
                         {/* BEFORE YOU APPLY */}
                         <div className="sticky bottom-4 mt-6 z-10">
-                            <div className="bg-[#393575] border border-indigo-400/30 rounded-xl p-4 shadow-lg">
+                            <div className="border border-indigo-400/30 rounded-xl p-4 shadow-lg">
                                 <h3 className="text-sm font-semibold text-indigo-50 mb-3">
                                     Before you apply
                                 </h3>
