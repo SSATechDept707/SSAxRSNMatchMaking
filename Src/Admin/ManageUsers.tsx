@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users, Building2, Plus, Search, Trash, Download, FileSpreadsheet, FileText } from "lucide-react";
+import { Users, Building2, Plus, Search, Pencil, Trash, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import * as XLSX from "xlsx"
 import CreateUserModal from "./CreateUserModal";
@@ -175,8 +175,8 @@ export default function ManageUsers() {
                             <button
                                 onClick={() => setActiveTab("candidates")}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium ${activeTab === "candidates"
-                                        ? "bg-[#262261] text-white"
-                                        : "bg-gray-100 text-gray-600"
+                                    ? "bg-[#262261] text-white"
+                                    : "bg-gray-100 text-gray-600"
                                     }`}
                             >
                                 Candidates
@@ -185,8 +185,8 @@ export default function ManageUsers() {
                             <button
                                 onClick={() => setActiveTab("members")}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium ${activeTab === "members"
-                                        ? "bg-[#262261] text-white"
-                                        : "bg-gray-100 text-gray-600"
+                                    ? "bg-[#262261] text-white"
+                                    : "bg-gray-100 text-gray-600"
                                     }`}
                             >
                                 Member companies
@@ -293,7 +293,23 @@ export default function ManageUsers() {
                                                 <td className="px-6 py-4 text-gray-600">{c.past_role}</td>
                                                 <td className="px-6 py-4 text-gray-600">{c.verification_status}</td>
                                                 <td className="px-6 py-4 text-gray-600">{formatDate(c.created_at)}</td>
-                                                <td className="px-6 py-4">{/* actions later */}</td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            title="Edit candidate"
+                                                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                                                        >
+                                                            <Pencil size={16} />
+                                                        </button>
+
+                                                        <button
+                                                            title="Delete candidate"
+                                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         ))
                                     ) : (
@@ -313,7 +329,23 @@ export default function ManageUsers() {
                                                 <td className="px-6 py-4 text-gray-600">{m.company_email ?? "-"}</td>
                                                 <td className="px-6 py-4 text-gray-600">{m.cv_recipient}</td>
                                                 <td className="px-6 py-4 text-gray-600">{formatDate(m.created_at)}</td>
-                                                <td className="px-6 py-4">{/* actions later */}</td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            title="Edit candidate"
+                                                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                                                        >
+                                                            <Pencil size={16} />
+                                                        </button>
+
+                                                        <button
+                                                            title="Delete candidate"
+                                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         ))
                                     )}
